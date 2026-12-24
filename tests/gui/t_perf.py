@@ -1,0 +1,16 @@
+"""상한 · 재우기: CPU 상한이 샌드박스 프로세스까지 걸리는지, 램 상한은 그 페이지만 멈추는지, 재우기 · 내리기 · 되살리기"""
+from drv import *
+H = 'text/html; charset=utf-8'; BUSY = '<title>busy</title><script>for(let i=0;i<%d;i++)new Worker(URL.createObjectURL(new Blob(["for(;;);"])))</script>' % max(2, os.cpu_count() // 2)
+s = Site({'/': (H, '<title>one</title><body style="height:5000px">one<textarea id=t></textarea>'), '/2': (H, '<title>two</title>two'), '/3': (H, '<title>three</title><script>let n=0;setInterval(()=>n++,50)</script>'), '/busy': (H, BUSY), '/big': (H, '<title>big</title><script>const k=[];setInterval(()=>{const a=new Uint8Array(40<<20);a.fill(7);k.push(a)},60)</script>')})
+b = Browser('perf'); b.go(s.a + '/'); P = lambda: b.cmd('t.procs')['l']; eng = lambda: [p for p in P() if p['k'] != 'app']
+l = eng(); lim = b.cmd('t.limits'); print(lim, [(p['k'], p['job']) for p in l]); ok(l and all(p['job'] for p in l), '엔진의 모든 프로세스가 작업 안에')
+def cpu(sec=5): P(); time.sleep(sec); return sum(p['cpu'] for p in P() if p['k'] != 'app')
+b.go(s.a + '/busy'); time.sleep(1); f = cpu(); b.cmd('t.set', k='cpu.cap', v=8); time.sleep(1); c = cpu(); ok(f > 15 and c < 10, 'CPU 상한 8%', '제한 없음 %.1f%% → %.1f%%' % (f, c)); b.cmd('t.set', k='cpu.cap', v=0); time.sleep(1); f2 = cpu(3); ok(f2 > 15, '상한을 풀면 돌아옴', '%.1f%%' % f2)
+b.cmd('t.set', k='ram.hard', v=400); b.go(s.b + '/2'); one = b.cur()['id']; b.cmd('open', urls=[s.a + '/big']); big = b.cur()['id']; time.sleep(6); r = max(p['mb'] for p in P() if p['k'] == 'Renderer' and p['ram']); ok(250 < r < 420, '페이지 하나가 램 상한을 넘지 못함', '%d MB' % r); ok(b.cmd('t.eval', js='document.title', tab=one).get('r') == 'two', '다른 탭은 그대로'); b.cmd('t.set', k='ram.hard', v=0); b.cmd('close', tab=big)
+# 재우기 · 내리기
+b.go(s.a + '/'); b.ev('scrollTo(0,900)'); time.sleep(1); b.cmd('open', urls=[s.a + '/3']); b.until(lambda: b.cur()['t'] == 'three'); three = b.cur()['id']; b.cmd('open', urls=[s.a + '/']); b.until(lambda: b.cur()['t'] == 'one' and not b.cur()['load']); typed = b.cur()['id']; time.sleep(.5)
+b.ev("t.focus();document.execCommand('insertText',false,'글')"); time.sleep(.5); ok(b.cur()['dirty'], '쓰던 글이 있는 탭 알아보기'); b.cmd('open', urls=[s.b + '/2']); b.until(lambda: b.cur()['t'] == 'two'); T = lambda i: next(t for t in b.st()['tabs'] if t['id'] == i)
+b.cmd('t.age', min=11); ok(b.until(lambda: T(three)['s'] == 'Asleep', 8), '10분 넘으면 재움', T(three)['s']); ok(T(typed)['s'] == 'Live', '쓰던 글이 있으면 그대로'); b.cmd('t.age', min=121); ok(b.until(lambda: T(three)['s'] == 'Off' and T(one)['s'] == 'Off', 10), '2시간 넘으면 내림', (T(three)['s'], T(one)['s']))
+b.cmd('select', tab=one); ok(b.until(lambda: b.cur()['s'] == 'Live' and not b.cur()['load'] and (b.ev('scrollY') or 0) > 800, 8), '되살리면 보던 자리로', b.ev('scrollY')); b.cmd('select', tab=three); b.until(lambda: b.ev('n') is not None); n = b.ev('n'); b.cmd('select', tab=one); b.cmd('sleep', tab=three); time.sleep(1.2); b.cmd('select', tab=three); m = b.ev('n'); time.sleep(.6); ok(m is not None and b.ev('n') > m, '재운 탭은 누르면 이어서 돎', (n, m))
+b.cmd('select', tab=one); time.sleep(.3); b.cmd('t.squeeze', mb=60); ok(T(three)['s'] == 'Off' and T(one)['s'] == 'Live' and T(typed)['s'] == 'Live', '램 목표: 안 보는 탭부터 내림', [t['s'] for t in b.st()['tabs']])
+print('exit', b.quit(), OK); sys.exit(OK[1])

@@ -1,0 +1,37 @@
+"""바뀐 곳: 따라가기(전체 · 한 부분 · 고른 글), 저절로 확인, 무엇이 바뀌었는지, 숫자 기록, 알림 창, 직접 열었을 때, 오류 · 옮겨 간 페이지, 비공개, 내보내기 · 가져오기"""
+from drv import *
+H = 'text/html; charset=utf-8'; SH = '--shot' in sys.argv; V = {'p': '12,900', 'n': '첫 공지', 'code': 200, 'cookie': 0}
+def shop(h):
+    if V['code'] == 302: return 302, {'Location': '/login'}, b''
+    if 'login=1' in (h.headers.get('Cookie') or ''): V['cookie'] += 1
+    return V['code'], {'Content-Type': H, 'Set-Cookie': 'login=1'}, '<title>파란 의자</title><body style="font:16px sans-serif;margin:40px"><h1>파란 의자</h1><p>3분 전</p><div class="box"><span id="price" class="price">%s원</span> <button>담기</button></div><p>배송 3,000원</p><h2>공지</h2><ul id="late"></ul><div style="height:1500px"></div><p class="far">맨 아래 재고 %s개</p><script>setTimeout(()=>{late.innerHTML="<li>%s</li>"},600);window.open("/pop");if(window.Notification)Notification.requestPermission()</script>' % (V['p'], V['p'][:2], V['n'])
+s = Site({'/shop': shop, '/login': (H, '<title>로그인</title>로그인하세요'), '/pop': (H, 'pop'), '/two': (H, '<title>둘</title><p id=a>가격 1,000원</p><p id=b>배송 2,500원</p>')})
+b = Browser('follow', opts={'style': 'connet', 'style.picked': True, 'theme': 'dark' if '--dark' in sys.argv else 'light', 'follow.every': 15}); b.cmd('t.size', w=1200, h=800, x=60, y=40)
+F = lambda **a: b.cmd('t.follow', **a); U = s.a + '/shop'
+b.go(U); b.until(lambda: '첫 공지' in (b.ev('document.body.innerText') or ''))
+ok('바뀌면 알리기' in ' '.join(b.cmd('t.menu', open='tab')['items']), '탭 메뉴에 있음'); ok(not os.path.exists(os.path.join(b.dir, 'profiles', 'main', 'follow.json')), '쓰지 않으면 파일도 없음')
+b.cmd('act', id='follow'); l = b.until(lambda: F()['l']); ok(l and l[0]['text'].split('\n')[0] == '파란 의자' and '3분 전' not in l[0]['text'] and '첫 공지' in l[0]['text'], '전체 따라가기', l)
+b.cmd('act', id='follow.part'); time.sleep(.6); r = b.ev('(()=>{const r=price.getBoundingClientRect();return [r.x+10,r.y+8]})()'); b.cmd('t.pmouse', ev='move', x=r[0], y=r[1]); time.sleep(.2); b.cmd('t.pmouse', ev='move down up', x=r[0] + 1, y=r[1]); l = b.until(lambda: (lambda x: x if len(x) == 2 else None)(F()['l'])); ok(l and l[0]['sel'] == '#price' and l[0]['nums'] == [12900] and l[0]['unit'] == '원', '한 부분 고르기', l and l[0])
+b.ev('getSelection().selectAllChildren(document.querySelector(".far"))'); F(do='sel'); l = b.until(lambda: (lambda x: x if len(x) == 3 else None)(F()['l'])); ok(l and l[0]['sel'] == 'p.far', '고른 글', l and l[0]['sel'])
+b.until(lambda: not F()['live'], 20); time.sleep(.5); b.until(lambda: not F()['live'], 20); part = next(x['id'] for x in l if x['sel'] == '#price'); whole = next(x['id'] for x in l if not x['sel'])
+b.cmd('go', url='now://start'); n = len(b.st()['tabs']); r = F(do='check', id=part); ok(r['r'] == 'same' and not r['note'], '그대로면 알리지 않음', r['r']); ok(V['cookie'] > 0, '로그인 쿠키를 그대로 씀'); ok(len(b.st()['tabs']) == n and b.st()['windows'] == 1, '확인하는 탭은 보이지 않고 팝업도 없음') if 'windows' in b.st() else None
+V['p'] = '11,500'; V['n'] = '둘째 공지'; F(do='age', ms=16 * 60000); F(do='tick'); ok(b.until(lambda: any(x['new'] for x in F()['l']), 25), '때가 되면 저절로'); b.until(lambda: not F()['live']); F(do='tick'); b.until(lambda: sum(x['new'] for x in F()['l']) >= 2, 25); b.until(lambda: not F()['live']); F(do='tick'); b.until(lambda: sum(x['new'] for x in F()['l']) == 3, 25)
+r = F(); ok(r['note'] and any('12,900원 → 11,500원' in x for x in r['lines']), '알림에 바뀐 내용', r['lines']); ok(int(r['ex']) & 0x08000000, '알림 창은 포커스를 받지 않음'); x = next(x for x in r['l'] if x['id'] == part); ok(x['nums'] == [12900, 11500] and x['n'] == 2, '숫자 기록', x)
+h = b.cmd('t.state'); ok(not any('/shop?' in t['u'] for t in h['tabs']), '탭은 그대로')
+if SH: F(shot=os.path.join(TMP, 'f_note.png').replace('\\', '/')); time.sleep(.3); b.shot('f_start.png')
+b.go('now://follow'); t = b.until(lambda: (lambda q: q if '파란 의자' in q else None)(b.ev('document.body.innerText'))); ok(t and '12,900원 → 11,500원' in t and '한 부분만' in t, '목록', t and t[:200])
+if SH: b.shot('f_list.png')
+b.go('now://follow/' + whole); t = b.until(lambda: (lambda q: q if '바뀐 내용' in q else None)(b.ev('document.body.innerText'))); ok(t and '새 글' in t and '둘째 공지' in t and '없어짐' in t and '첫 공지' in t, '전체 페이지의 바뀐 내용', t and t[-300:])
+if SH: b.shot('f_whole.png')
+F(do='hit', i=1) if F()['note'] else None; k = b.until(lambda: b.cur()['u'].startswith('now://follow/') and b.cur()['u']); ok(k, '알림의 자세히')
+for v in ('10,900', '13,400', '9,900'): V['p'] = v; F(do='check', id=part)
+b.go('now://follow/' + part); ok(b.until(lambda: b.ev('!!document.querySelector(".nchart .ln")')), '그래프'); ok(b.until(lambda: '9,900원' in b.ev('document.querySelector(".nnow").innerText')), '지금 값'); b.ev('(()=>{const r=document.querySelector(".nchart").getBoundingClientRect();document.querySelector(".nchart").dispatchEvent(new MouseEvent("mousemove",{bubbles:true,clientX:r.x+5,clientY:r.y+50}))})()'); ok('12,900' in (b.ev('document.querySelector(".ntip").innerText') or ''), '그래프 위의 값')
+if SH: b.shot('f_part.png'); b.cmd('t.size', w=560, h=700, x=60, y=40); time.sleep(.7); b.shot('f_narrow.png'); b.cmd('t.size', w=1200, h=800, x=60, y=40)
+V['p'] = '8,000'; F(do='age', ms=40000); b.cmd('open', urls=[U]); ok(b.until(lambda: '달라진 곳' in b.st().get('toast', '') or None, 15) is not None, '직접 열어도 견주어 알림', b.st().get('toast')); ok(not next(x for x in F()['l'] if x['id'] == part)['new'], '본 것으로 침')
+V['p'] = '7,000'; F(do='check', id=part); b.go('now://follow'); b.until(lambda: b.ev('!!document.querySelector(".fo")')); b.ev('[...document.querySelectorAll(".fo")].find(x=>x.querySelector(".nmini")).querySelector(".acts button").click()'); ok(b.until(lambda: b.cur()['u'] == U and 'solid' in (b.ev('price.style.outline') or ''), 15), '페이지에서 바뀐 곳 표시', b.cur()['u'])
+if SH: b.shot('f_mark.png')
+V['code'] = 500; r = F(do='check', id=part); x = next(x for x in r['l'] if x['id'] == part); ok(r['r'] == 'err' and '500' in x['err'] and x['text'] == '7,000원', '오류면 옛 글을 둠', x); V['code'] = 302; r = F(do='check', id=part); ok(r['r'] == 'err' and '다른 주소' in next(x for x in r['l'] if x['id'] == part)['err'], '로그인 화면으로 넘어감'); V['code'] = 200
+b.go(s.a + '/two'); r = F(do='start', sel=''); two = r['id']; b.go('now://follow/' + two); b.until(lambda: b.ev('!!document.querySelector("select[aria-label=\\"그래프로 볼 숫자\\"]")')); b.ev('(()=>{const s=document.querySelector("select[aria-label=\\"그래프로 볼 숫자\\"]");s.selectedIndex=2;s.dispatchEvent(new Event("change"))})()'); ok(b.until(lambda: next(x for x in F()['l'] if x['id'] == two)['nums'] == [2500]), '숫자 고르기')
+b.go('now://follow'); b.until(lambda: b.ev('!!document.querySelector(".fo")')); b.ev('call("follow.export")'); p = os.path.join(b.dir, 'downloads', 'ConNet.cnfollow'); ok(b.until(lambda: os.path.exists(p)), '내보내기'); d = json.load(open(p, encoding='utf-8')); ok(d['kind'] == 'connet-follow' and len(d['items']) == 4, '파일 형식'); b.ev('[...document.querySelectorAll(".fo")].pop().querySelector("[aria-label=\\"따라가지 않기\\"]").click()'); ok(b.until(lambda: len(F()['l']) == 3), '지우기'); b.ev('document.querySelector("#toast button").click()'); ok(b.until(lambda: len(F()['l']) == 4), '되돌리기')
+b.cmd('act', id='private'); time.sleep(1); w = b.st()['windows']; b.cmd('go', url=U); time.sleep(2.5); b.cmd('act', id='follow'); time.sleep(.5); ok(len(F()['l']) == 4 and '비공개' in b.st().get('toast', ''), '비공개 탭은 따라가지 않음', b.st().get('toast'))
+b.quit(); b2 = Browser('follow', fresh=False); ok(len(b2.cmd('t.follow')['l']) == 4, '다시 켜도 남음'); b2.quit(); print(OK)

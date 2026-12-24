@@ -1,0 +1,1766 @@
+# ConNet 영어 표: 한국어 <탭> English
+문제가 생겼습니다	Something went wrong
+웹 엔진이 멈춰 다시 시작했습니다	The web engine stopped and was restarted
+ConNet {0} 으로 바뀌었습니다. 열려 있던 탭은 그대로입니다	ConNet is now version {0}. Your open tabs are still here
+지난번에 갑자기 꺼져서 열려 있던 탭을 되살렸습니다	ConNet closed unexpectedly last time, so your open tabs were restored
+지난번에 열어 둔 탭	Tabs from last time
+주소 모양이 아닙니다	That doesn't look like an address
+주소를 넣으세요	Enter an address
+북마크 파일	Bookmark files
+그림	Pictures
+https 로 시작하는 주소여야 합니다	The address must start with https
+이미 있는 목록입니다	This list is already added
+검색 주소에는 %s 가 들어 있어야 합니다	The search address must contain %s
+이 폴더에는 manifest.json 이 없습니다	There is no manifest.json in this folder
+넣기	Add
+확장 프로그램 넣기	Add an extension
+쓸 수 없는 값입니다: {0}	This value can't be used: {0}
+비밀번호는 8자 이상으로 정하세요	Use a password of at least 8 characters
+비밀번호가 틀렸거나 파일이 망가졌습니다	The password is wrong or the file is damaged
+“{0}” 확장을 넣을까요?\n\n쓰려는 권한: {1}\n\n확장은 보는 페이지를 읽고 바꿀 수 있습니다. 믿을 수 있는 것만 넣으세요.	Add the extension “{0}”?\n\nPermissions it wants: {1}\n\nExtensions can read and change the pages you visit. Only add ones you trust.
+이 브라우저에서 여는 중	Opening in this browser
+Edge 에서 여는 중 (보이지 않게)	Opening in Edge (not shown)
+빠르고 가벼운 나만의 웹 브라우저	A fast, light web browser of your own
+ConNet 이 켜져 있지 않습니다.	ConNet isn't running.
+열 수 없는 주소입니다.	This address can't be opened.
+탭 {0}개 (켜짐 {1} · 재움 {2} · 내려둠 {3})	{0} tabs ({1} live · {2} asleep · {3} unloaded)
+메모리 {0} MB · CPU {1}% · 프로세스 {2}개	Memory {0} MB · CPU {1}% · {2} processes
+막은 요청 {0} · 규칙 {1}	Blocked requests {0} · rules {1}
+게임 모드	Game mode
+켜짐	On
+꺼짐	Off
+상태	State
+제목	Title
+주소	Address
+탭 {0}개를 내렸습니다	Unloaded {0} tabs
+규칙 {0}개	{0} rules
+없는 설정입니다.	No such setting.
+알 수 없는 명령: {0}	Unknown command: {0}
+connet open <주소…> [--private] [--window] [--background] [--container 이름] [--profile 이름]\nconnet nowapps [network]\nconnet status · tabs · select|close|reload|sleep|discard|mute <탭 ID>\nconnet free · game on|off|auto · shield <사이트> on|off|default · lists\nconnet bookmark <주소> [제목] · get <설정> · set <설정> <값> · settings · action <이름> · quit · version\n모든 명령에 --json 을 붙일 수 있습니다.	connet open <address…> [--private] [--window] [--background] [--container name] [--profile name]\nconnet nowapps [network]\nconnet status · tabs · select|close|reload|sleep|discard|mute <tab ID>\nconnet free · game on|off|auto · shield <site> on|off|default · lists\nconnet bookmark <address> [title] · get <setting> · set <setting> <value> · settings · action <name> · quit · version\nAdd --json to any command.
+제한 없음	No limit
+빠른 4G	Fast 4G
+느린 4G	Slow 4G
+오프라인	Offline
+전 세계 광고	Ads worldwide
+추적기 · 분석 도구	Trackers and analytics
+한국 사이트 광고 · 추적 · 차단 방해	Korean sites: ads, trackers, anti-blocking
+까다로운 광고 · 차단 방해 풀기	Stubborn ads, anti-blocking workarounds
+잘못 막혀 깨지는 사이트 고치기	Fixes for sites broken by blocking
+위험한 사이트 경고	Warnings about risky sites
+추적 매개변수 · 추적기 더 막기	Tracking parameters, more trackers
+쿠키 동의 창 숨기기	Hides cookie notices
+알림 권유 · 소셜 단추 · 떠다니는 창	Notification prompts, social buttons, floating windows
+악성 코드 주소	Malware addresses
+광고 · 추적 서버 이름	Ad and tracking server names
+직접 넣은 목록	Added by you
+필터 목록이 아닌 것이 왔습니다.	What came back isn't a filter list.
+내 필터	My filters
+메모리와 속도	Memory and speed
+절약	Save memory
+균형	Balanced
+빠르게	Fast
+차단	Blocking
+끔	Off
+표준	Standard
+엄격	Strict
+기록 보관	Keeping history
+끌 때 지우기	Clear on exit
+30일	30 days
+90일	90 days
+계속	Forever
+알림과 소리	Notifications and sound
+조용히	Quiet
+물어보기	Ask
+모두 허용	Allow all
+지금 탭 {0}개가 {1}, CPU {2}% 를 씁니다.	Open tabs: {0}, using {1} and {2}% CPU.
+안 보는 탭은 {0}분 뒤에 쉬고 {1}분 뒤에 메모리에서 내려갑니다.	Tabs you aren't viewing rest after {0} min and are unloaded after {1} min.
+안 보는 탭도 계속 돕니다.	Tabs you aren't viewing keep running.
+{0} 를 넘으면 오래 안 본 탭부터 내립니다.	Above {0}, the tabs you haven't viewed longest are unloaded first.
+이번에 켠 뒤로 {0}건을 막았습니다. 쓰는 규칙은 {1}개입니다.	{0} blocked since you started. {1} rules in use.
+엄격에서는 일부 사이트가 제대로 안 보일 수 있습니다.	With Strict, some sites may not look right.
+광고와 추적을 막지 않습니다.	Ads and trackers are not blocked.
+끌 때 지웁니다: {0}.	Cleared on exit: {0}.
+방문 기록을 남기지 않습니다.	Browsing history is not kept.
+방문 기록을 {0}일 두었다가 지웁니다. 쿠키와 로그인은 그대로입니다.	Browsing history is kept for {0} days. Cookies and sign-ins stay.
+방문 기록을 지우지 않습니다. 쿠키와 로그인도 그대로입니다.	Browsing history is never cleared. Cookies and sign-ins stay too.
+사이트의 알림 · 위치 · 카메라 요청을 묻지 않고 거절합니다.	Requests for notifications, location and camera are refused without asking.
+사이트가 알림 · 위치 · 카메라를 쓰려고 하면 묻습니다.	You are asked when a site wants notifications, location or the camera.
+영상은 눌러야 재생됩니다.	Videos play only when clicked.
+소리 없는 영상만 저절로 재생됩니다.	Only silent videos play by themselves.
+영상이 저절로 재생됩니다.	Videos play by themselves.
+되돌리기	Undo
+직접 정함	Custom
+작업 관리자	Task manager
+탭과 프로세스마다 메모리와 CPU 를 봅니다.	Memory and CPU for each tab and process.
+열기	Open
+Edge 와 메모리 견주기	Compare memory with Edge
+유튜브 광고	YouTube ads
+필터 목록과 내 규칙	Filter lists and my rules
+사이트마다 다르게	Different per site
+지금 지우기	Clear now
+지우기…	Clear…
+끌 때마다 지우기	Clear every time you exit
+테마 자세히 · 도구 막대 단추	Themes in detail · toolbar buttons
+접기	Collapse
+자세히	More
+모양	Look
+글자와 단추	Text and buttons
+크게	Large
+작게	Small
+그 밖에	Everything else
+시작과 탭	Start and tabs
+내려받기	Downloads
+페이지와 번역	Pages and translation
+기본 브라우저와 처음 설정	Default browser and first setup
+검색 엔진	Search engines
+단축키와 제스처	Shortcuts and gestures
+연결과 개인 정보	Connection and privacy
+프로필과 컨테이너	Profiles and containers
+휴대폰과 맞추기	Sync with phone
+켤 때 열 것	Open at start
+지난번에 보던 탭	Tabs from last time
+새 탭	New tab
+정해 둔 페이지	Chosen pages
+주소를 한 줄에 하나씩 적으세요.	One address per line.
+되살린 탭은 볼 때 읽기	Load restored tabs when you view them
+켜자마자 모든 탭을 읽지 않아 빨리 열리고 메모리를 덜 씁니다.	Starts faster and uses less memory because not every tab loads at once.
+홈 단추 보이기	Show the home button
+홈 주소	Home address
+비워 두면 새 탭이 열립니다.	Leave empty to open a new tab.
+새 탭이 생기는 곳	Where new tabs open
+맨 끝	At the end
+지금 탭 옆	Next to this tab
+탭을 닫은 뒤 볼 탭	Tab to show after closing one
+열어 준 탭	The tab that opened it
+방금 보던 탭	The last viewed tab
+오른쪽 탭	The tab on the right
+왼쪽 탭	The tab on the left
+마지막 탭을 닫으면 창도 닫기	Close the window with its last tab
+탭 위에 올리면 미리 보기	Preview when pointing at a tab
+탭 줄에서 휠로 탭 넘기기	Scroll over the tabs to switch
+페이지에서는 오른쪽 단추를 누른 채 휠을 굴립니다.	On a page, hold the right button and scroll.
+탭이 여러 개인 창을 닫을 때 묻기	Ask before closing a window with several tabs
+받는 폴더	Download folder
+지정하지 않으면 Windows 의 다운로드 폴더에 받습니다.	If not set, files go to your Windows Downloads folder.
+바꾸기	Change
+받을 때마다 위치 묻기	Ask where to save each file
+실행 파일은 열기 전에 한 번 더 묻기	Ask again before opening programs
+프로그램 · 스크립트처럼 PC 를 바꿀 수 있는 파일입니다.	Files such as programs and scripts that can change your PC.
+받기 시작하면 목록 보여 주기	Show the list when a download starts
+다 받으면 폴더 열기	Open the folder when finished
+페이지	Pages
+기본 확대	Default zoom
+사이트마다 확대 비율 기억	Remember zoom per site
+부드러운 스크롤	Smooth scrolling
+JavaScript 쓰기	Use JavaScript
+끄면 대부분의 사이트가 제대로 움직이지 않습니다. 사이트마다 따로 정할 수도 있습니다.	Most sites won't work properly without it. You can also set this per site.
+고른 글 번역	Translate selected text
+번역을 누르면 고른 글이 그 회사의 웹 페이지로 보내집니다.	The selected text is sent to that company's web page when you choose Translate.
+처음 쓸 때 묻기	Ask the first time
+앱	App
+기본 브라우저	Default browser
+지금 기본 브라우저입니다	ConNet is your default browser
+Windows 설정에서 고르기	Choose in Windows settings
+처음 설정 다시 하기	Run first setup again
+닫은 탭 되돌리기	Reopen closed tab
+주소 입력	Enter address
+한눈에 보기	Overview
+새로 고침	Reload
+읽기 모드	Reader
+쓰지 않음	Not used
+터치	Touch
+가장자리에서 끌어 이전 · 다음 페이지	Drag from the edge for previous / next page
+오므려서 한눈에 보기	Pinch in for the overview
+페이지가 원래 크기일 때 두 손가락, 언제나 되는 것은 세 손가락입니다.	Two fingers when the page is at normal size; three fingers always work.
+두 손가락으로 두드리기	Tap with two fingers
+세 손가락으로 두드리기	Tap with three fingers
+창	Window
+터치 크기	Touch size
+손가락으로 누르기 쉽게 단추를 키웁니다.	Makes buttons larger so they are easy to tap.
+터치할 때만	Only when touching
+항상	Always
+탭 자리	Tab position
+위	Top
+왼쪽 세로	Left, vertical
+오른쪽 세로	Right, vertical
+세로 탭에서 연 순서대로 들여쓰기	Indent vertical tabs by who opened them
+세로 탭을 아이콘만 보이게	Icons only for vertical tabs
+간격	Spacing
+테마에 맞게	As the theme sets
+좁게	Tight
+보통	Normal
+넓게	Roomy
+글자와 단추 크기	Text and button size
+북마크 바	Bookmarks bar
+새 탭에서만	Only on new tabs
+숨기기	Hide
+도구 막대 자리	Toolbar position
+아래	Bottom
+옆 칸 자리	Side panel position
+오른쪽	Right
+왼쪽	Left
+주소를 줄이지 않고 모두 보이기	Show the full address
+링크에 올리면 주소 보이기	Show the address when pointing at a link
+켤 때 시작 애니메이션	Start animation
+자주 가는 곳	Most visited
+한 줄에 놓을 칸 수	Items per row
+칸	items
+보던 탭	Open tabs
+최근에 닫은 탭	Recently closed
+막은 광고 수와 메모리	Blocked ads and memory
+배경 그림	Background picture
+없음	None
+고르기	Choose
+빼기	Remove
+페이지 색	Page colours
+사이트에 알려 줄 밝기	Brightness to tell sites
+어두운 모양을 준비해 둔 사이트가 이 값을 따릅니다.	Sites that have a dark design follow this.
+앱과 같게	Same as the app
+밝게	Light
+어둡게	Dark
+어두운 테마일 때 모든 페이지를 어둡게	Darken all pages in the dark theme
+색을 자동으로 뒤집습니다. 이상하게 보이는 사이트는 메뉴에서 따로 끌 수 있습니다.	Colours are inverted automatically. If a site looks wrong, turn it off from the menu.
+날씨	Weather
+뉴스	News
+사전	Dictionary
+방식	Style
+일반 방식	Classic
+탭과 주소 상자가 위에 있습니다.	Tabs and the address box are at the top.
+ConNet 방식	ConNet style
+페이지가 위 끝까지 차고, 탭과 주소가 아래 막대 하나에 있습니다.	Pages reach the top edge; tabs and address share one bar at the bottom.
+자동	Auto
+Claude Edition 밝게	Claude Edition light
+Claude Edition 어둡게	Claude Edition dark
+고치기	Edit
+바꿔도 열린 탭과 그룹은 그대로입니다.	Open tabs and groups stay when you switch.
+막대 위치	Bar position
+막대에 메모리 사용량 보이기	Show memory use on the bar
+자동일 때 낮의 모양	Daytime look in Auto
+자동일 때 밤의 모양	Night look in Auto
+도구 막대 단추	Toolbar buttons
+주소 상자 왼쪽	Left of the address box
+주소 상자 오른쪽	Right of the address box
+큰 메뉴에서 숨길 것	Hide from the main menu
+기능 찾기	Find a feature
+앞으로	Forward
+뒤로	Back
+저장	Save
+막기	Block
+차단 켜기	Turn on blocking
+광고 · 추적 · 지문 수집을 막습니다. 사이트마다 따로 끌 수 있습니다.	Blocks ads, trackers and fingerprinting. You can turn it off per site.
+광고와 추적 요청	Ad and tracking requests
+엄격은 더 많이 막지만 일부 사이트의 기능이 안 될 수 있습니다.	Strict blocks more, but some sites may lose features.
+막지 않기	Don't block
+빈 광고 자리 숨기기	Hide empty ad spaces
+광고 막음 감지 피하기	Avoid ad-block detection
+필터 목록에 든 작은 코드로 사이트의 광고 스크립트를 무디게 합니다.	Small pieces of code from the filter lists disarm a site's ad scripts.
+쿠키 안내 숨기기	Hide cookie notices
+동의 단추를 누르지 않고 안내 상자만 가립니다. 켜면 전용 목록을 받습니다.	Only hides the notice, without pressing Agree. Turning this on downloads a list for it.
+저절로 뜨는 팝업 막기	Block pop-ups that open by themselves
+추적	Tracking
+쿠키	Cookies
+모두 막으면 로그인이 유지되지 않습니다.	Blocking all of them signs you out everywhere.
+다른 사이트 쿠키 막기	Block other sites' cookies
+모두 막기	Block all
+지문 수집	Fingerprinting
+캔버스 · 그래픽 · 소리로 PC 를 알아보는 것을 흐립니다.	Blurs canvas, graphics and audio so your PC is harder to recognise.
+그대로	Leave as is
+주소의 추적 꼬리표 떼기	Remove tracking tags from addresses
+utm_source, fbclid 같은 것입니다.	Such as utm_source and fbclid.
+추적 거부 알리기 (GPC)	Ask not to be tracked (GPC)
+지금까지 막은 요청	Requests blocked so far
+이번에 켠 뒤로	Since you started
+쓰는 규칙	Rules in use
+내가 넣음	added by you
+{0} 갱신	updated {0}
+아직 받지 않음	not downloaded yet
+이전 목록으로	Use previous list
+목록 빼기	Remove list
+받는 중: {0}	Downloading: {0}
+지금 갱신	Update now
+받지 못한 목록: {0}	Couldn't download: {0}
+필터를 갱신했습니다	Filters updated
+주소로 넣기	Add by address
+필터 목록 넣기	Add a filter list
+목록 주소	List address
+이름 (비워도 됩니다)	Name (optional)
+내 규칙	My rules
+알아보지 못한 줄: {0}	Lines not understood: {0}
+저장했습니다	Saved
+시험할 주소	Address to test
+보고 있는 사이트	Site you are on
+시험	Test
+통과 (예외): {0}	Allowed (exception): {0}
+막음: {0}	Blocked: {0}
+통과	Allowed
+필터 목록	Filter lists
+필터를 저절로 갱신	Update filters automatically
+목록을 만든 곳에서 며칠에 한 번 받습니다.	Downloaded from the list makers every few days.
+uBlock · Adblock Plus 와 같은 문법입니다. 페이지에서 요소를 골라 숨기면 여기에 더해집니다.	Same syntax as uBlock and Adblock Plus. Elements you pick on a page to hide are added here.
+규칙 시험	Test rules
+연결	Connection
+암호화 연결(HTTPS)	Encrypted connection (HTTPS)
+먼저 시도	Try first
+안 되면 묻기	Ask if it fails
+위험한 사이트와 파일 확인	Check for dangerous sites and files
+Microsoft SmartScreen 이 주소를 검사합니다.	Microsoft SmartScreen checks addresses.
+WebRTC 로 드러나는 IP	IP address revealed by WebRTC
+공인 주소만	Public address only
+프록시를 거칠 때만	Only through a proxy
+다른 사이트로 갈 때 알리는 이전 주소	Previous address told to other sites
+사이트가 정한 대로	As the site decides
+사이트 이름만	Site name only
+페이지 미리 읽기	Load pages in advance
+빨라지지만 누르지 않은 곳에도 접속합니다.	Faster, but it also connects to places you didn't click.
+프록시 서버	Proxy server
+비워 두면 Windows 설정을 따릅니다.	Leave empty to follow Windows settings.
+권한	Permissions
+사이트가 권한을 요청하면	When a site asks for permission
+묻기	Ask
+묻지 않고 거절	Refuse without asking
+영상 자동 재생	Video autoplay
+소리 없는 것만	Silent ones only
+눌러야 재생	Click to play
+비밀번호 저장과 채우기	Save and fill passwords
+Windows 계정으로 암호화해 이 PC 에만 둡니다. 비공개 탭에서는 쓰지 않습니다.	Encrypted with your Windows account and kept only on this PC. Not used in private tabs.
+저장한 비밀번호	Saved passwords
+이름 · 주소 자동 채우기	Fill in names and addresses
+방문 기록 남기기	Keep browsing history
+기록을 두는 날 수	Days to keep history
+0 은 지우지 않음입니다.	0 means never clear.
+일	days
+방문 기록	Browsing history
+내려받기 목록 (파일은 그대로)	Download list (files stay)
+쿠키와 사이트 자료 (로그아웃됩니다)	Cookies and site data (signs you out)
+저장된 그림과 파일	Cached pictures and files
+저장된 비밀번호	Saved passwords
+자동 채우기 자료	Autofill data
+기간	Time range
+지난 1시간	Last hour
+지난 24시간	Last 24 hours
+지난 7일	Last 7 days
+지난 4주	Last 4 weeks
+전체	All time
+지우기	Delete
+지울 것을 고르세요	Choose what to clear
+비밀번호도 지울까요?	Delete passwords too?
+지운 비밀번호는 되돌릴 수 없습니다.	Deleted passwords can't be brought back.
+지웠습니다	Cleared
+돌아가기	Go back
+사이트나 아이디 찾기	Find a site or user name
+비밀번호 고치기	Edit password
+비밀번호 넣기	Add a password
+사이트	Site
+아이디	User name
+비밀번호	Password
+저장하지 못했습니다	Couldn't save
+파일이 너무 큽니다	The file is too large
+비밀번호를 내보낸 CSV 파일이 아닙니다	This isn't a CSV file of exported passwords
+{0}개를 가져왔습니다. CSV 파일은 암호화되지 않았으니 지우세요.	Imported {0}. The CSV file isn't encrypted, so delete it now.
+이 PC 의 Windows 계정으로 풀 수 없는 비밀번호 파일입니다. 저장한 PC 에서만 열립니다. 새로 저장하면 옛 파일은 따로 남겨 둡니다.	This password file can't be opened with the Windows account on this PC. It opens only on the PC that saved it. If you save a new password, the old file is kept separately.
+아이디 없음	No user name
+보기	Show
+비밀번호 복사	Copy password
+복사했습니다. 1분 뒤 클립보드에서 지웁니다.	Copied. It will be removed from the clipboard in 1 minute.
+이 비밀번호를 지울까요?	Delete this password?
+찾는 비밀번호가 없습니다	No matching passwords
+저장한 비밀번호가 없습니다	No saved passwords
+묻지 않는 사이트	Sites never asked about
+다시 묻기	Ask again
+로그인 칸을 누르면 저장한 계정이 나옵니다. 비공개 탭에서는 쓰지 않습니다.	Click a sign-in box to see saved accounts. Not used in private tabs.
+직접 넣기	Add by hand
+CSV 가져오기	Import CSV
+Windows 계정으로 암호화한 파일에 들어 있어 다른 PC 나 다른 계정에서는 열리지 않습니다. 휴대폰과 맞추기로도 보내지 않습니다. 이 계정으로 로그인된 PC 를 쓰는 사람은 볼 수 있습니다.	Kept in a file encrypted with your Windows account, so it can't be opened on another PC or account. It is never sent when syncing with your phone. Anyone using this PC while you are signed in can see them.
+켬	On
+광고 막기	Ad blocking
+암호화 연결	Encrypted connection
+광고 자리 숨기기	Hide ad spaces
+팝업	Pop-ups
+허용	Allow
+자동 재생	Autoplay
+읽기 모드로 열기	Open in reader
+PC 화면으로	Show desktop site
+탭 재우기	Tab sleep
+재우지 않기	Never sleep
+확대	Zoom
+컨테이너	Container
+쪽지	Note
+기본 설정과 다르게 정한 사이트만 나옵니다. 주소 옆 자물쇠를 눌러서도 바꿀 수 있습니다.	Only sites that differ from your defaults are listed. You can also change them from the lock next to the address.
+사이트 찾기	Find a site
+기본값	Default
+사이트별 설정	Settings per site
+기본값으로 되돌리기	Back to defaults
+찾는 사이트가 없습니다	No matching sites
+따로 정한 사이트가 없습니다	No sites with their own settings
+허용하거나 막은 권한	Allowed and blocked permissions
+다시 묻게 하기	Ask again
+기억해 둔 권한이 없습니다	No remembered permissions
+사이트 넣기	Add a site
+사이트 이름	Site name
+다음	Next
+example.com 처럼 적으세요	Write it like example.com
+주소 상자	Address box
+방문 기록에서 추천	Suggest from history
+북마크에서 추천	Suggest from bookmarks
+열린 탭에서 추천	Suggest from open tabs
+검색 엔진의 추천 단어	Search engine suggestions
+켜면 치는 글자가 검색 회사로 보내집니다.	When on, what you type is sent to the search company.
+검색 엔진 고치기	Edit search engine
+검색 엔진 넣기	Add a search engine
+이름	Name
+낱말 (주소 상자에서 앞에 쓰면 이 엔진으로 찾음)	Keyword (type it first in the address box to use this engine)
+검색 주소 (%s 자리에 찾을 말이 들어감)	Search address (%s is replaced by your words)
+이름을 적으세요	Enter a name
+기본으로 쓰기	Use by default
+기본 검색 엔진	Default search engine
+마우스	Mouse
+마우스 제스처	Mouse gestures
+오른쪽 단추를 누른 채 움직입니다.	Move while holding the right button.
+로커 제스처	Rocker gestures
+한쪽 단추를 누른 채 다른 쪽을 눌러 뒤로 · 앞으로 갑니다.	Hold one button and press the other to go back or forward.
+기능이나 키 찾기	Find a feature or key
+새 단축키	New shortcut
+새 단축키를 누르세요	Press the new shortcut
+이 키는 쓸 수 없습니다. Ctrl 이나 Alt 와 함께 눌러 보세요.	This key can't be used. Try it with Ctrl or Alt.
+지금은 “{0}” 에 쓰입니다. 저장하면 옮겨 옵니다.	Now used by “{0}”. Saving moves it here.
+없애기	Remove
+처음 값	Default
+바꿈	changed
+제스처	Gesture
+움직임 (L 왼쪽 · R 오른쪽 · U 위 · D 아래)	Movement (L left · R right · U up · D down)
+할 일	Action
+L, R, U, D 만 1~8글자로 적으세요	Use 1 to 8 letters from L, R, U and D
+제스처 넣기	Add a gesture
+단축키	Shortcuts
+모두 처음 값으로	Reset all
+단축키를 처음 값으로 되돌릴까요?	Reset shortcuts to defaults?
+직접 바꾼 단축키가 사라집니다.	Shortcuts you changed will be lost.
+메모리	Memory
+안 보는 탭 재우기	Rest tabs you aren't viewing
+재운 탭은 CPU 를 쓰지 않고, 누르면 바로 이어집니다.	Resting tabs use no CPU and continue as soon as you click them.
+재우기까지	Rest after
+분	min
+메모리에서 내리기까지	Unload after
+내린 탭은 누를 때 다시 읽습니다. 쓰던 글이 있는 탭과 소리 나는 탭은 건드리지 않습니다.	Unloaded tabs load again when clicked. Tabs with unsent text or sound are left alone.
+재우지 않을 사이트	Sites that never rest
+사이트 이름을 빈칸으로 나누어 적으세요.	Separate site names with spaces.
+램 목표	Memory target
+넘으면 오래 안 본 탭부터 재우고 내립니다. 0 은 쓰지 않음입니다.	Above this, the tabs you haven't viewed longest rest and are then unloaded. 0 turns it off.
+페이지마다 램 상한	Memory limit per page
+페이지 하나가 이보다 많이 쓰지 못합니다(256 이상). 모자라면 그 페이지만 멈추고 다른 탭은 그대로입니다. 0 은 쓰지 않음입니다.	No page can use more than this (256 or higher). If it runs out, only that page stops; other tabs are fine. 0 turns it off.
+CPU 와 네트워크	CPU and network
+CPU 상한	CPU limit
+모든 페이지와 웹 엔진을 합쳐 PC 전체 CPU 의 이만큼까지만 씁니다. 0 은 제한 없음입니다.	All pages and the web engine together use at most this share of the PC's CPU. 0 means no limit.
+안 보는 페이지는 효율 모드로	Efficiency mode for pages you aren't viewing
+Windows 가 전력을 아끼는 방식으로 돌립니다.	Windows runs them in a way that saves power.
+그래픽 카드 쓰기	Use the graphics card
+끄면 영상이 끊기거나 CPU 를 더 쓸 수 있습니다.	Turning this off may make videos stutter or use more CPU.
+받는 속도 제한	Download speed limit
+탭마다 적용됩니다. 0 은 제한 없음입니다.	Applies to each tab. 0 means no limit.
+보내는 속도 제한	Upload speed limit
+게임을 전체 화면으로 하는 동안 안 보는 탭을 멈추고 아래 한도로 줄입니다.	While a game is full screen, tabs you aren't viewing stop and the limits below apply.
+게임을 켜면 저절로	Automatically with a game
+항상 켬	Always on
+게임 중 CPU 상한	CPU limit while gaming
+게임 중 램 목표	Memory target while gaming
+소리 나는 탭은 그대로 두기	Leave tabs with sound alone
+게임 중 사이트 알림 끄기	Mute site notifications while gaming
+배터리	Battery
+배터리 절약	Battery saver
+배터리가 적으면 저절로	Automatically when low
+저절로 켜질 배터리	Turn on automatically at
+재 보기	Measure
+Edge 와 나란히 재 볼까요?	Measure side by side with Edge?
+사이트 5곳을 두 브라우저에서 차례로 엽니다. 1분쯤 걸리고 인터넷을 씁니다.	Opens 5 sites in both browsers in turn. Takes about a minute and uses the internet.
+재기	Measure
+탭을 내린 뒤	After unloading tabs
+재지 못함	Couldn't measure
+이미 열려 있던 탭 {0}개의 메모리도 들어 있습니다. 정확히 재려면 다른 탭을 닫으세요.	Includes memory of {0} tabs that were already open. Close other tabs for an exact result.
+작업 관리자 열기	Open task manager
+안 보는 탭 지금 내리기	Unload tabs not in view
+메모리 비교	Memory comparison
+쓰는 중	Live
+쉬는 중	Resting
+내려 둠	Unloaded
+쓰는 탭 / 모든 탭	Live tabs / all tabs
+재운 탭 · 내린 탭	Rested · unloaded tabs
+게임 모드가 켜져 있습니다	Game mode is on
+배터리 절약 중	Saving battery
+한도를 건 프로세스 {0}개	{0} limited processes
+소리	Sound
+이 탭 보기	Show this tab
+재우기	Rest
+지금은 재울 수 없는 탭입니다	This tab can't rest right now
+메모리에서 내리기	Unload from memory
+탭 닫기	Close tab
+프로세스	Processes
+성능 설정	Performance settings
+탭	Tab
+유튜브 광고 차단	YouTube ad blocking
+YouTube Music 과 다른 사이트에 끼워 넣은 유튜브 영상에도 적용됩니다.	Also works on YouTube Music and YouTube videos embedded in other sites.
+세기	Strength
+약하게는 가리고 건너뛰기만, 보통은 광고 정보를 미리 지우고, 세게는 광고 없는 재생까지 요청합니다.	Light only hides and skips, Normal removes ad information beforehand, Strong also asks for ad-free playback.
+약하게	Light
+세게	Strong
+막을 것	What to block
+영상 앞 · 중간 · 끝 광고	Ads before, during and after videos
+영상 위와 옆의 배너	Banners over and beside videos
+첫 화면 · 검색 · 쇼츠의 광고	Ads on Home, Search and Shorts
+상품과 티켓 판매 칸	Shops and ticket shelves
+프리미엄 가입 권유	Premium offers
+광고 차단을 쓰지 말라는 안내	Messages against ad blockers
+“계속 시청하시겠습니까?”	“Continue watching?”
+막힐 때	When blocking fails
+저절로 강제 우회	Work around it automatically
+안내가 뜨거나 재생이 막히면 다른 방법으로 바꿔 보던 곳부터 다시 엽니다.	If a message appears or playback stalls, another method is used and the video reopens where you were.
+막혔다고 볼 때까지	Treat as failed after
+초	sec
+다른 재생 사이트	Another player site
+모두 막혔을 때 쓸 주소입니다. 영상 번호 자리에 %s 를 적으세요. 비워 두면 쓰지 않습니다.	Used when every method fails. Put %s where the video ID goes. Leave empty to not use it.
+로그인하지 않았을 때만 막기	Block only when signed out
+로그인한 계정에 불이익이 생길 가능성이 걱정될 때 켜세요.	Turn this on if you worry about consequences for your signed-in account.
+영상 속 협찬 구간	Sponsored parts inside videos
+협찬 구간 건너뛰기 (SponsorBlock)	Skip sponsored parts (SponsorBlock)
+사람들이 표시한 구간을 sponsor.ajay.app 에서 받습니다. 영상 번호를 해시로 바꾼 값의 앞 네 글자만 보냅니다.	Parts marked by other viewers are fetched from sponsor.ajay.app. Only the first four characters of the video ID's hash are sent.
+지운 광고 정보	Ad information removed
+바꾼 요청	Requests changed
+누른 건너뛰기	Skips pressed
+끝으로 넘긴 광고	Ads jumped to the end
+빨리 넘긴 광고	Ads fast-forwarded
+치운 안내	Messages cleared
+건너뛴 구간	Parts skipped
+지금 쓰는 방법: {0}	Method in use: {0}
+{0}가지 가운데 {1}번째	{1} of {0}
+처음 방법으로	Back to the first method
+아직 막은 것이 없습니다	Nothing blocked yet
+광고를 보는 채널	Channels whose ads you watch
+다시 막기	Block again
+기록	History
+유튜브는 자주 바뀌어서 한동안 안 될 수 있습니다. 광고 차단은 유튜브 이용 약관에 어긋나며, 로그인한 계정에는 작은 위험이 있습니다. 채널마다 광고를 보려면 유튜브에서 주소 옆 자물쇠를 누르세요.	YouTube changes often, so blocking may fail for a while. Blocking ads is against YouTube's terms and carries a small risk for a signed-in account. To watch a channel's ads, press the lock next to the address on YouTube.
+여러 탭 열기	Open several tabs
+탭 {0}개를 엽니다.	Tabs to open: {0}.
+북마크 찾기	Find bookmarks
+북마크 {0}개를 지웠습니다	Deleted {0} bookmarks
+폴더 이름	Folder name
+북마크 고치기	Edit bookmark
+낱말 (주소 상자에 치면 바로 열림)	Keyword (type it in the address box to open)
+옮길 폴더	Move to folder
+폴더	Folder
+옮기기	Move
+{0}개 고름	{0} selected
+고르기 풀기	Clear selection
+북마크 넣기	Add bookmark
+폴더 만들기	New folder
+만들기	Create
+가져오기 · 정리	Import · tidy up
+{0}개	{0} items
+위로	Up
+찾는 북마크가 없습니다	No matching bookmarks
+이 폴더는 비어 있습니다	This folder is empty
+{0}개를 가져왔습니다	Imported {0}
+이미 있던 {0}개는 건너뜀	{0} already here, skipped
+다른 브라우저의 북마크를 읽기만 하고, 그쪽은 바꾸지 않습니다.	Only reads the other browser's bookmarks and never changes them.
+가져오기	Import
+북마크 파일 (HTML · JSON)	Bookmark file (HTML · JSON)
+파일 고르기	Choose file
+HTML 파일로 내보내기	Export as an HTML file
+내보내기	Export
+내보냈습니다	Exported
+같은 주소의 북마크 정리	Tidy up duplicate bookmarks
+정리	Tidy up
+겹친 북마크 {0}개를 지웠습니다	Deleted {0} duplicate bookmarks
+겹친 북마크가 없습니다	No duplicate bookmarks
+제목이나 주소로 찾기	Find by title or address
+더 보기	Show more
+기록에서 지우기	Remove from history
+닫은 탭	Closed tabs
+기록 지우기…	Clear history…
+이 사이트만 보기	Show only this site
+찾는 기록이 없습니다	Nothing found in history
+아직 방문 기록이 없습니다	No browsing history yet
+방문 기록을 남기지 않도록 설정되어 있습니다	History is turned off in settings
+이 사이트 기록 모두 지우기	Delete all history of this site
+사이트 기록 지우기	Delete site history
+{0} 의 방문 기록을 모두 지웁니다.	Deletes all browsing history of {0}.
+다시 열기	Reopen
+닫은 탭이 없습니다	No closed tabs
+파일 찾기	Find a file
+파일을 옮겼거나 지웠습니다	The file was moved or deleted
+잠깐 멈추기	Pause
+이어 받기	Resume
+받기 취소	Cancel download
+다시 받기	Download again
+압축 풀기	Extract
+PassOver 로 보내기	Send with PassOver
+폴더에서 보기	Show in folder
+파일을 휴지통으로	Move file to Recycle Bin
+받은 주소 복사	Copy source address
+복사했습니다	Copied
+목록에서 빼기	Remove from list
+찾는 파일이 없습니다	No matching files
+받은 파일이 없습니다	No downloads
+끝난 것 목록에서 빼기	Remove finished from list
+지난번에 켰을 때	Last time it was open
+탭 {0}개 · 창 {1}개	{0} tabs · {1} windows
+세션 지우기	Delete session
+“{0}” 세션을 지웁니다. 열려 있는 탭은 그대로입니다.	Deletes the session “{0}”. Open tabs stay.
+저장한 세션이 없습니다	No saved sessions
+지금 열린 창과 탭을 이름 붙여 두었다가 한꺼번에 다시 엽니다. 비공개 창은 들어가지 않습니다.	Save the open windows and tabs under a name and reopen them all at once. Private windows are not included.
+지금 탭들을 저장	Save current tabs
+세션 저장	Save session
+색	Colour
+지금 창	This window
+창 열기	Open window
+이름 바꾸기	Rename
+프로필 이름	Profile name
+프로필 지우기	Delete profile
+프로필을 지울까요?	Delete this profile?
+“{0}” 의 북마크 · 기록 · 설정이 휴지통으로 갑니다.	Bookmarks, history and settings of “{0}” go to the Recycle Bin.
+열려 있는 프로필은 지울 수 없습니다	An open profile can't be deleted
+컨테이너 이름	Container name
+컨테이너 빼기	Remove container
+컨테이너를 뺄까요?	Remove this container?
+“{0}” 안의 로그인은 더 쓸 수 없습니다.	Sign-ins inside “{0}” can no longer be used.
+컨테이너는 같은 사이트에 다른 계정으로 함께 로그인할 때 씁니다.	Use containers to sign in to the same site with different accounts at once.
+컨테이너 넣기	Add container
+예: 회사	e.g. Work
+프로필마다 북마크 · 기록 · 로그인 · 사이트 설정이 따로 있습니다.	Each profile has its own bookmarks, history, sign-ins and site settings.
+프로필 만들기	New profile
+이 확장에는 여는 창이 없습니다	This extension has no pop-up window
+옵션	Options
+이 확장에는 옵션 화면이 없습니다	This extension has no options page
+확장을 뺄까요?	Remove this extension?
+넣은 확장 프로그램이 없습니다	No extensions added
+Chromium 용 확장을 압축을 푼 폴더로 넣습니다. 웹 엔진의 제한으로 스토어에서 바로 설치할 수 없고, 도구 막대에 단추를 두는 확장은 여기에서 창을 엽니다.	Add Chromium extensions from an unpacked folder. The web engine can't install directly from a store. Open extension pop-ups from here.
+폴더에서 넣기	Add from folder
+“{0}” 을(를) 넣었습니다	Added “{0}”
+// ==UserScript==\n// @name     내 스크립트\n// @match    https://example.com/*\n// @run-at   document-end\n// ==/UserScript==\n\n	// ==UserScript==\n// @name     My script\n// @match    https://example.com/*\n// @run-at   document-end\n// ==/UserScript==\n\n
+/* @name 내 스타일\n   @match https://example.com/* */\n\nbody { }\n	/* @name My style\n   @match https://example.com/* */\n\nbody { }\n
+스타일	Style
+스크립트	Script
+코드	Code
+@require 파일을 받지 못했습니다: {0}	Couldn't download @require file: {0}
+모든 사이트	All sites
+권한: {0}	Permissions: {0}
+지울까요?	Delete it?
+넣은 스크립트나 스타일이 없습니다	No scripts or styles added
+Tampermonkey 형식의 스크립트(@match, @grant, @require)와 사이트에 입힐 CSS 를 씁니다. 스크립트는 페이지의 내용을 읽을 수 있으니 믿을 수 있는 것만 넣으세요.	Use Tampermonkey-style scripts (@match, @grant, @require) and CSS for sites. Scripts can read page contents, so only add ones you trust.
+새 스크립트	New script
+새 스타일	New style
+파일에서	From file
+주소에서	From address
+주소에서 받기	Download from address
+스크립트 주소	Script address
+받기	Download
+휴대폰 연결	Phone connection
+연결 QR	Connection QR
+휴대폰 앱의 “PC 와 맞추기” 에서 이 QR 을 찍거나 코드를 넣으세요. 코드는 몇 분 뒤 사라집니다.	In the phone app choose “Sync with PC” and scan this QR or enter the code. The code disappears after a few minutes.
+같은 Wi-Fi 에서 {0} 으로 바로 연결합니다.	Connects directly to {0} on the same Wi-Fi.
+연결 코드 만들기	Create connection code
+연결된 기기	Connected devices
+마지막으로 맞춘 때: {0}	Last synced: {0}
+보낼 주소 {0}개	{0} addresses to send
+주소 보내기	Send address
+기기로 보내기	Send to device
+보내기	Send
+다음에 맞출 때 보냅니다	Will be sent at the next sync
+보낼 수 없는 주소입니다	This address can't be sent
+연결 끊기	Disconnect
+연결을 끊을까요?	Disconnect this device?
+끊기	Disconnect
+연결된 기기가 없습니다	No connected devices
+서버를 거치지 않고 집 안의 Wi-Fi 로 PC 와 휴대폰이 직접 주고받습니다. 내용은 두 기기만 아는 열쇠로 암호화합니다.	Your PC and phone talk directly over your home Wi-Fi, without a server. Contents are encrypted with a key only the two devices know.
+켜면 이 PC 가 같은 네트워크에서 연결을 기다립니다.	When on, this PC waits for connections on the same network.
+파일로 옮기기	Move with a file
+북마크와 설정을 비밀번호로 잠근 파일 하나에 담습니다. 비밀번호를 잊으면 열 수 없습니다.	Puts bookmarks and settings into one password-locked file. It can't be opened if you forget the password.
+비밀번호 정하기	Set a password
+비밀번호 (8자 이상)	Password (8 or more characters)
+한 번 더	Once more
+두 비밀번호가 다릅니다	The passwords don't match
+파일 가져오기	Import file
+파일의 비밀번호	File password
+북마크 {0}개를 합쳤습니다	Merged {0} bookmarks
+맞출 것	What to sync
+북마크	Bookmarks
+열린 탭 목록	List of open tabs
+비공개 창은 보내지 않습니다.	Private windows are never sent.
+차단과 검색 설정	Blocking and search settings
+이 PC 의 이름	Name of this PC
+비워 두면 “PC” 로 보입니다.	Shown as “PC” if empty.
+느려질 수 있음	may be slower
+화면이 깨질 수 있음	may break display
+전력 많이 씀	uses more power
+안 되는 사이트가 생김	some sites break
+불안정	unstable
+스위치 찾기	Find a switch
+웹 엔진(Chromium)의 스위치입니다. 다시 시작한 뒤 적용되고, 문제가 생기면 모두 끄면 됩니다. 웹 보안이나 샌드박스를 끄는 스위치는 넣지 않았습니다.	Switches of the web engine (Chromium). They apply after a restart; if something goes wrong, turn them all off. Switches that disable web security or the sandbox are not included.
+모두 끄기	Turn all off
+지금 실행 인자: {0}	Current launch arguments: {0}
+페이지를 화면에 붙이는 방식	How pages are attached to the window
+글자 입력이나 화면이 이상할 때만 바꿔 보세요. 예전 방식에서는 터치 동작을 쓸 수 없습니다. 새로 여는 탭부터 적용됩니다.	Change only if typing or the display looks wrong. Touch gestures don't work in the older way. Applies to newly opened tabs.
+예전 방식	Older way
+실행 인자 직접 넣기	Add launch arguments
+아래에 적은 Chromium 인자를 더해 켭니다.	Starts with the Chromium arguments written below.
+실행 인자	Launch arguments
+덜 다듬은 기능입니다. 처음에는 모두 꺼져 있습니다.	Unfinished features. All of them are off at first.
+웹 보안 · 샌드박스 · 인증서 검사를 끄는 인자는 받지 않습니다.	Arguments that disable web security, the sandbox or certificate checks are not accepted.
+엔진 실험 스위치	Engine switches
+페이지 메뉴에 개발 도구 넣기	Show developer tools in page menus
+브라우저 이름표(User-Agent) 바꾸기	Change the browser's name tag (User-Agent)
+비워 두면 원래 값입니다.	Leave empty for the original.
+살펴볼 탭	Tab to inspect
+내림	unloaded
+열린 웹 페이지가 없습니다	No web pages open
+요청 거르기	Filter requests
+막음	Blocked
+바꿔치기	Replaced
+넘김	Redirected
+머리글	Header
+때	Time
+종류	Type
+처리	Result
+기록하고 있습니다. 페이지를 새로 고쳐 보세요.	Recording. Try reloading the page.
+기록을 켜면 이 탭의 요청과 막은 까닭이 나옵니다	Start recording to see this tab's requests and why they were blocked
+기록 멈추기	Stop recording
+기록 켜기	Start recording
+비우기	Clear
+쿠키 고치기	Edit cookie
+쿠키 넣기	Add cookie
+값	Value
+도메인	Domain
+경로	Path
+다른 사이트로 보내기	Send to other sites
+새로 읽기	Refresh
+끝나는 때	Expires
+끌 때	On exit
+쿠키가 없습니다	No cookies
+이 탭은 메모리에서 내려가 있습니다. 탭을 한 번 열어 주세요.	This tab is unloaded. Open it once first.
+값 넣기	Add value
+값 고치기	Edit value
+저장소	Storage
+저장된 값이 없습니다	No stored values
+요청 규칙	Request rules
+멈추기	Stop
+이 PC 에서 돌고 있는 개발 서버	Development servers running on this PC
+고른 폴더를 이 PC 에서만 볼 수 있는 주소로 엽니다. 브라우저를 끄면 멈춥니다.	Opens the chosen folder at an address only this PC can see. Stops when the browser closes.
+폴더를 서버로 열기	Serve a folder
+요청 기록	Request log
+한 줄에 하나씩: block · redirect · set(머리글 바꾸기) · remove(머리글 빼기). 주소는 필터와 같은 문법입니다.	One per line: block · redirect · set (change header) · remove (drop header). Addresses use filter syntax.
+적용했습니다	Applied
+로컬 서버	Local servers
+웹 엔진 {0} (Microsoft Edge WebView2)	Web engine {0} (Microsoft Edge WebView2)
+새 버전	New version
+하루에 한 번 확인해 미리 받아 둡니다. 바꾸는 일은 이 앱 안에서 끝나고, 웹 엔진은 Windows 가 따로 갱신합니다.	Checked once a day and downloaded ahead. Everything happens inside this app; Windows updates the web engine separately.
+지금 확인	Check now
+새 버전이 나오면 받아 두고 알리기	Download new versions and tell me
+꺼 두면 스스로 확인하지 않습니다	When off, ConNet never checks by itself
+브라우저를 끌 때 새 버전 설치	Install new versions when I close the browser
+ConNet {0} 을 받아 두었습니다	ConNet {0} is downloaded
+달라진 점 보기	See what changed
+문제 알리기	Report a problem
+개인 정보를 가린 기록 파일과 메일 초안을 만듭니다. 보내기 전에 내용을 볼 수 있습니다.	Creates a log file with personal data masked and a mail draft. You can check it before sending.
+연락	Contact
+메일 쓰기	Write mail
+만든 사람 응원하기	Support the maker
+후원 페이지	Support page
+개인 정보	Privacy
+사용 기록이나 통계를 모으지 않고, 어디로도 보내지 않습니다. 인터넷에 접속하는 것은 연 페이지, 필터 목록, 새 버전 확인(kgy9948.github.io · GitHub), 그리고 켜 두었을 때의 추천 단어 · SmartScreen · 협찬 구간 정보뿐입니다.	No usage records or statistics are collected or sent anywhere. The only connections are the pages you open, filter lists, the check for new versions (kgy9948.github.io, GitHub) and, when turned on, search suggestions, SmartScreen and SponsorBlock.
+쓰인 것과 라이선스	Components and licences
+ConNet 을 시작합니다	Welcome to ConNet
+쓸 방식을 고르세요. 설정에서 언제든 바꿀 수 있습니다.	Choose a style. You can change it any time in settings.
+북마크 가져오기	Import bookmarks
+쓰던 브라우저를 고르세요. 그쪽 자료는 바뀌지 않습니다.	Choose the browser you used. Nothing there is changed.
+다른 브라우저의 북마크를 찾지 못했습니다	No bookmarks from other browsers found
+무엇을 막을까요	What to block
+처음 값 그대로 두어도 됩니다. 사이트가 이상하면 주소 옆 자물쇠를 눌러 그 사이트만 끄세요.	The defaults are fine. If a site looks wrong, press the lock next to the address and turn blocking off for that site only.
+가볍게 쓰기	Keep it light
+나중에 설정 › 성능에서 더 자세히 정할 수 있습니다.	You can fine-tune this later in Settings › Performance.
+{0} / {1} 단계	Step {0} / {1}
+이전	Previous
+건너뛰기	Skip
+시작하기	Start
+두 방식 가운데 하나를 고르세요. 건너뛰면 일반 방식으로 시작합니다.	Choose one of the two styles. Skipping starts with Classic.
+쓸 수 없는 값입니다	This value can't be used
+바꾼 것 가운데 일부는 브라우저를 다시 시작해야 적용됩니다. 열린 탭은 그대로 돌아옵니다.	Some changes apply after the browser restarts. Your open tabs come back.
+지금 다시 시작	Restart now
+다시 시작 필요	Restart needed
+내 자료	My data
+도구	Tools
+이 화면을 여는 중에 문제가 생겼습니다	Something went wrong while opening this page
+설정 찾기	Find a setting
+{0}개를 찾았습니다	Found {0}
+화면 고르기	Choose a page
+안쪽 틀	Inner frame
+{0} 한도를 넘어 탭 {1}개를 내렸습니다	{0} Over the limit: {1} tab(s) unloaded
+원본	Original
+모두 펼치기	Expand all
+너비	Width
+명조	Serif
+글꼴 바꾸기	Change font
+바탕색	Background colour
+소리 내어 읽기	Read aloud
+닫기 (Esc)	Close (Esc)
+${mins}분 읽기	${mins} min read
+휴대폰 북마크	Mobile bookmarks
+그 밖의 북마크	Other bookmarks
+파일이 너무 큽니다.	The file is too large.
+{0}에서 가져옴	Imported from {0}
+네이버	Naver
+위키백과	Wikipedia (Korean)
+네이버 지도	Naver Map
+{0} 에서 보낸 페이지를 열었습니다	Opened a page sent from {0}
+닫은 탭 다시 열기	Reopen closed tab
+탭 복제	Duplicate tab
+탭 고정	Pin tab
+탭 소리 끄기/켜기	Mute / unmute tab
+다음 탭	Next tab
+이전 탭	Previous tab
+탭을 뒤로 옮기기	Move tab later
+탭을 앞으로 옮기기	Move tab earlier
+마지막 탭	Last tab
+다른 탭 모두 닫기	Close all other tabs
+뒤쪽 탭 닫기	Close tabs after this
+같은 주소의 탭 정리	Close duplicate tabs
+탭 묶기	Group tabs
+사이트끼리 묶기	Group by site
+묶음 풀기	Ungroup
+탭 찾기	Find a tab
+탭을 사이트 순서로	Sort tabs by site
+다른 탭 쉬게 하기	Rest other tabs
+안 보는 탭 메모리에서 내리기	Unload tabs not in view
+캐시 없이 새로 고침	Reload without cache
+홈	Home
+주소 상자로	Go to address box
+검색하기	Search
+한 단계 위 주소	One level up
+붙여 넣고 가기	Paste and go
+새 창	New window
+새 비공개 창	New private window
+창 닫기	Close window
+전체 화면	Full screen
+끝내기	Quit
+분할	Split view
+분할 끝내기	End split view
+분할 방향 바꾸기	Change split direction
+다음 칸으로	Go to next pane
+작업 공간	Workspaces
+다음 작업 공간	Next workspace
+페이지에서 찾기	Find in page
+다음 찾기	Find next
+이전 찾기	Find previous
+인쇄	Print
+PDF 로 저장	Save as PDF
+페이지 저장	Save page
+원래 크기	Original size
+영상 작은 창(PIP)	Small video window (PIP)
+페이지 전체 찍기	Capture whole page
+보이는 부분 찍기	Capture visible part
+이 페이지 QR	QR code of this page
+주소 복사	Copy address
+이 사이트 차단 설정	Blocking for this site
+이 사이트 어둡게	Darken this site
+이 사이트 자료 지우기	Clear this site's data
+북마크에 넣기	Add to bookmarks
+모든 탭 북마크	Bookmark all tabs
+북마크 막대 보이기/숨기기	Show / hide bookmarks bar
+북마크 관리	Manage bookmarks
+사용 기록 지우기	Clear browsing data
+옆 칸	Side panel
+세션	Sessions
+메뉴	Menu
+일반 방식 / ConNet 방식 바꾸기	Switch Classic / ConNet style
+명령 찾기	Find a command
+성능과 작업 관리자	Performance and task manager
+차단과 필터	Blocking and filters
+배터리 절약 켜기/끄기	Turn battery saver on / off
+배터리 절약을 켰습니다	Battery saver on
+배터리 절약을 껐습니다	Battery saver off
+확장 프로그램	Extensions
+스크립트와 스타일	Scripts and styles
+프로필	Profile
+비공개 창	Private window
+이 창의 기록과 쿠키는 창을 닫으면 사라집니다	History and cookies of this window disappear when you close it
+탭 위치 바꾸기 (위/옆)	Move tabs (top / side)
+개발자 도구	Developer tools
+소스 보기	View source
+개발 · 요청 기록	Development · request log
+기기 흉내	Device emulation
+화면 색 뽑기	Pick a colour
+실험 스위치	Engine switches
+하지 못했습니다	That didn't work
+쓰던 내용이 저장되지 않았을 수 있습니다. 이 페이지에서 나갈까요?	What you were writing may not be saved. Leave this page?
+머무르기	Stay
+나가기	Leave
+이 페이지가 더 묻지 못하게 하기	Don't let this page ask again
+{0} 의 말	{0} says
+이 페이지의 말	This page says
+웹 페이지에서 쓸 수 있습니다	Works on web pages
+설치된 프린터가 없습니다. PDF 로 저장할 수는 있습니다	No printer installed. You can save as PDF instead
+세로	Portrait
+가로	Landscape
+컬러	Colour
+흑백	Black and white
+배경색과 배경 그림은 빼기	Without background colours and pictures
+배경까지 모두	With backgrounds
+PDF 로 미리 보기	Preview as PDF
+프린터	Printer
+방향	Orientation
+배경	Background
+쪽 (비우면 모두, 예: 1-3, 5)	Pages (empty for all, e.g. 1-3, 5)
+매수	Copies
+미리 보기를 만들지 못했습니다	Couldn't make a preview
+프린터로 보냈습니다	Sent to the printer
+프린터를 쓸 수 없습니다	The printer isn't available
+인쇄하지 못했습니다	Couldn't print
+저장했습니다: {0}	Saved: {0}
+주소를 복사했습니다	Address copied
+추적 꼬리표를 뗐습니다	Tracking tags removed
+PassOver 가 설치되어 있지 않습니다. NowDock 에서 설치할 수 있습니다	PassOver isn't installed. You can install it from NowDock
+“{0}” 북마크	“{0}” bookmark
+이름 바꾸기…	Rename…
+주소창 열쇠말…	Address keyword…
+주소창에 이 말을 치면 바로 엽니다	Type this in the address box to open it right away
+새 탭 바로가기에 넣기	Add to new tab shortcuts
+북마크 지우기	Delete bookmark
+탭 모음	Tabs
+탭 {0}개를 북마크에 넣었습니다	Added {0} tabs to bookmarks
+읽을 만한 본문을 찾지 못했습니다	No article text found on this page
+소리 내어 읽습니다. 한 번 더 누르면 멈춥니다	Reading aloud. Press again to stop
+읽기를 멈췄습니다	Reading stopped
+읽을 글이 없습니다	There is nothing to read
+이 페이지에는 작은 창으로 볼 영상이 없습니다	No video on this page for a small window
+원래 색으로 봅니다	Showing original colours
+이 사이트를 어둡게 봅니다	Showing this site dark
+찍지 못했습니다	Couldn't capture
+주소가 너무 길어 QR 로 만들 수 없습니다	The address is too long for a QR code
+그림 복사	Copy picture
+저장…	Save…
+번역할 글을 먼저 고르세요	Select the text to translate first
+어느 서비스로 번역할까요?\n고른 글이 그 회사로 보내집니다. 설정에서 바꿀 수 있습니다.	Which service should translate?\nThe selected text is sent to that company. You can change this in settings.
+{0} 의 쿠키 · 저장 자료 · 권한을 지울까요?\n로그인이 풀립니다.	Clear cookies, stored data and permissions of {0}?\nYou will be signed out.
+{0} 의 자료를 지웠습니다	Cleared data of {0}
+인증서 정보를 읽지 못했습니다	Couldn't read the certificate
+받은 곳: {0}\n발급한 곳: {1}\n기간: {2} ~ {3}\n지문(SHA-256): {4}	Issued to: {0}\nIssued by: {1}\nValid: {2} ~ {3}\nFingerprint (SHA-256): {4}
+{0}  ·  rgb({1}, {2}, {3})  복사했습니다	{0}  ·  rgb({1}, {2}, {3})  copied
+로그인	Sign in
+{0} 에서 아이디와 비밀번호를 묻습니다.	{0} asks for a user name and password.
+암호화되지 않은 연결이라 다른 사람이 볼 수 있습니다.	The connection isn't encrypted, so others may see them.
+파일 {0}개를 받는 중입니다. 지금 끝내면 내려받기가 멈춥니다.	{0} files are downloading. Quitting now stops them.
+계속 받기	Keep downloading
+이 창의 탭 {0}개를 모두 닫을까요?	Close all {0} tabs in this window?
+되돌릴 것이 없습니다	Nothing to undo
+일반 브라우저 방식으로 바꿨습니다	Switched to Classic style
+ConNet 방식으로 바꿨습니다	Switched to ConNet style
+놓으면 분할	Drop to split
+게임 모드를 켰습니다. 안 보는 탭은 멈추고 CPU 와 램을 아낍니다	Game mode is on. Tabs not in view stop, saving CPU and memory
+비공개	Private
+탭 {0}개를 닫을까요?	Close {0} tabs?
+탭 {0}개를 닫았습니다	Closed {0} tabs
+겹치는 탭이 없습니다	No duplicate tabs
+탭 {0}개를 쉬게 했습니다	{0} tabs are resting
+한 번에 4칸까지 나란히 볼 수 있습니다	Up to 4 panes can be shown side by side
+작업 공간: {0}	Workspace: {0}
+전체 화면입니다. {0} 로 돌아옵니다	Full screen. Press {0} to return
+크기 {0}%	Size {0}%
+이 페이지	This page
+탭과 창	Tabs and windows
+ConNet 정보	About ConNet
+미리 보기	Preview
+클릭	Click
+새 탭에서 열기	Open in new tab
+새 창에서 열기	Open in new window
+비공개 창에서 열기	Open in private window
+나란히 열기	Open side by side
+컨테이너에서 열기	Open in container
+링크 주소 복사	Copy link address
+링크를 북마크에 넣기	Bookmark link
+북마크에 넣었습니다	Added to bookmarks
+다른 이름으로 링크 저장…	Save link as…
+링크를 PassOver 로 보내기	Send link with PassOver
+그림을 새 탭에서 열기	Open picture in new tab
+그림 저장…	Save picture…
+그림 주소 복사	Copy picture address
+{0} 의 그림 막기	Block pictures from {0}
+작은 창(PIP)으로 보기	View in small window (PIP)
+되풀이	Loop
+조절 단추 보이기	Show controls
+영상 저장…	Save video…
+소리 저장…	Save audio…
+미디어 저장…	Save media…
+미디어 주소 복사	Copy media address
+다시 하기	Redo
+잘라내기	Cut
+복사	Copy
+붙여넣기	Paste
+서식 없이 붙여넣기	Paste as plain text
+모두 고르기	Select all
+{0} 열기	Open {0}
+{0} 에서 “{1}” 검색	Search {0} for “{1}”
+번역	Translate
+쪽지에 넣기	Add to note
+이 부분 숨기기…	Hide this part…
+요소 검사	Inspect element
+내 필터에 넣었습니다. 새로 고치면 적용됩니다	Added to my filters. Reload to apply
+숨길 부분을 누르세요. Esc 로 그만둡니다	Click the part to hide. Esc cancels
+탭 {0}개	{0} tabs
+복제	Duplicate
+고정 풀기	Unpin
+고정	Pin
+소리 켜기	Unmute
+소리 끄기	Mute
+묶음으로 만들기	Make a group
+묶음에 넣기	Add to group
+묶음	Group
+묶음에서 빼기	Remove from group
+지금 탭과 나란히	Side by side with this tab
+다른 곳으로 옮기기	Move to
+컨테이너에서 다시 열기	Reopen in container
+컨테이너 없이	No container
+{0} 은(는) 늘 이 컨테이너로	Always open {0} in this container
+이 사이트는 재우지 않기	Never rest this site
+다른 탭 닫기	Close other tabs
+아래쪽 탭 닫기	Close tabs below
+오른쪽 탭 닫기	Close tabs to the right
+묶음 이름	Group name
+펼치기	Expand
+새 탭을 이 묶음에	New tab in this group
+북마크 폴더로 저장	Save as bookmark folder
+묶음의 탭 모두 닫기	Close all tabs in group
+파랑	Blue
+주황	Orange
+초록	Green
+보라	Purple
+분홍	Pink
+노랑	Yellow
+청록	Teal
+회색	Grey
+탭 위치	Tab position
+나무 모양	Tree view
+도구 막대 꾸미기	Customise toolbar
+{0} 컨테이너 새 탭	New tab in {0} container
+(비어 있음)	(empty)
+모두 탭으로 열기	Open all in tabs
+고치기…	Edit…
+“{0}” 을(를) 지웠습니다	Deleted “{0}”
+지금 페이지 넣기	Add this page
+새 폴더…	New folder…
+탭 {0}개를 열까요?	Open {0} tabs?
+{0} 기록 모두 지우기	Delete all history of {0}
+PackRat 으로 풀기	Extract with PackRat
+받은 페이지 열기	Open source page
+SHA-256 보기	Show SHA-256
+끝난 것 모두 빼기	Remove all finished
+PackRat 이 설치되어 있지 않습니다	PackRat isn't installed
+{0} 폴더에 푸는 중입니다	Extracting to the folder {0}
+받기 시작: {0}	Download started: {0}
+주의: {0} 은(는) 암호화되지 않은 연결로 오는 실행 파일입니다	Caution: {0} is a program arriving over an unencrypted connection
+다 받았습니다: {0}	Downloaded: {0}
+폴더 열기	Open folder
+새 탭 바로가기	New tab shortcuts
+여기 고정하기	Pin here
+배경 그림 고르기…	Choose background picture…
+배경 그림 빼기	Remove background picture
+방금 닫은 탭	Recently closed tabs
+막은 개수	Blocked count
+주소 고치기	Edit address
+전체 주소 보이기	Show full address
+{0}개 막음	{0} blocked
+이 사이트에서 차단 끄기	Turn off blocking on this site
+이 사이트에서 차단 켜기	Turn on blocking on this site
+유튜브 광고 차단 끄기	Turn off YouTube ad blocking
+유튜브 광고 차단 켜기	Turn on YouTube ad blocking
+강제 우회 (다른 방법으로 다시 열기)	Force workaround (reopen another way)
+{0} 채널은 광고 보기	Watch ads on {0}
+유튜브 광고 설정	YouTube ad settings
+전체 설정을 따름	Follow general settings
+광고 · 추적 막기	Block ads and trackers
+지문 흐리기	Blur fingerprint
+엄격 (깨질 수 있음)	Strict (may break)
+막기 (사이트가 안 될 수 있음)	Block (site may not work)
+숨기기 필터	Hiding filters
+막은 곳 {0}	Blocked hosts {0}
+요청 기록 자세히	Request log in detail
+암호화된 연결 · 인증서 보기	Encrypted connection · view certificate
+암호화되지 않은 연결	Connection not encrypted
+권한을 처음 상태로 되돌렸습니다	Permissions were reset
+모든 사이트 설정	Settings for all sites
+새 프로필…	New profile…
+프로필과 컨테이너 관리	Manage profiles and containers
+새 작업 공간…	New workspace…
+작업 공간 이름	Workspace name
+이 공간 없애기 (탭은 기본으로)	Remove this workspace (tabs move to the default)
+흉내 끄기	Stop emulating
+인터넷 속도 흉내	Emulate network speed
+주소, 검색, 명령	Address, search, command
+가기: {0}	Go to: {0}
+열린 탭	Open tabs
+쉬는 탭	Resting tab
+열린 탭으로 옮기기	Switch to open tab
+하기: {0}	Do: {0}
+모든 기능	All features
+“>” 로 시작해도 됩니다	You can also start with “>”
+모든 기능 보기	Show all features
+이 주소로	Go to this address
+{0} 에서 검색	Search with {0}
+검색: {0}	Search: {0}
+주소, 검색어, 기능 이름	Address, words to search, or a feature
+Alt+Enter 새 탭 · Shift+Enter 분할	Alt+Enter new tab · Shift+Enter split
+이름 없는 그룹	Unnamed group
+카드로	As cards
+목록으로	As a list
+줄 맞춤	Line up
+Enter 로 가기 · Esc 로 지우기	Enter to go · Esc to clear
+글자를 치면 찾습니다	Type to search
+그룹 없음	No group
+찾는 탭이 없습니다	No matching tabs
+그룹 이름	Group name
+이름 짓기	Name it
+탭과 주소	Tabs and address
+주소 또는 검색	Address or search
+사이트 정보와 차단	Site info and blocking
+소리 나는 탭으로	Go to the tab with sound
+옆 칸 닫기	Close side panel
+탭 {0}개 더 보기	Show {0} more tabs
+쉬는 탭 · 누르면 바로 이어집니다	Resting tab · click to continue right away
+쉬는 탭 · 누르면 다시 읽습니다	Resting tab · click to load again
+메모리 사용량 {0} · CPU {1}%	Memory {0} · CPU {1}%
+강한 비밀번호 만들어 넣기	Create and fill a strong password
+가입한 뒤 저장할지 물어봅니다	You'll be asked to save it after signing up
+비밀번호 관리	Manage passwords
+찍은 페이지	Captured page
+PassOver 가 설치되어 있지 않습니다.	PassOver isn't installed.
+Aa 가	Aa
+넣을 글	Text to add
+화살표	Arrow
+네모	Box
+펜	Pen
+형광펜	Highlighter
+글	Text
+모자이크	Pixelate
+자르기	Crop
+탭으로 열기	Open as tab
+찾는 것이 없습니다	Nothing found
+성능	Performance
+북마크가 없습니다	No bookmarks
+방문 기록이 없습니다	No browsing history
+오늘	Today
+어제	Yesterday
+열린 탭이 없습니다	No open tabs
+모두 {0} · CPU {1}%	Total {0} · CPU {1}%
+창과 단추 (이 앱)	Window and buttons (this app)
+엔진 본체	Engine core
+그래픽	Graphics
+네트워크 · 소리 · 저장소	Network, sound, storage
+충돌 처리	Crash handling
+사이트를 웹 칸으로 넣기	Add a site as a web panel
+옆 칸에서 빼기	Remove from side panel
+지금 사이트 넣기 ({0})	Add this site ({0})
+주소로 넣기…	Add by address…
+웹 칸에 넣을 https 주소	https address for the web panel
+쪽지가 없습니다	No notes
+빈 쪽지	Empty note
+페이지 열기	Open page
+쪽지 지우기	Delete note
+이 쪽지를 지울까요?	Delete this note?
+새 쪽지	New note
+자유 쪽지	Free note
+이 페이지의 쪽지 · {0}	Note for this page · {0}
+새로	New
+비공개 창이나 다른 프로필의 창으로는 옮길 수 없습니다	Tabs can't move to a private window or another profile's window
+자는 중	Asleep
+메모리에서 내려둠 · 누르면 다시 읽습니다	Unloaded from memory · click to load again
+주소와 검색	Address and search
+{0} 검색 또는 주소	Search {0} or enter an address
+이 주소로 가기	Go to this address
+열린 탭으로 바꾸기	Switch to open tab
+자주 가는 곳을 별 단추로 넣어 두면 여기 나옵니다	Sites you add with the star button appear here
+창을 닫으면 방문 기록 · 쿠키 · 입력한 내용이 남지 않습니다.	When you close the window, no history, cookies or form entries remain.
+내려받은 파일과 추가한 북마크는 남습니다.	Downloaded files and bookmarks you add stay.
+인터넷 회사나 사이트에는 접속 사실이 보일 수 있습니다.	Your internet provider and sites may still see that you connected.
+지금까지 광고와 추적 {0}건을 막았습니다.	{0} ads and trackers blocked so far.
+가고 싶은 곳을 적어 보세요.	Type where you want to go.
+지금까지 광고와 추적 {0}건을 막았습니다	{0} ads and trackers blocked so far
+메모리 {0}	Memory {0}
+방금	Just now
+{0}분 전	{0} min ago
+{0}시간 전	{0} h ago
+{0}일 전	{0} days ago
+새 탭에 넣을 주소	Address for the new tab page
+자주 가는 곳에 넣기	Add to most visited
+Windows 보안이 검사하는 중	Windows Security is checking it
+{0}초 남음	{0} s left
+{0}분 남음	{0} min left
+{0}시간 남음	{0} h left
+멈춤	Paused
+취소함	Cancelled
+실패	Failed
+파일이 옮겨졌거나 지워졌습니다	The file was moved or deleted
+브라우저가 꺼져 끊김	Interrupted because the browser closed
+모든 파일	All files
+디스크에 자리가 없습니다	The disk is full
+저장 폴더에 쓸 수 없습니다	Can't write to the download folder
+위험한 파일로 보여 막혔습니다	Blocked because it looks dangerous
+파일 이름이 너무 깁니다	The file name is too long
+인터넷 연결이 끊겼습니다	The internet connection was lost
+서버가 허락하지 않았습니다	The server didn't allow it
+서버가 파일을 주지 않습니다	The server won't give the file
+받지 못했습니다	Couldn't download
+파일 {0}개를 받고 있습니다. 지금 끄면 끊깁니다.	{0} files are downloading. Closing now interrupts them.
+끄기	Close
+받는 중	Downloading
+{0} 은(는) 이 PC 를 바꿀 수 있는 파일입니다.\n받은 곳: {1}\n\n믿을 수 있는 곳에서 받았을 때만 여세요.	{0} can make changes to this PC.\nFrom: {1}\n\nOpen it only if you trust where it came from.
+실행 파일 열기	Open program
+페이지 프로세스 개수 줄이기	Fewer page processes
+한 번에 만드는 페이지 프로세스 수를 제한해 메모리를 아낍니다. 탭이 많으면 조금 느려질 수 있습니다.	Caps how many page processes are created. Saves memory; many tabs may feel slower.
+뒤로 가기 캐시 끄기	Turn off back-forward cache
+떠난 페이지를 메모리에 두지 않습니다. 뒤로 갈 때 다시 읽습니다.	Pages you leave are not kept in memory; going back loads them again.
+JavaScript 즉시 컴파일 끄기	JavaScript without JIT
+메모리와 공격 표면이 줄지만 무거운 사이트는 많이 느려집니다.	Less memory and attack surface, but heavy sites get much slower.
+JavaScript 메모리 우선	JavaScript: prefer memory
+속도보다 메모리를 먼저 아끼도록 V8 을 돌립니다.	Runs V8 tuned for size instead of speed.
+나누어 내려받기	Parallel downloading
+큰 파일을 여러 조각으로 동시에 받습니다.	Downloads large files in several pieces at once.
+QUIC(HTTP/3) 끄기	Turn off QUIC (HTTP/3)
+공유기 · 회사망에서 접속이 끊길 때 써 보세요.	Try this when a router or office network drops connections.
+GPU 래스터 강제	Force GPU raster
+화면 그리기를 그래픽 카드로 넘깁니다. 화면이 깨지면 끄세요.	Draws pages on the graphics card. Turn off if the page looks broken.
+GPU 제외 목록 무시	Ignore the GPU blocklist
+문제가 알려진 그래픽 카드에서도 가속을 켭니다.	Uses acceleration even on cards with known problems.
+영상 하드웨어 해독 끄기	Software video decoding
+영상이 초록색 · 검은색으로 나올 때 써 보세요. CPU 를 더 씁니다.	Try this when videos are green or black. Uses more CPU.
+화면 주사율 제한 풀기	No frame-rate limit
+시험용입니다. 발열과 전력 사용이 크게 늘어납니다.	For testing. Heat and power use rise a lot.
+색 공간 sRGB 고정	Force sRGB colours
+광색역 모니터에서 색이 과하게 진할 때 씁니다.	Use when colours look oversaturated on wide-gamut screens.
+글자 색 번짐 끄기	Greyscale text
+글자를 회색 톤으로만 부드럽게 합니다.	Smooths text in grey only.
+얇은 스크롤 막대	Thin scroll bars
+내용 위에 겹치는 얇은 막대를 씁니다.	Uses thin bars that float over the page.
+WebGL 끄기	Turn off WebGL
+3D 그래픽을 막아 지문 수집과 GPU 사용을 줄입니다. 지도 · 게임이 안 될 수 있습니다.	Blocks 3D graphics to cut fingerprinting and GPU use. Maps and games may not work.
+웹 글꼴 받지 않기	No web fonts
+내 PC 의 글꼴만 씁니다. 데이터가 줄지만 아이콘이 네모로 보이는 사이트가 있습니다.	Uses only installed fonts. Saves data; some icons may show as boxes.
+캔버스 읽기 막기	Block canvas reading
+캔버스 지문 수집을 완전히 막습니다. 그림 편집 사이트가 안 될 수 있습니다.	Fully blocks canvas fingerprinting. Image editors may not work.
+실험 중인 웹 기능	Experimental web features
+아직 확정되지 않은 웹 기능을 켭니다. 사이트 개발 시험용입니다.	Turns on unfinished web platform features, for site developers.
+실험 중인 JavaScript	Experimental JavaScript
+V8 의 다음 문법을 켭니다.	Turns on upcoming V8 syntax.
+WebGPU 개발자 기능	WebGPU developer features
+WebGPU 의 자세한 시간 측정 등을 켭니다.	Enables extra WebGPU features such as fine timing.
+이미지 움직임 멈추기	Freeze animated images
+GIF 같은 움직이는 그림을 멈춰 CPU 를 아낍니다.	Stops GIFs and similar images to save CPU.
+미리 연결 · 미리 읽기 끄기	No speculative loading
+링크를 누르기 전에 미리 접속하지 않습니다.	Never connects ahead of a click.
+HTTP/2 끄기	Turn off HTTP/2
+오래된 프록시 문제를 가려낼 때 씁니다.	For tracking down old proxy problems.
+모양과 테마	Look and theme
+사이트 설정	Site settings
+실험실	Labs
+처음 설정	First setup
+업무	Work
+쇼핑	Shopping
+다른 계정	Other account
+기본 프로필	Default profile
+이름 없는 스타일	Unnamed style
+이름 없는 스크립트	Unnamed script
+NAMU.LABS 웹 브라우저	NAMU.LABS web browser
+비공개 새 탭	New private tab
+이 주소는 열 수 없습니다	This address can't be opened
+웹 엔진이 설치되어 있지 않습니다	The web engine isn't installed
+페이지를 보려면 Microsoft Edge WebView2 런타임이 필요합니다. Windows 11 에는 들어 있습니다. Microsoft 의 공식 페이지에서 받아 설치한 뒤 다시 시도하세요.	Pages need the Microsoft Edge WebView2 Runtime. It comes with Windows 11. Install it from Microsoft's official page and try again.
+Microsoft 페이지 열기	Open Microsoft's page
+웹 엔진을 시작하지 못했습니다	The web engine couldn't start
+{0} 은(는) 암호화 연결을 지원하지 않습니다	{0} doesn't support encrypted connections
+http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요.	Over http, others on the same network can see or change the contents. Don't enter passwords or card numbers.
+이번 실행 동안 http 로 열기	Open with http until ConNet closes
+{0} 을(를) 막았습니다	{0} was blocked
+켜 둔 필터 목록이 이 페이지를 위험하거나 원하지 않는 곳으로 봅니다.	A filter list you use marks this page as dangerous or unwanted.
+그래도 열기	Open anyway
+인터넷에 연결되어 있지 않습니다	You are not connected to the internet
+Wi-Fi 나 랜선을 확인하세요. 연결되면 저절로 다시 엽니다.	Check Wi-Fi or the cable. The page reopens by itself once connected.
+이 연결은 안전하지 않습니다	This connection isn't safe
+사이트의 보안 인증서가 만료되었습니다. 이 PC 의 날짜가 틀려도 이렇게 보일 수 있습니다.	The site's security certificate has expired. A wrong date on this PC can also cause this.
+사이트가 자신을 증명하지 못했습니다. 누군가 연결을 가로채고 있을 수도 있어 열지 않았습니다.	The site couldn't prove its identity. Someone may be intercepting the connection, so it wasn't opened.
+이 주소를 찾을 수 없습니다	This address can't be found
+주소를 잘못 적었거나 사이트가 없어졌을 수 있습니다.	It may be mistyped, or the site may be gone.
+사이트가 대답하지 않습니다	The site isn't answering
+사이트가 바쁘거나 연결이 느립니다.	The site is busy or the connection is slow.
+사이트에 연결하지 못했습니다	Couldn't connect to the site
+이 주소에서 돌고 있는 서버가 없습니다.	No server is running at this address.
+사이트가 꺼져 있거나 방화벽 · 프록시가 막고 있을 수 있습니다.	The site may be down, or a firewall or proxy may be blocking it.
+페이지를 열지 못했습니다	The page couldn't be opened
+잠시 뒤에 다시 시도하세요.	Try again in a moment.
+“{0}” 검색	Search for “{0}”
+내 네트워크의 기기이니 열기	It's a device on my network, open it
+팝업을 막았습니다: {0}	Pop-up blocked: {0}
+한 번 열기	Open once
+{0} 은(는) 항상 허용	Always allow {0}
+마이크 사용	Use the microphone
+카메라 사용	Use the camera
+위치 보기	See your location
+알림 보내기	Send notifications
+움직임 센서 읽기	Read motion sensors
+클립보드 읽기	Read the clipboard
+파일 여러 개를 잇달아 받기	Download several files in a row
+내가 고른 파일 고치기	Edit files you choose
+소리 나는 영상 자동 재생	Autoplay videos with sound
+내 PC 글꼴 목록 읽기	Read the list of fonts on this PC
+MIDI 악기 제어	Control MIDI instruments
+여러 모니터에 창 놓기	Place windows on several monitors
+내 네트워크의 기기에 접속	Connect to devices on your network
+내 컴퓨터의 프로그램에 접속	Connect to programs on your computer
+자료를 오래 보관	Keep data for a long time
+이 기능 사용	Use this feature
+{0} 의 요청: {1}	{0} wants to: {1}
+이번만	This time only
+이 페이지에 한글이 입력되지 않나요? 페이지를 띄우는 방식을 바꾸면 됩니다.	Can't type Korean on this page? Changing how pages are attached fixes it.
+방식 바꾸기	Change it
+입력됩니다	Typing works
+위험할 수 있는 연결({0}:)을 막았습니다	Blocked a possibly dangerous link ({0}:)
+{0}: 주소를 여는 프로그램이 없습니다	No program opens {0}: addresses
+{0} 에서 {1} 을(를) 열려고 합니다	{0} wants to open {1}
+열지 않기	Don't open
+페이지가 대답하지 않습니다	The page isn't responding
+기다리기	Wait
+다시 읽기	Load again
+메모리가 모자라 페이지가 멈췄습니다	The page stopped because memory ran out
+페이지가 멈췄습니다	The page stopped
+메모리 상한을 올리거나 다른 탭을 닫은 뒤 다시 읽어 보세요.	Raise the memory limit or close other tabs, then load it again.
+다른 탭에는 영향이 없습니다.	Other tabs are not affected.
+비밀번호를 저장했습니다	Password saved
+비밀번호를 저장하지 못했습니다	The password couldn't be saved
+이 사이트는 묻지 않기	Never for this site
+{0} 의 비밀번호를 새것으로 바꿀까요? ({1})	Update the password for {0}? ({1})
+{0} 의 비밀번호를 저장할까요? ({1})	Save the password for {0}? ({1})
+고른 세기	Chosen strength
+자료와 요청 함께	Data and requests together
+요청만 바꾸기	Requests only
+필터 목록 빼고 자료만	Data only, without filter lists
+재생기에서 넘기기만	Skipping in the player only
+광고가 넘어가지 않음	An ad wasn't skipped
+광고 차단 안내가 뜸	A message against ad blockers appeared
+재생을 거절함	Playback was refused
+재생이 멈춰 있음	Playback stalled
+직접 누름	Pressed by hand
+동영상을 튼 뒤에 눌러 주세요	Start a video first
+모든 방법이 막힘	Every method failed
+유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: {0}	YouTube stopped the ad blocker, so the video reopens another way: {0}
+간단 재생기로 보기	Watch in the simple player
+처음 방법으로 다시	Start over with the first method
+내가 정한 곳에서 열기	Open at the site I chose
+지금은 유튜브 광고를 막지 못합니다. 유튜브가 바뀐 것일 수 있습니다.	YouTube ads can't be blocked right now. YouTube may have changed.
+간단 재생기	Simple player
+구간 정보를 받지 못함	Couldn't get part information
+{0}번째 탭	Tab {0}
+언어 / Language	Language / 언어
+Windows 와 같게	Same as Windows
+설정	Settings
+정보	About
+테마	Theme
+심플 라이트	Simple light
+심플 다크	Simple dark
+다음 (Daum)	Daum
+보던 중에 멈춤 · 연결이 느린 것으로 보고 그대로 둠	Stalled while playing · left alone, looks like a slow connection
+재생이 시작되지 않음 · 연결이 느려 그대로 둠	Did not start · left alone, the connection is slow
+확인 창이 이미 열려 있습니다	The check window is already open
+확인되지 않아 멈췄습니다	Stopped because you were not verified
+이 PC 에는 PIN 도 비밀번호도 없어 확인하지 못하고 그대로 진행합니다	This PC has no PIN and no password, so nothing could be checked
+저장한 비밀번호를 보려면 본인인지 확인해야 합니다	Verify it's you to see saved passwords
+Windows 비밀번호를 적으세요. 비밀번호 없이 쓰는 PC 라면 빈칸으로 두세요.	Enter your Windows password. Leave it empty if this PC has none.
+비밀번호를 볼 때 본인 확인	Verify it's you before showing passwords
+보기 · 복사 · 고치기 · 내보내기 전에 PIN 이나 지문, Windows 비밀번호로 확인합니다. 로그인 칸에 채울 때는 묻지 않습니다.	Asks for your PIN, fingerprint or Windows password before showing, copying, editing or exporting. Filling in login fields never asks.
+볼 때마다	Every time
+확인하면 5분 동안 묻지 않음	Not again for 5 minutes
+확인하지 않음	Never
+CSV 로 내보내기	Export as CSV
+비밀번호를 파일로 내보낼까요?	Export passwords to a file?
+CSV 파일은 암호화되지 않아 파일을 여는 사람은 누구나 볼 수 있습니다. 다른 곳에 옮긴 뒤 지우세요.	A CSV file is not encrypted: anyone who opens it can read it. Delete it once you have moved it.
+{0}개를 내보냈습니다	Exported {0}
+이 PC 에는 PIN 이나 지문이 설정되어 있지 않아 Windows 비밀번호로 확인합니다. 비밀번호도 없는 PC 라면 확인할 방법이 없어 그대로 보여 줍니다.	This PC has no PIN or fingerprint set up, so your Windows password is asked instead. If there is no password either, nothing can be checked and passwords are shown.
+ConNet 비밀번호.csv	ConNet passwords.csv
+막대를 저절로 숨기기	Hide the bar automatically
+가장자리에 얇은 띠만 남기고, 마우스나 손가락을 대면 나옵니다. 다른 사이트로 가면 주소를 볼 수 있게 잠깐 나옵니다.	Only a thin strip stays at the edge. Touch it with the mouse or a finger to bring the bar back. It also appears briefly when you move to another site, so you can see the address.
+메모리 한도 {0}	Memory limit {0}
+메모리 한도 없음	No memory limit
+한도 없음	No limit
+넘으면 오래 안 본 탭부터 내립니다	Above it, the tabs you haven't seen longest are unloaded first
+켜진 탭 {0}	Running tabs {0}
+쉬는 탭 {0}	Resting tabs {0}
+이 사이트도 재우기	Let this site rest again
+재우지 않음	never rests
+멈춤 · 바로 이어짐	Paused · continues at once
+내림 · 다시 읽음	Unloaded · loads again
+브라우저 본체	The browser itself
+기기	Device
+이 PC	This PC
+영상 작은 창	Small video window
+영상 위에 작은 창 단추 보이기	Show a small window button on videos
+재생 중인 영상에 마우스를 올리면 나옵니다. 단추 없이도 Alt+P, 탭의 오른쪽 메뉴로 열 수 있습니다.	Appears when the pointer is over a playing video. Alt+P and the tab's right-click menu work without it.
+탭을 바꾸면 저절로 작은 창	Small window when switching tabs
+소리가 나는 영상만. 돌아오면 탭으로 되돌아갑니다. 사이트마다 다르게 하려면 작은 창의 더 보기(⋯)에서 고르세요.	Only videos with sound. Coming back puts the video back in its tab. Choose per site under ⋯ in the small window.
+작은 창의 진하기	Small window opacity
+마우스를 올리면 잠시 또렷해집니다.	Turns solid while the pointer is over it.
+게임 중에는 작게, 클릭은 게임으로	Smaller while gaming, clicks go to the game
+집 네트워크에서 찾기	Search the home network
+인증서 확인함	Certificate known
+인증서는 열 때 확인	Certificate checked when opened
+기억한 인증서 잊기	Forget the certificate
+찾는 중…	Searching…
+찾기를 꺼 두었습니다.	Search is switched off.
+웹 화면이 켜져 있는 Now 앱이 없습니다. 앱을 켜면 여기에 나타납니다.	No Now app with a web page is running. Start one and it appears here.
+다른 기기	Other devices
+다른 기기 넣기	Add another device
+집 네트워크 안의 주소만 넣을 수 있습니다	Only addresses inside your home network can be added
+답한 기기가 없습니다. 그 기기의 앱이 켜져 있고 찾기에 답하도록 되어 있는지 확인하거나 주소로 넣으세요.	No device answered. Check that the app is running there and answers searches, or add its address.
+같은 네트워크에 있는 다른 기기의 Now 앱을 찾습니다.	Finds Now apps on other devices in the same network.
+이 PC 의 Now 앱 찾기	Find Now apps on this PC
+새 탭 화면과 주소 칸에도 보여 줍니다. 주소 칸에 now 나 앱 이름을 치면 나옵니다.	Also shown on the new tab page and in the address box. Type now or the name of an app there.
+이 목록을 열 때 집 네트워크도 찾기	Also search the home network when this list opens
+Now 앱이 정해 둔 인사말만 보내고 답을 기다립니다. 다른 기기의 포트를 살피지 않고, 인터넷으로는 아무것도 보내지 않습니다.	Sends only the greeting the Now apps agreed on and waits for answers. Does not probe ports of other devices and sends nothing to the internet.
+작은 창	Small window
+다른 일을 하면서 볼 수 있게 작은 창으로 띄웁니다	Keeps the video in a small window while you do something else
+영상을 작은 창으로	Video in a small window
+작은 창: 재생/멈춤	Small window: play/pause
+작은 창: 10초 뒤로	Small window: back 10 seconds
+작은 창: 10초 앞으로	Small window: forward 10 seconds
+작은 창: 다음 영상	Small window: next video
+작은 창: 클릭이 뒤로 지나가게	Small window: let clicks through
+작은 창 나란히 놓기	Line up small windows
+작은 창 모두 닫기	Close all small windows
+Now 앱 웹 열기	Open Now app web pages
+이 사이트는 영상을 작은 창으로 보지 못하게 막아 두었습니다	This site does not allow its videos in a small window
+작은 창으로 보기	Watch in a small window
+작은 창을 탭으로 되돌리기	Put the small window back in the tab
+Now 앱	Now apps
+영상을 작은 창에서 보고 있습니다	The video is playing in a small window
+되돌리면 보던 곳에서 이어집니다. 그동안 이 사이트를 더 보려면 새 탭으로 여세요.	Put it back and it continues where it is. To keep using this site meanwhile, open it in a new tab.
+탭으로 되돌리기	Put back in the tab
+새 탭으로 이 페이지 열기	Open this page in a new tab
+클릭이 뒤로 지나갑니다. Ctrl 을 누른 채 마우스를 올리면 다시 잡힙니다	Clicks now pass through. Hold Ctrl and point at the window to grab it again
+사이트의 단추를 누를 수 있습니다. 위쪽 띠의 단추로 끝냅니다	You can press the site's own buttons. The button at the top ends this
+소리 {0}%	Volume {0}%
+떠 있는 작은 창이 없습니다	No small window is open
+단추 그만 쓰기	Done
+실시간	LIVE
+자막: {0}	Subtitles: {0}
+자막 끄기	Subtitles off
+진하기 {0}%	Opacity {0}%
+클릭이 뒤로 지나가게	Let clicks through
+사이트의 단추 쓰기	Use the site's buttons
+이 창의 소리만	Sound from this window only
+모든 창의 소리	Sound from all windows
+{0}: 탭을 바꾸면 저절로 작은 창	{0}: small window when switching tabs
+영상을 멈추고 닫기	Pause and close
+켜져 있는 Now 앱	Now apps running
+다른 기기…	Other devices…
+로그인해야 볼 수 있음	Sign-in needed
+관리 화면	Control page
+파일 보기	Browse files
+원격 화면	Remote screen
+Now 앱 웹	Now app web pages
+이 기기의 인증서가 달라졌습니다	This device's certificate has changed
+처음 여는 기기입니다	First time opening this device
+앱을 다시 설치했거나 인증서를 새로 만들었다면 정상입니다. 그런 적이 없다면 다른 기기가 그 주소를 쓰고 있을 수 있으니 열지 마세요.\n기억한 지문  {0}\n지금 지문  {1}	That is normal if the app was reinstalled or made a new certificate. If not, another device may be using this address: do not open it.\nRemembered  {0}\nNow  {1}
+이 앱은 스스로 만든 인증서를 씁니다. 그 기기의 앱에 보이는 인증서 지문이 아래와 같으면 여세요. 다음부터는 묻지 않고, 달라지면 알립니다.\n지문  {0}	This app uses a certificate it made itself. Open it if the fingerprint shown in the app on that device matches the one below. You will not be asked again, and you will be told if it changes.\nFingerprint  {0}
+새 인증서로 기억하고 열기	Remember the new certificate and open
+이 기기가 맞으니 열기	This is the right device, open
+ConNet 의 방문 경로 파일이 아닙니다	This is not a ConNet browsing path file
+ConNet 의 페이지 고치기 파일이 아닙니다	This is not a ConNet page changes file
+ConNet 의 바뀐 곳 파일이 아닙니다	This is not a ConNet followed pages file
+방문 경로 남기기	Keep browsing paths
+어느 페이지에서 어느 페이지로 갔는지. 방문 기록과 함께 지워집니다.	Which page led to which. Deleted together with the history.
+본 페이지의 글로도 찾기	Search the text of visited pages
+본 페이지의 글을 이 PC 에 저장해 방문 경로에서 찾을 수 있게 합니다. 끄면 저장한 글을 지웁니다.	Saves the text of visited pages on this PC so that browsing paths can be searched by it. Turning it off deletes the saved text.
+방문 경로	Browsing paths
+직접 할 때만	Only by hand
+15분마다	Every 15 minutes
+1시간마다	Every hour
+6시간마다	Every 6 hours
+하루마다	Every day
+일주일마다	Every week
+아직 확인하지 않음	Not checked yet
+{0} 에서 {1} (으)로	From {0} to {1}
+가장 높음	Highest
+가장 낮음	Lowest
+부터	onwards
+새 글	New
+없어짐	Gone
+숫자	Number
+비공개 창에서는 바뀐 곳을 기록하거나 보여 주지 않습니다	Changes are not recorded or shown in private windows
+확인하는 중입니다	Checking
+{0}곳이 바뀌었습니다	{0} changed
+확인하지 못한 페이지가 {0}개 있습니다	{0} pages could not be checked
+바뀐 곳이 없습니다	Nothing changed
+더 따라가지 않습니다. 남긴 글도 지웠습니다	No longer followed. The saved text was deleted too
+바뀐 곳	Changes
+이미 지운 페이지입니다	This page was already removed
+목록 보기	Show the list
+한 부분만	One part only
+따라가지 않기	Stop following
+앞에 남긴 글은 그대로 있습니다.	The text saved before is still here.
+숫자 기록	Number history
+처음 {0}	At first {0}
+바뀌면 여기에 그래프가 그려집니다	A chart appears here once it changes
+확인하는 때	Check
+바뀌면 알림	Notify about changes
+브라우저가 켜져 있을 때만 확인합니다. 마지막 확인: {0}	Checked only while the browser is running. Last check: {0}
+그래프로 볼 숫자	Number for the chart
+저절로	Automatic
+숫자가 여럿이면 하나를 고르세요.	Choose one if there are several numbers.
+바뀐 내용	What changed
+{0} 부터 따라가고 있습니다. 아직 바뀐 것이 없습니다	Followed since {0}. Nothing has changed yet
+{0}곳	{0}
+지금 남아 있는 글 보기	Show the text saved now
+고른 페이지나 그 한 부분을 가끔 다시 열어 보고, 달라지면 무엇이 달라졌는지 알려 줍니다. 읽은 글은 이 PC 에만 남습니다.	Opens the chosen page, or one part of it, again from time to time and tells you exactly what changed. The text stays on this PC.
+파일에 든 페이지	Pages in the file
+{0}개를 목록에 더합니다.	{0} will be added to the list.
+모두 확인	Check all
+가져오기…	Import…
+내보내기…	Export…
+아직 따라가는 페이지가 없습니다	No followed pages yet
+페이지의 빈 곳을 오른쪽 단추로 누르고 “바뀌면 알리기” 를 고르세요. 가격이나 공지처럼 한 부분만 고를 수도 있습니다.	Right-click an empty place on a page and choose “Tell me about changes”. You can also pick just one part, such as a price or a notice.
+아직 보지 않음	Not seen yet
+아직 바뀐 것이 없습니다	No changes yet
+확인하는 중	Checking
+새로 따라갈 때	For newly followed pages
+화면 오른쪽 아래에 바뀐 내용을 띄웁니다. 전체 화면이나 게임 중에는 띄우지 않습니다.	Shows the change at the bottom right of the screen. Not in full screen or during games.
+페이지에서 숨기거나 옮기고, 크기 · 색 · 글을 바꾼 것들입니다. 그 사이트를 열 때마다 적용됩니다.	Parts you hid, moved, resized, recoloured or rewrote. Applied every time you open the site.
+파일에 든 규칙	Rules in the file
+사이트 {0}곳, 규칙 {1}개를 더합니다.	Adds {1} rules for {0} sites.
+고친 페이지가 없습니다	No changed pages
+페이지의 빈 곳을 오른쪽 단추로 누르고 “이 페이지 고치기” 를 고르세요.	Right-click an empty place on a page and choose “Edit this page”.
+이 사이트에서 고치기	Edit on this site
+모두 지우기	Delete all
+쓰기	Use
+사이트 전체	Whole site
+글 고치기	Edit the text
+글 바꾸기	Change text
+비공개 창에서는 방문 경로를 기록하거나 보여 주지 않습니다	Browsing paths are not recorded or shown in private windows
+제목, 주소, 본 글로 찾기	Search by title, address or page text
+저절로 넘어감	Forwarded
+모든 방문 경로	All browsing paths
+지워진 경로입니다	This path was deleted
+경로에서 지우기	Delete from the path
+찾는 경로가 없습니다	No path found
+아직 방문 경로가 없습니다. 링크를 따라가면 여기에 이어집니다	No browsing paths yet. Pages you reach through links are joined here
+방문 경로를 남기지 않도록 설정되어 있습니다	Browsing paths are turned off
+설정 열기	Open settings
+이 탭	This tab
+여기부터 {0}곳을 탭 묶음으로 열기	Open {0} pages from here as a tab group
+이름 붙이기	Name it
+여기부터 파일로 저장	Save from here to a file
+여기에서 이어진 곳이 {0}곳 있습니다. 방문 기록은 그대로 남습니다.	{0} pages continue from here. The history itself is kept.
+이 페이지만	This page only
+이어진 곳까지	With everything after it
+모두 탭 묶음으로	All as a tab group
+어느 페이지에서 어느 페이지로 갔는지 이어서 보여 줍니다. 한 가지를 탭 묶음으로 다시 열 수 있습니다.	Shows which page led to which. A whole branch can be opened again as a tab group.
+이 부분은 고칠 수 없습니다. 조금 옆을 눌러 보세요	This part cannot be changed. Try clicking right beside it
+그림은 그대로 둡니다	Pictures are kept
+글자	Text
+바탕	Background
+원래 색	Original colours
+다 됐음	Done
+더 넓게 고르기	Select wider
+원래 모습입니다	This is the original
+달라졌거나 찾지 못한 곳 {0}	Changed or not found: {0}
+누르면 고르고, 끌면 옮깁니다	Click to select, drag to move
+원래 모습	Original
+고친 목록	List
+끝	Finish
+숨김	Hidden
+오른쪽으로 {0}	{0} right
+왼쪽으로 {0}	{0} left
+아래로 {0}	{0} down
+위로 {0}	{0} up
+옮김	Moved
+크기	Size
+{0}% 로 보임	Shown at {0}%
+글 바꿈	Text changed
+외 {0}곳	+{0} more
+새 글: {0}	New: {0}
+없어짐: {0}	Gone: {0}
+이 페이지 고치기	Edit this page
+고친 것 끄고 원래 모습 보기	Show the original without my changes
+고친 페이지	Edited pages
+이 탭이 온 길	How this tab got here
+비공개 탭은 방문 경로를 남기지 않습니다	Private tabs keep no browsing path
+이 탭에는 아직 방문 경로가 없습니다	This tab has no browsing path yet
+이 페이지가 바뀌면 알리기	Tell me when this page changes
+한 부분이 바뀌면 알리기…	Tell me when one part changes…
+앞의 60곳만 열었습니다	Opened only the first 60
+탭 {0}개를 묶음으로 열었습니다	Opened {0} tabs as a group
+이 부분이 바뀌면 알리기	Tell me when this part changes
+바뀌면 알리기	Tell me about changes
+이 페이지 전체	The whole page
+한 부분만 고르기…	Pick one part…
+이 페이지 고치기…	Edit this page…
+원래 모습 보기	Show the original
+이 페이지에서 고친 것 {0}	Changes on this page: {0}
+비공개 탭에서는 고친 것을 남기지 않으므로 고칠 수 없습니다	Pages cannot be edited in private tabs, because nothing is kept there
+사이트가 오류 {0} 을(를) 보냈습니다	The site answered with error {0}
+다른 주소로 넘어갔습니다. 로그인이 풀렸을 수 있습니다	It led to another address. You may have been signed out
+페이지에서 글을 읽지 못했습니다	Could not read any text from the page
+그 부분을 찾을 수 없음	That part could not be found
+비공개 탭의 페이지는 기록하지 않으므로 따라갈 수 없습니다	Pages in private tabs are never recorded, so they cannot be followed
+고른 부분에 글이 없습니다	There is no text in the chosen part
+바뀌면 알려 드립니다. 확인: {0}	You will be told about changes. Check: {0}
+따라갈 부분을 누르세요. ↑ 키는 더 넓게, Esc 는 그만두기	Click the part to follow. ↑ selects wider, Esc cancels
+이 부분은 따라갈 수 없습니다. 조금 다르게 골라 보세요	This part cannot be followed. Try selecting it a little differently
+지난번과 달라진 곳: {0}	Changed since last time: {0}
+표시하기	Mark
+달라진 글이 지금 페이지에는 보이지 않습니다	The changed text is not visible on the page now
+ConNet 의 모음판 파일이 아닙니다	This is not a ConNet board file
+{0}개를 지웠습니다	Deleted {0}
+새 모음판	New board
+{0}번째 칸	Column {0}
+직접 쓴 글	Written by you
+출처 없음	No source
+다른 모음판으로 옮기기	Move to another board
+끌어서 자리 옮기기 (Alt+↑ ↓)	Drag to move (Alt+↑ ↓)
+자리 옮기기	Move
+고른 것 비교	Compare selected
+비교	Compare
+고르기 끝	Clear selection
+표에서 가져온 줄이 없습니다. 페이지의 표를 오른쪽 단추로 누르고 “표의 이 줄을 모음판에 넣기” 를 고르세요	No table rows yet. Right-click a table on a page and choose “Add this table row to board”
+출처	Source
+모음판	Board
+Markdown 으로 저장	Save as Markdown
+HTML 로 저장	Save as HTML
+CSV 로 저장	Save as CSV
+모음판 파일로 저장 (휴대폰 · 다른 PC 에서 열기)	Save as a board file (for your phone or another PC)
+모음판 파일 가져오기…	Import a board file…
+파일에 든 모음판	Boards in this file
+{0}개를 더합니다.	{0} items will be added.
+이 모음판 지우기	Delete this board
+모음판을 지웠습니다	Board deleted
+새 모음판…	New board…
+차례	Order
+놓은 차례	As placed
+최근 것부터	Newest first
+출처별	By source
+이름 · 글	By text
+쪽지 쓰기	Write a note
+카드로 보기	View as cards
+표로 보기	View as table
+크게 보기	Open full page
+저장 · 가져오기	Save and import
+페이지의 글 · 그림 · 링크를 여기로 끌어다 놓으세요	Drag text, pictures or links from a page here
+오른쪽 단추 메뉴의 “모음판에 넣기” 로도 됩니다. 표는 누른 줄을 넣습니다.	“Add to board” in the right-click menu works too. In a table it adds the row you clicked.
+모은 때	Collected
+고른 글이나 이 페이지를 모음판에 넣기	Add selection or this page to board
+모음판 크게 보기	Open board as a page
+모음판에 넣기	Add to board
+그림을 모음판에 넣기	Add picture to board
+표의 이 줄을 모음판에 넣기	Add this table row to board
+이 페이지를 모음판에 넣기	Add this page to board
+이 부분은 모음판에 넣을 수 없습니다	This part cannot be added to a board
+그림을 읽지 못해 주소만 넣었습니다	The picture could not be read, so only its address was added
+“{0}” 에 넣었습니다	Added to “{0}”
+내 모음	My board
+그 글은 페이지에서 바뀌었습니다. 있던 자리를 보여 줍니다	That text has changed on the page. This is where it was
+그 글을 페이지에서 찾지 못했습니다	That text was not found on the page
+비공개 탭	Private tab
+나란히 비교	Compare side by side
+비교를 끝냈습니다. 두 탭을 나란히 놓고 다시 시작하세요	The comparison has ended. Put two tabs side by side and start again
+같은 항목도 보기	Show equal entries too
+표의 같은 항목	Matching table entries
+{0}개 가운데 {1}개가 다름	{1} of {0} differ
+값이 모두 같습니다	All values are equal
+두 페이지의 글이 거의 달라 글은 견주지 않았습니다.	The two pages have almost no text in common, so their text was not compared.
+다른 글	Different text
+글이 같습니다	The text is the same
+가운데	Center
+왼쪽 {0}	Left {0}
+오른쪽 {0}	Right {0}
+모두 멈추기	Stop all
+탭 {0}개의 소리를 멈췄습니다	Stopped sound in {0} tabs
+멈출 소리가 없습니다	Nothing is playing
+다시 이어 듣기	Resume
+소리를 낸 탭이 없습니다. 영상이나 음악을 틀면 여기에 나옵니다	No tab has made sound yet. Tabs that play video or music appear here
+이어 듣기	Resume
+소리 꺼짐	Muted
+멈춰 둠	Paused
+다른 탭이 소리를 내는 동안 줄임	Quieter while another tab plays
+소리 나는 중	Playing
+조용함	Silent
+좌우	Balance
+이 소리는 사이트가 막아 두어 좌우를 나눌 수 없습니다	This site does not allow changing the balance of this sound
+빠르기	Speed
+먼저 듣기	Priority
+함께 소리가 날 때	When several tabs play
+다른 탭의 소리 줄이기	Turn down the other tabs
+나중에 시작한 탭만 그대로 들리고, 그 소리가 끝나면 되돌아옵니다.	Only the tab that started last keeps its volume. The others come back when it stops.
+줄일 크기	Reduced volume
+사라지는 탭	Disappearing tab
+새로 받은 것과 비교	Compare with a fresh copy
+소리 조절	Sound controls
+소리 나는 것 모두 멈추기	Stop everything that plays
+사라지는 탭에서 열기	Open in disappearing tab
+둘을 비교	Compare these two
+지금 탭과 비교	Compare with current tab
+보통 탭으로 남기기	Keep as normal tab
+웹 페이지 둘을 나란히 놓아야 비교할 수 있습니다	Put two web pages side by side to compare them
+비교할 페이지를 탭으로 하나 더 열어 주세요	Open another page in a tab to compare with
+두 페이지를 견주는 중입니다	Comparing the two pages
+페이지의 글을 읽지 못했습니다	The text of the page could not be read
+글이 거의 달라 표의 같은 항목만 맞춥니다	Almost no text in common, matching table entries only
+다른 곳 {0}	{0} differences
+표의 같은 항목 {0}개 가운데 {1}개가 다름	{1} of {0} matching table entries differ
+비교 끝	End
+따로 움직이기	Scroll separately
+함께 움직이기	Scroll together
+{0}초	{0} s
+{0}분	{0} min
+{0}시간 {1}분	{0} h {1} min
+사라지는 탭  ·  {0} 뒤에 닫힘	Disappearing tab  ·  closes in {0}
+사라지는 탭  ·  떠나면 닫힘	Disappearing tab  ·  closes when you leave it
+사라지는 탭  ·  닫으면 모두 지워짐	Disappearing tab  ·  everything is erased when closed
+, 떠나도 닫힘	, or when you leave it
+닫는 때	When to close
+시간 정하지 않음	No time limit
+{0}분 뒤	In {0} min
+{0}시간 뒤	In {0} h
+다른 탭으로 가면 닫기	Close when I leave the tab
+지금 닫기	Close now
+보통 탭으로 다시 열었습니다. 로그인은 가져오지 않습니다	Reopened as a normal tab. Sign-ins are not carried over
+음량	Volume
+자주 쓰는 말과 사이트	Frequent words and sites
+치던 글을 이어 채워 줍니다. 배운 것을 보고 지울 수 있습니다.	Completes what you type. See and delete what it has learned.
+자주 찾는 말 이어 채우기	Complete frequent searches
+주소 상자에서 찾은 말을 기억했다가 추천합니다. 끄면 기억하지도 추천하지도 않습니다.	Remembers what you search for and suggests it. Off: neither remembered nor suggested.
+자주 가는 사이트 이어 채우기	Complete frequent sites
+주소를 몇 글자만 쳐도 자주 가는 곳으로 채워 줍니다. 끄면 기억하지도 추천하지도 않습니다.	A few letters are enough for the places you visit often. Off: neither remembered nor suggested.
+볼 것	Show
+말이나 사이트 찾기	Find a word or site
+다시 추천하지 않습니다	Won't be suggested again
+다시 추천할 수 있습니다	Can be suggested again
+찾던 말을 모두 지울까요?	Delete all searched words?
+자주 가는 사이트를 모두 지울까요?	Delete all frequent sites?
+방문 기록에 남은 검색 결과 페이지도 함께 지웁니다.	Their result pages are removed from the history too.
+방문 기록에 남은 같은 주소도 함께 지웁니다.	The same addresses are removed from the history too.
+찾는 말	Searches
+추천하지 않는 것	Never suggested
+다시 추천하기	Suggest again
+다시 추천하지 않기	Never suggest
+모두 지우기…	Delete all…
+추천에서 뺀 것이 없습니다	Nothing has been excluded
+기억하지 않도록 꺼져 있습니다	Remembering is turned off
+방문 기록을 남기지 않는 동안에는 기억하지 않습니다	Nothing is remembered while the history is turned off
+아직 기억한 말이 없습니다	No words yet
+아직 기억한 사이트가 없습니다	No sites yet
+단어	Word
+주소 하나	One address
+{0}번	{0}×
+가는 사이트	Sites
+방문 기록과 함께 이 PC 에만 있고, 방문 기록을 지우면 같은 기간에 기억한 것도 지워집니다. 비공개 창과 사라지는 탭에서 한 일, 비밀번호 · 카드 번호 · 인증 번호처럼 보이는 글은 기억하지 않습니다.	Kept on this PC together with the history. Clearing the history also clears what was remembered in that period. Private windows, disappearing tabs and anything that looks like a password, card number or one-time code are never remembered.
+찾던 말	Searched
+추천에서만 뺐습니다. 북마크는 그대로입니다	Removed from suggestions only. The bookmark stays
+이 단어를 다시 추천하지 않습니다	This word won't be suggested again
+추천과 방문 기록에서 지웠습니다: {0}	Removed from suggestions and history: {0}
+이 사이트를 다시 추천하지 않습니다	This site won't be suggested again
+추천에서 빼기	Remove from suggestions
+추천에서 지우기	Delete from suggestions
+이 단어 다시 추천하지 않기	Never suggest this word
+이 사이트 다시 추천하지 않기	Never suggest this site
+자주 쓰는 말과 사이트 정리	Manage words and sites

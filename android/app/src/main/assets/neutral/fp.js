@@ -1,0 +1,1 @@
+(function(){var F=function(){};F.get=function(o,c){(c||o)([])};F.getPromise=F.load=function(){return Promise.resolve({get:function(){return Promise.resolve({visitorId:'0',components:{}})}})};F.prototype={get:F.get};window.Fingerprint2=window.FingerprintJS=F})();

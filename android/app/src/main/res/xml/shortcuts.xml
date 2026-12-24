@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new" android:enabled="true" android:icon="@drawable/ic_stat" android:shortcutShortLabel="@string/sc_new"><intent android:action="com.namulabs.connet.NEW" android:targetPackage="com.namulabs.connet" android:targetClass="com.namulabs.connet.MainActivity" /></shortcut>
+    <shortcut android:shortcutId="private" android:enabled="true" android:icon="@drawable/ic_stat" android:shortcutShortLabel="@string/sc_private"><intent android:action="com.namulabs.connet.PRIVATE" android:targetPackage="com.namulabs.connet" android:targetClass="com.namulabs.connet.MainActivity" /></shortcut>
+    <shortcut android:shortcutId="temp" android:enabled="true" android:icon="@drawable/ic_stat" android:shortcutShortLabel="@string/sc_temp"><intent android:action="com.namulabs.connet.TEMP" android:targetPackage="com.namulabs.connet" android:targetClass="com.namulabs.connet.MainActivity" /></shortcut>
+</shortcuts>

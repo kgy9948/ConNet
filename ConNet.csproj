@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    ConNet : 웹 브라우저 (엔진 = Microsoft Edge WebView2 런타임, Chromium)
+    .NET Framework 4.8 (Windows 10/11 기본 내장) → 런타임 설치 없이 실행.  빌드: dotnet build -c Release
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>ConNet</AssemblyName>
+    <RootNamespace>ConNet</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>0.9.10</Version>
+    <Product>ConNet</Product>
+    <Company>NAMU.LABS</Company>
+    <AssemblyTitle>ConNet</AssemblyTitle>
+    <Description>Web browser</Description>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <WebView2EnableCsWinRTProjection>false</WebView2EnableCsWinRTProjection>
+    <WebView2LoaderPreference>Dynamic</WebView2LoaderPreference>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="Microsoft.VisualBasic" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="NOTICE.md" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Remove="android\**;branding\**;tests\**;bin\**;obj\**" />
+    <EmbeddedResource Include="src\i18n_en.tsv" LogicalName="i18n_en.tsv" />
+    <EmbeddedResource Include="src\Kit\kit.i18n_en.tsv" LogicalName="kit.i18n_en.tsv" />
+    <EmbeddedResource Include="src\Pages\**\*" LogicalName="pages/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="src\Scripts\**\*" LogicalName="js/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

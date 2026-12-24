@@ -1,0 +1,7 @@
+<resources>
+    <string name="open_shared">ConNet에서 열기</string>
+    <string name="search_selected">ConNet으로 검색</string>
+    <string name="sc_new">새 탭</string>
+    <string name="sc_private">개인 탭</string>
+    <string name="sc_temp">임시 탭</string>
+</resources>

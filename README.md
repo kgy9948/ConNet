@@ -1,0 +1,62 @@
+# ConNet
+
+**탭과 주소를 내 손에 맞게 두는 웹 브라우저. 광고 차단, 분할, 한눈에 보기, 탭마다의 메모리 상한.**
+**A web browser that puts tabs and the address where you want them, with ad blocking, split view, a tab overview and memory limits.**
+
+**[웹사이트 · Website](https://kgy9948.github.io/ConNet/)** · [다운로드 · Download](../../releases/latest) · Windows 10 · 11 (x64), Android 8+
+
+웹 페이지는 기기에 이미 있는 엔진이 그립니다(Windows: Microsoft Edge WebView2, Android: System WebView). 화면과 기능은 모두 직접 만들었습니다.
+
+## 할 수 있는 일
+- **두 가지 방식**: 탭과 주소가 위에 있는 일반 방식, 페이지가 화면을 다 쓰고 막대 하나로(아래 · 위 · 왼쪽 · 오른쪽) 쓰는 ConNet 방식. 언제든 바꾸고 열린 탭은 그대로
+- **입력 칸 하나**: 주소, 검색, 열린 탭, 기록, 기능을 한곳에서. Enter 를 누르면 무엇이 되는지 글로 보여 줌
+- **한눈에 보기**: 탭을 미리 보기로 펼쳐 옮기고, 묶고, 찾고, 옆에 붙여 분할
+- **차단**: 광고, 추적, 다른 사이트 쿠키, 지문 수집을 사이트마다 정함. 유튜브 광고도 막음 (아래 '알아 둘 점')
+- **바뀐 곳**: 가격이나 공지처럼 페이지의 한 부분을 골라 두면 가끔 다시 보고 달라진 것을 알려 줌
+- **페이지 고치기**: 부분을 숨기고, 옮기고, 크기와 글을 바꿔 두면 다음에 열어도 그대로
+- **방문 경로**: 어느 페이지에서 어느 페이지로 갔는지 이어서 보고, 한 가지를 탭 묶음으로 다시 열기
+- **영상 작은 창**: 영상 여러 개를 다른 창 위에 띄우고 자리 · 속도 · 소리 · 자막을 거기서 고름
+- **가볍게**: 안 보는 탭은 쉬게 하고, CPU 상한과 메모리 상한을 정함. 게임을 하면 저절로 줄어듦
+- **비밀번호**: Windows 계정으로 암호화해 이 PC 에만 둠. 볼 때는 PIN 이나 지문으로 확인
+- 터치 손짓, 이어 받기, 읽기 모드, 페이지 전체 찍기, 사용자 스크립트와 스타일, 개발 도구, 명령줄 `connet`
+- 심플 라이트 · 심플 다크 · 자동, 한국어 · English, 앱 안에서 끝나는 업데이트
+
+## 알아 둘 점
+- **유튜브 광고 차단**: 유튜브는 자주 바뀌어서 한동안 안 될 수 있습니다. 광고 차단은 유튜브 이용 약관에 어긋나며, 로그인한 계정에는 작은 위험이 있습니다. 채널마다 광고를 보게 하거나, 설정에서 통째로 끌 수 있습니다.
+- 크롬 웹 스토어에서 확장을 바로 설치할 수는 없습니다. Windows 판은 압축을 푼 폴더로 넣을 수 있고, 사용자 스크립트(.user.js)는 양쪽에서 됩니다.
+- Android 에서는 웹 푸시 알림과 패스키를 쓸 수 없습니다. 시스템 WebView 가 막아 둔 것입니다.
+- 방문 기록과 사용 통계를 어디로도 보내지 않습니다. 스스로 접속하는 곳은 필터 목록 주소와, 하루 한 번 새 버전을 확인하는 kgy9948.github.io · GitHub 입니다. 추천 단어 · 협찬 구간 정보는 켰을 때만 씁니다.
+
+## 명령줄
+`connet open <주소>` · `connet tabs` · `connet status --json` · `connet game on|auto` · `connet help`
+
+## 빌드
+- Windows: `dotnet build ConNet.csproj -c Release` (.NET SDK 8 이상, 결과는 .NET Framework 4.8)
+- Android: `cd android && ./gradlew :app:assembleRelease` (JDK 17 이상)
+- 기능과 상태: [FEATURES.md](FEATURES.md) · 폰과 나누는 형식: [FORMATS.md](FORMATS.md) · 들어간 것: [NOTICE.md](NOTICE.md)
+
+문제는 앱의 정보 › 문제 알리기에서 보내 주세요. kgy9948@naver.com · [X @daenamu_Labs](https://x.com/daenamu_Labs) · MIT License
+
+---
+
+## English
+Pages are drawn by the engine already on your device (Microsoft Edge WebView2 on Windows, System WebView on Android). Everything around them was built for ConNet.
+
+- **Two layouts**: tabs and address on top, or a full-size page with a single bar on any edge. Switch any time; your tabs stay
+- **One input** for addresses, search, open tabs, history and commands. It tells you what Enter will do
+- **Overview**: spread out tab previews to move, group, find or split them
+- **Blocking** of ads, trackers, third-party cookies and fingerprinting, set per site. YouTube ads too (see below)
+- **Changes**: pick a price or a notice on a page and be told when it is different
+- **Change page**: hide, move, resize or reword parts of a page; it stays that way next time
+- **Paths**: see how you got from page to page and reopen a branch as a tab group
+- **Floating videos**, resting tabs, **CPU and memory limits**, lighter while you play a game
+- **Passwords** encrypted with your Windows account, kept on this PC only
+- Touch gestures, resumable downloads, reader, full-page capture, user scripts and styles, developer tools, the `connet` command
+- Simple light, simple dark or automatic; Korean and English; updates that finish inside the app
+
+**Good to know**
+- **YouTube ad blocking**: YouTube changes often, so blocking may fail for a while. Blocking ads is against YouTube's terms and carries a small risk for a signed-in account. You can allow ads per channel or turn it off completely.
+- Extensions can't be installed straight from the Chrome Web Store. On Windows you can add an unpacked folder; user scripts work on both. On Android, web push and passkeys are not available in the system WebView.
+- No browsing history or statistics are sent anywhere. On its own ConNet contacts the filter list addresses and, once a day for new versions, kgy9948.github.io and GitHub. Search suggestions and SponsorBlock only when you turn them on.
+
+MIT License · third-party parts: [NOTICE.md](NOTICE.md)

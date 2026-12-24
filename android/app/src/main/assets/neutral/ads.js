@@ -1,0 +1,1 @@
+(function(){var a=window.adsbygoogle;window.adsbygoogle={loaded:true,push:function(){}};var f=function(){document.querySelectorAll('.adsbygoogle').forEach(function(e,i){e.setAttribute('data-adsbygoogle-status','done')})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()})();

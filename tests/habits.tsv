@@ -1,0 +1,76 @@
+# 추천이 배우는 규칙의 시험 자료. PC(C#)와 Android(Kotlin)의 단위 시험이 함께 읽음. 칸은 탭으로 나눔
+# secret	글	배우지 않음(1) / 배움(0)
+secret	날씨	0
+secret	서울 맛집 2024	0
+secret	rtx 4090 가격	0
+secret	iPhone15Pro	0
+secret	c++ 배우기	0
+secret	windows 11 kb5034123	0
+secret	how to center a div	0
+secret	4111 1111 1111 1111	1
+secret	카드 4111-1111-1111-1111 조회	1
+secret	900101-1234567	1
+secret	9001011234567	1
+secret	주민번호 900101-1	1
+secret	123456	1
+secret	12 34 56	1
+secret	인증번호 482913	1
+secret	google code 482913	1
+secret	010-1234-5678	1
+secret	홍길동 01012345678	1
+secret	someone@example.com	1
+secret	Pa$$w0rd	1
+secret	qwer1234!	1
+secret	dkssud123!@	1
+secret	a8Fk29xQz1Lp	1
+secret	d41d8cd98f00b204e9800998ecf8427e	1
+secret	ghx_Ab12Cd34Ef56Gh78Jk90Mn	1
+# address	주소	배우는 주소 (- = 배우지 않음)	사이트까지만이면 1
+address	https://www.naver.com/	https://www.naver.com/	0
+address	https://GitHub.com/kgy/Repo	https://github.com/kgy/Repo	0
+address	https://github.com/kgy/repo?utm_source=x	https://github.com/kgy/repo	0
+address	https://github.com/kgy/repo#readme	https://github.com/kgy/repo	0
+address	https://www.youtube.com/watch?v=abc	https://www.youtube.com/	1
+address	http://192.168.0.1:8080/admin	http://192.168.0.1:8080/admin	0
+address	https://user:pw@example.com/a	-	0
+address	https://example.com/reset-password/abc	https://example.com/	1
+address	https://example.com/login	https://example.com/	1
+address	https://example.com/s/eyJhbGciOiJIUzI1NiJ9	https://example.com/	1
+address	https://docs.example.com/document/d/1AbCdEfGh2IjKlMn3OpQrStUv4WxYz/edit	https://docs.example.com/	1
+address	https://example.com/a;jsessionid=9F	https://example.com/	1
+address	https://example.com/u/me@example.com	https://example.com/	1
+address	https://example.com/%EB%82%A0%EC%94%A8	https://example.com/%EB%82%A0%EC%94%A8	0
+address	https://news.example.com/2024/12/a-long-title-of-a-news-story-2024	https://news.example.com/2024/12/a-long-title-of-a-news-story-2024	0
+address	ftp://example.com/	-	0
+# show	방문 기록의 주소를 추천에 보여도 됨(1)
+show	https://www.youtube.com/watch?v=dQw4w9WgXcQ	1
+show	https://news.example.com/read?id=33	1
+show	https://example.com/cb?token=abc	0
+show	https://example.com/a?session_id=1	0
+show	https://example.com/verify/123?x=1	0
+show	https://example.com/a?to=someone@example.com	0
+show	https://example.com/	1
+# phrase	주소	찾은 말 (- = 검색 결과가 아님)
+phrase	https://www.google.com/search?q=%EB%82%A0%EC%94%A8+%EC%84%9C%EC%9A%B8&start=10	날씨 서울
+phrase	https://www.google.co.kr/search?hl=ko&q=abc	abc
+phrase	https://m.search.naver.com/search.naver?sm=mtp&query=%EB%A7%9B%EC%A7%91	맛집
+phrase	https://m.youtube.com/results?search_query=lofi	lofi
+phrase	https://www.google.com/	-
+phrase	https://www.google.com/maps?q=abc	-
+phrase	https://example.com/search?q=abc	-
+# keys	글	두벌식 자판의 글자	첫소리 (- = 한글 없음)
+keys	네이버	spdlqj	sdq
+keys	값 a1	rkqt a1	r a1
+keys	ㅎㅐㅐㅎㅣㄷ	google	google
+# find	친 글	목록(;)	맨 앞에 나올 것 (- = 없음)
+find	naver	네이버 지도;naver;카페	naver
+find	네이	네이버 지도;카페	네이버 지도
+find	ㄴㅇㅂ	네이버 지도;카페	네이버 지도
+find	지도	네이버 지도;카페	네이버 지도
+find	갑	가방 추천;나비	가방 추천
+find	spdlqj	네이버 지도;카페	네이버 지도
+find	ㅜㅁㅍㄷㄱ	naver;카페	naver
+find	ㅈㄷ	네이버 지도;카페	네이버 지도
+find	지도 네이버	네이버 지도;카페	네이버 지도
+find	go	해외 뉴스	-
+find	없는말	네이버 지도	-

@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.ConNet" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">shortEdges</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <!-- 페이지를 그리는 쪽에 주는 테마: 페이지의 밝기 설정(prefers-color-scheme)과 고르기 창의 색이 이것을 따름 -->
+    <style name="PageLight" parent="android:Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#1F5BD8</item></style>
+    <style name="PageDark" parent="android:Theme.Material.NoActionBar"><item name="android:colorAccent">#6993EA</item><item name="android:isLightTheme" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item></style>
+    <color name="window">#F5F6FA</color>
+</resources>

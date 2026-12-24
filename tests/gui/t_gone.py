@@ -1,0 +1,18 @@
+"""사라지는 탭: 따로 쓰는 저장 공간, 거기서 연 탭은 같은 공간, 남은 시간, 때가 되면 · 떠나면 닫힘, 남기기, 기록 · 세션 · 닫은 탭 · 폴더에 남지 않음"""
+from drv import *
+H = 'text/html; charset=utf-8'; SH = '--shot' in sys.argv
+def pg(t): return lambda h: (200, {'Content-Type': H, 'Set-Cookie': 'k=%s; Max-Age=9999' % h.path.strip('/')} if h.path == '/set' or h.path == '/set2' else {'Content-Type': H}, '<title>%s</title><p>쿠키: %s</p><a id=n target=_blank href="/b">새 탭</a><a id=o href="javascript:void window.open(\'/b\')">열기</a><div style="height:2000px"></div>' % (t, h.headers.get('Cookie', '없음')))
+s = Site({'/set': pg('설정'), '/set2': pg('설정2'), '/a': pg('가'), '/b': pg('나')}); G = lambda **a: b.cmd('t.gone', **a); ck = lambda: b.ev('document.querySelector("p").textContent')
+b = Browser('gone', opts={'style': 'connet', 'style.picked': True}); b.cmd('t.size', w=1240, h=820, x=60, y=40); wait = lambda u: b.until(lambda: b.cur()['u'].endswith(u) and not b.cur()['load'] and b.cur()['s'] == 'Live')
+b.go(s.a + '/set'); b.go(s.a + '/a'); ok('k=set' in ck(), '보통 탭의 쿠키'); n0 = len(b.st()['tabs']); G(open=s.a + '/a'); wait('/a'); ok('없음' in ck(), '사라지는 탭은 빈 저장 공간', ck()); l = G()['l']; me = b.cur()['id']; ok(any(x['id'] == me and x['gone'] and ('10' in x['bar']) for x in l), '남은 시간이 보임', l)
+b.go(s.a + '/set2'); b.go(s.a + '/a'); ok('k=set2' in ck(), '안에서는 쿠키를 씀'); 
+if SH: time.sleep(.5); b.shot('g_bar.png')
+r = b.ev('(()=>{const r=document.getElementById("n").getBoundingClientRect();return [r.x+5,r.y+r.height/2]})()'); b.cmd('t.pmouse', ev='move', x=int(r[0]), y=int(r[1])); b.cmd('t.pmouse', ev='down up', x=int(r[0]), y=int(r[1])); wait('/b'); ok('k=set2' in ck() and G()['l'][-1]['gone'], '거기서 연 탭은 같은 공간', (ck(), G()['l'])); child = b.cur()['id']
+G(open=s.a + '/a'); wait('/a'); ok('없음' in ck(), '다른 사라지는 탭과는 나뉨', ck()); other = b.cur()['id']; ok('/b' not in G()['pack'] and 'gone' not in G()['pack'], '세션 저장에서 빠짐')
+b.cmd('select', tab=me); wait('/a'); G(left=62.0); ok(b.until(lambda: '초' in b.until(lambda: G()['l'][1]['t']) or 's ' in G()['l'][1]['t'], 8), '마지막 1분은 초로', G()['l'][1]['t'])
+if SH: b.shot('g_last.png')
+prof = lambda: [d for r, ds, _ in os.walk(os.path.join(b.dir, 'engine')) for d in ds if 'gone-' in d]; print('폴더', prof()); G(left=1.2); ok(b.until(lambda: not any(x['id'] in (me, child) for x in G()['l']), 8), '때가 되면 함께 닫힘'); ok(any(x['id'] == other for x in G()['l']), '다른 것은 그대로')
+b.cmd('select', tab=other); time.sleep(.3); G(leave=True); b.cmd('select', tab=G()['l'][0]['id']); time.sleep(3); b.cmd('select', tab=other); time.sleep(6.5); ok(any(x['id'] == other for x in G()['l']), '돌아오면 닫지 않음'); b.cmd('select', tab=G()['l'][0]['id']); ok(b.until(lambda: not any(x['id'] == other for x in G()['l']), 14), '떠나면 닫힘')
+G(open=s.a + '/set2'); wait('/set2'); b.ev('scrollTo(0,900)'); time.sleep(.5); G(keep=True); wait('/set2'); ok(not G()['l'][-1]['gone'] and b.until(lambda: (b.ev('scrollY') or 0) > 800), '보통 탭으로 남기기', (G()['l'], b.ev('scrollY'))); b.go(s.a + '/a'); time.sleep(.5)
+hs = json.dumps(b.cmd('t.eval', js='1')); b.cmd('act', id='reopen'); time.sleep(.6); ok(not any(x['u'].endswith('/b') for x in b.st()['tabs']), '닫은 탭 목록에 없음'); b.go('now://history'); t = b.until(lambda: (lambda q: q if s.a[7:] in q else None)(b.ev('document.body.innerText'))); ok(t and '/b' not in t, '기록에 없음', t and t[-200:]); ok(b.until(lambda: not prof(), 10), '폴더도 지움', prof()); G(open=s.a + '/a'); wait('/a'); k.TerminateProcess(W.HANDLE(b.pi.hp), 1); time.sleep(2.5)
+b = Browser('gone', fresh=False); b.go(s.a + '/a'); ok(not any(x['gone'] for x in G()['l']), '갑자기 꺼져도 되살아나지 않음'); ok(b.until(lambda: not prof(), 10), '남은 폴더를 지움', prof()); b.quit(); print(OK)

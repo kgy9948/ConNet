@@ -1,0 +1,7 @@
+<resources>
+    <string name="open_shared">Open in ConNet</string>
+    <string name="search_selected">Search with ConNet</string>
+    <string name="sc_new">New tab</string>
+    <string name="sc_private">Private tab</string>
+    <string name="sc_temp">Temporary tab</string>
+</resources>

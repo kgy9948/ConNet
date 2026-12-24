@@ -1,0 +1,85 @@
+// 유튜브 광고 차단: 설정 → yt.js, 막혔을 때 다음 방법으로 바꾸기, 구간 건너뛰기(SponsorBlock), 진단
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using ConNet.Filter;
+using NowKit;
+
+namespace ConNet
+{
+    public static class Yt
+    {
+        public static readonly string Ev = "y" + Guid.NewGuid().ToString("N").Substring(0, 12); public const string Host = "player.connet.internal"; public static bool Is(string host) => Regex.IsMatch(host ?? "", @"(^|\.)(youtube\.com|youtube-nocookie\.com)$");
+        public static bool On => Opts.On("yt.on") && Opts.On("shield.on");
+        // 방법 묶음. 0 = 고른 세기 그대로, 막히면 차례로
+        static readonly (string name, string use, bool lists)[] Modes = { ("고른 세기", "", true), ("자료와 요청 함께", "data req hide skip fast", true), ("요청만 바꾸기", "req hide skip fast", true), ("필터 목록 빼고 자료만", "data hide skip fast", false), ("재생기에서 넘기기만", "hide skip fast", false) };
+        public static int Mode => Math.Min(Modes.Length - 1, Opts.Int("yt.mode")); public static bool Lists => Modes[Mode].lists; static string Use => Mode > 0 ? Modes[Mode].use : Opts.Str("yt.level") == "weak" ? "hide skip" : Opts.Str("yt.level") == "strong" ? "data req hide skip fast" : "data hide skip fast";
+        static string _allowS; static Dictionary<string, object> _allow; static Dictionary<string, object> Allow { get { string s = Opts.Str("yt.allow"); if (_allow != null && (object)s == _allowS) return _allow; _allowS = s; try { return _allow = MiniJson.Obj(MiniJson.Parse(s)) ?? new Dictionary<string, object>(); } catch { return _allow = new Dictionary<string, object>(); } } }
+        // ── 필터 목록과 함께 쓰기: 유튜브를 막지 않기로 한 때에는 목록도 유튜브에서 아무것도 지우지 않음 (내가 만든 규칙은 그대로) ──
+        static readonly HashSet<Profile> _signed = new HashSet<Profile>();
+        /// <summary>'로그인하지 않았을 때만 막기' 를 골랐으면 쿠키 이름으로 로그인했는지 미리 봄</summary>
+        public static async Task Look(Tab t, string host) { if (!Is(host) || !Opts.On("yt.guest")) return; try { var l = await t.W.CookieManager.GetCookiesAsync("https://www.youtube.com/"); if (l.Any(c => c.Name == "__Secure-3PAPISID" || c.Name == "SAPISID")) _signed.Add(t.Profile); else _signed.Remove(t.Profile); } catch { } }
+        static bool Rest(Profile p) => !On || !Lists || p.Sites.Ads("youtube.com") == "off" || Opts.On("yt.guest") && _signed.Contains(p);
+        /// <summary>목록의 숨기기 규칙</summary>
+        public static bool Hides(Profile p, string host) => !Is(host) || !Rest(p) && Allow.Count == 0;
+        /// <summary>목록의 스크립트: 광고 정보를 통째로 지우므로 약하게 쓸 때도 쉼</summary>
+        public static bool Runs(Profile p, string host) => Hides(p, host) && (!Is(host) || Mode > 0 || Opts.Str("yt.level") != "weak");
+        /// <summary>목록의 요청 막기: 광고를 볼 채널의 영상이거나 아직 어느 채널인지 모르면 쉼</summary>
+        public static bool Nets(Tab t, string host) { if (!Is(host)) return true; if (Rest(t.Profile)) return false; if (Allow.Count == 0) return true; if (Is(Urls.Host(t.Url)) && !Regex.IsMatch(t.Url, @"/(watch|embed|shorts|live)\b")) return true; string c = Last(t)?.S("c") ?? ""; return c.Length > 0 && !Allow.ContainsKey(c); }
+        public static string Code(Profile p)
+        {
+            if (!On || p.Sites.Ads("youtube.com") == "off") return null; var u = Use.Split(' '); Dictionary<string, object> F(IEnumerable<string> on, params string[] all) => all.ToDictionary(k => k, k => (object)on.Contains(k)); var kinds = new[] { "video", "overlay", "feed", "shelf", "premium", "still", "notice" };
+            return Res.Text("js/yt.js").Replace("/*CFG*/{}", MiniJson.Write(MiniJson.O("ev", Ev, "m", F(u, "data", "req", "hide", "skip", "fast"), "b", F(kinds.Where(k => Opts.On("yt." + k)), kinds), "allow", J.List(Allow.Keys), "guest", Opts.On("yt.guest"), "wait", Opts.Num("yt.wait"))));
+        }
+        // ── 페이지가 알려 오는 것 (페이지도 흉내 낼 수 있는 말이므로 모양을 확인하고, 할 수 있는 일은 다시 읽기뿐) ──
+        static readonly Dictionary<Tab, Dictionary<string, object>> _last = new Dictionary<Tab, Dictionary<string, object>>(); static readonly Dictionary<string, int> _tries = new Dictionary<string, int>(); public static readonly List<string> Diary = new List<string>(); static void Note(string s) { Diary.Insert(0, DateTime.Now.ToString("HH:mm:ss") + "  " + s); if (Diary.Count > 40) Diary.RemoveAt(40); }
+        static readonly Dictionary<string, string> Why = new Dictionary<string, string> { { "ad", "광고가 넘어가지 않음" }, { "notice", "광고 차단 안내가 뜸" }, { "refused", "재생을 거절함" }, { "buffer", "재생이 멈춰 있음" }, { "hand", "직접 누름" } };
+        public static bool IdOk(string v) => Regex.IsMatch(v ?? "", @"^[\w-]{11}$");
+        public static void Take(Tab t, string json)
+        {
+            if (!Is(Urls.Host(t.Url)) || json.Length > 4000) return; Dictionary<string, object> m; try { m = MiniJson.Obj(MiniJson.Parse(json)); } catch { return; } if (m == null || !IdOk(m.S("v"))) return; foreach (var k in _last.Keys.Where(k => k.Closed).ToList()) _last.Remove(k); var old = Last(t); bool first = old == null || old.S("v") != m.S("v"); if (!first && m.S("c").Length == 0 && old.S("c").Length > 0) { m["c"] = old.S("c"); m["cn"] = old.S("cn"); } m["at"] = J.Now; _last[t] = m;
+            if (m.S("t") == "video") { if (first && Opts.On("yt.sb")) _ = Segments(t, m.S("v")); } else if (m.S("t") == "stuck" && Why.ContainsKey(m.S("why"))) { if (m.S("why") == "buffer" || m.S("why") == "ad" && m.B("idle")) _ = Slow(t, m); else Stuck(t, m); }
+        }
+        static void Stuck(Tab t, Dictionary<string, object> m) { Note(I18n.T(Why[m.S("why")]) + " · " + I18n.T(Modes[Mode].name)); if (Opts.On("yt.force")) Next(t, m.S("why")); }
+        /// <summary>받은 것이 없어 멈춰 있음: 잘 나오다가 멈춘 것이나 인터넷이 느린 것은 막힌 것이 아니므로 그대로 둠</summary>
+        static async Task Slow(Tab t, Dictionary<string, object> m)
+        {
+            if (m.S("why") == "buffer" && m.B("ran")) { Note(I18n.T("보던 중에 멈춤 · 연결이 느린 것으로 보고 그대로 둠")); return; } double net = m.N("net"), cap = Opts.Num("net.down"); int mode = Mode; string v = m.S("v");
+            bool good = await Quick(net, cap); if (t.Closed || Mode != mode || Last(t)?.S("v") != v) return; if (!good) Note(I18n.T("재생이 시작되지 않음 · 연결이 느려 그대로 둠")); else Stuck(t, m);
+        }
+        /// <summary>연결이 넉넉한지: 엔진이 어림한 속도(Mbps, 0 = 모름)와 우리가 건 속도 제한(KB/s)이 낮지 않고, 유튜브가 빨리 대답함 (쿠키 없이, 내용 없는 답)</summary>
+        public static Func<double, double, Task<bool>> Quick = async (net, cap) => { if (net > 0 && net < .7 || cap > 0 && cap < 100) return false; var w = System.Diagnostics.Stopwatch.StartNew(); try { using (var c = new System.Threading.CancellationTokenSource(1500)) using (var r = await ListStore.Http.GetAsync("https://www.youtube.com/generate_204", c.Token)) return (int)r.StatusCode == 204 && w.ElapsedMilliseconds < 1500; } catch { return false; } };
+        public static Dictionary<string, object> Last(Tab t) => t != null && _last.TryGetValue(t, out var m) && t.Url.Contains(m.S("v")) ? m : null;
+        /// <summary>강제 우회: 다음 방법으로 바꾸고 보던 초부터 다시 읽음. 다 해 봤으면 간단 재생기를 권함</summary>
+        public static async void Next(Tab t, string why)
+        {
+            var m = Last(t); string v = m?.S("v") ?? Regex.Match(t.Url, @"[?&]v=([\w-]{11})").Groups[1].Value; if (!IdOk(v)) { t.Win?.Toast(I18n.T("동영상을 튼 뒤에 눌러 주세요")); return; } _tries.TryGetValue(v, out int n); if (_tries.Count > 200) _tries.Clear();
+            if (n >= Modes.Length - 1) { _tries.Remove(v); Opts.Set("yt.mode", 0.0); Note(I18n.T("모든 방법이 막힘")); Offer(t, v, (int)(m?.N("s") ?? 0)); return; }
+            _tries[v] = n + 1; int next = (Mode + 1) % Modes.Length; Opts.Set("yt.mode", (double)next); Note("→ " + I18n.T(Modes[next].name)); int s = (int)Math.Max(0, Math.Min(360000, m?.N("s") ?? 0)); t.Win?.Toast(I18n.F("유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: {0}", I18n.T(Modes[next].name))); await Task.Delay(300);
+            string u = Regex.Replace(t.Url.Split('#')[0], @"([?&])t=[^&]*&?", "$1").TrimEnd('&', '?'); if (s > 3 && u.Contains("watch")) u += (u.Contains("?") ? "&" : "?") + "t=" + s + "s"; t.Go(u);
+        }
+        static void Offer(Tab t, string v, int s)
+        {
+            t.Bars.RemoveAll(b => b.Id == "yt"); var l = new List<(string, Action, bool)> { (I18n.T("간단 재생기로 보기"), () => { t.DropBar("yt"); t.Go(Small(v, s)); }, true), (I18n.T("처음 방법으로 다시"), () => { t.DropBar("yt"); t.Reload(); }, false) }; string f = Opts.Str("yt.front").Trim(); if (f.StartsWith("https://") && f.Contains("%s")) l.Insert(1, (I18n.T("내가 정한 곳에서 열기"), () => { t.DropBar("yt"); t.Go(f.Replace("%s", v)); }, false)); t.Bars.Add(new Bar { Id = "yt", Icon = Ic.Warn, Text = I18n.T("지금은 유튜브 광고를 막지 못합니다. 유튜브가 바뀐 것일 수 있습니다."), Buttons = l.ToArray() }); t.Touch("bars");
+        }
+        public static string Small(string v, int s) => "https://" + Host + "/?v=" + v + (s > 3 ? "&s=" + s : "");
+        /// <summary>간단 재생기: 유튜브의 삽입용(쿠키를 쓰지 않는) 재생기를 우리 빈 페이지에 담음</summary>
+        public static byte[] SmallPage(string url) { var v = Regex.Match(url, @"[?&]v=([\w-]{11})(&|$)").Groups[1].Value; var s = Regex.Match(url, @"[?&]s=(\d{1,6})(&|$)").Groups[1].Value; if (v.Length == 0) return null; return Encoding.UTF8.GetBytes("<!DOCTYPE html><meta charset=utf-8><title>" + I18n.T("간단 재생기") + "</title><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style><iframe allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen referrerpolicy=\"strict-origin-when-cross-origin\" src=\"https://www.youtube-nocookie.com/embed/" + v + "?autoplay=1" + (s.Length > 0 ? "&start=" + s : "") + "\"></iframe>"); }
+        // ── 이 채널은 광고 보기 ──
+        public static bool Allowed(string ch) => Allow.ContainsKey(ch); public static void SetAllow(string ch, string name, bool on) { if (!Regex.IsMatch(ch ?? "", @"^UC[\w-]{22}$")) return; var a = new Dictionary<string, object>(Allow); if (on) a[ch] = (name ?? "").Length > 80 ? name.Substring(0, 80) : name ?? ""; else a.Remove(ch); Opts.Set("yt.allow", MiniJson.Write(a)); }
+        // ── 구간 건너뛰기: 영상 번호 해시의 앞 네 글자만 보냄 (어느 영상인지 서버는 알 수 없음) ──
+        static async Task Segments(Tab t, string v)
+        {
+            try
+            {
+                string h; using (var sh = System.Security.Cryptography.SHA256.Create()) h = BitConverter.ToString(sh.ComputeHash(Encoding.UTF8.GetBytes(v))).Replace("-", "").ToLowerInvariant().Substring(0, 4); string q = Uri.EscapeDataString("[" + string.Join(",", Opts.Words("yt.sbcats").Where(c => Regex.IsMatch(c, "^[a-z_]{3,20}$")).Select(c => "\"" + c + "\"")) + "]"); string s = await ListStore.Http.GetStringAsync("https://sponsor.ajay.app/api/skipSegments/" + h + "?categories=" + q); if (s.Length > 3000000) return;
+                var e = (MiniJson.Arr(MiniJson.Parse(s)) ?? new List<object>()).OfType<Dictionary<string, object>>().FirstOrDefault(x => x.S("videoID") == v); if (e == null) return; var l = e.Objs("segments").Where(x => x.S("actionType", "skip") == "skip").Select(x => x.L("segment").OfType<double>().ToList()).Where(x => x.Count == 2 && x[1] > x[0]).Select(x => (object)new List<object> { x[0], x[1] }).ToList(); if (l.Count > 0) await Tell(t, MiniJson.O("v", v, "segs", l));
+            } catch (Exception ex) { if (!ex.Message.Contains("404")) Note(I18n.T("구간 정보를 받지 못함")); }
+        }
+        public static Task<object> Tell(Tab t, Dictionary<string, object> o) => t.Mine("document.dispatchEvent(new CustomEvent(" + MiniJson.Write(Ev + "i") + ",{detail:" + MiniJson.Write(MiniJson.Write(o)) + "}));1");
+        public static async Task<object> State() { foreach (var t in App.Tabs.Where(x => x.C != null && Is(Urls.Host(x.Url))).Take(6)) await Tell(t, MiniJson.O("stat", true)); await Task.Delay(120); return MiniJson.O("on", On, "mode", I18n.T(Modes[Mode].name), "at", (double)Mode, "of", (double)Modes.Length, "tabs", J.List(App.Tabs.Where(x => Last(x) != null).Select(x => { var m = Last(x); return (object)MiniJson.O("t", x.ShownTitle, "cn", m.S("cn"), "n", m.O("n"), "s", m.N("s"), "ad", m.B("ad")); })), "allow", J.List(Allow.Select(a => (object)new List<object> { a.Key, a.Value as string ?? "" })), "diary", J.List(Diary)); }
+    }
+}

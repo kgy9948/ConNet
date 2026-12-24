@@ -1,0 +1,84 @@
+// 브라우저 창에서 하는 일: 읽기 모드 · 찍기 · 인쇄 · QR · 번역 · 자료 지우기 · 제스처 …
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using ConNet.Filter;
+using Microsoft.Web.WebView2.Core;
+using NowKit;
+
+namespace ConNet
+{
+    public sealed partial class BrowserForm
+    {
+        bool Web1 { get { if (Cur?.C != null && !Cur.Inside) return true; Toast(I18n.T("웹 페이지에서 쓸 수 있습니다")); return false; } }
+        public void FindOpen() { if (Cur?.C == null) { EditAddress(); return; } if (FindB.Visible) { FindB.Box.Focus(); FindB.Box.SelectAll(); } else FindB.Open(); } public void FindStep(bool next) { if (FindB.Visible) FindB.Step(next); else FindOpen(); }
+        /// <summary>인쇄: 엔진의 미리 보기 대신 꼭 필요한 것만 고르는 우리 상자. 미리 보기는 PDF 로 만들어 새 탭에서</summary>
+        public async void Print()
+        {
+            var t = Cur; if (t?.C == null) return; if (App.Quiet) { Toast("print"); return; } var ps = new List<string>(); try { foreach (string p in System.Drawing.Printing.PrinterSettings.InstalledPrinters) ps.Add(p); } catch { } if (ps.Count == 0) { Toast(I18n.T("설치된 프린터가 없습니다. PDF 로 저장할 수는 있습니다"), I18n.T("PDF 로 저장"), SavePdf); return; }
+            ComboBox Cb(IEnumerable<string> l, int at) { var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(320), Font = Fonts.Px(13.5f * K), Margin = new Padding(0, D(2), 0, D(10)), FlatStyle = FlatStyle.Flat, BackColor = Skin.Cur.Surface, ForeColor = Skin.Cur.Text }; foreach (var x in l) c.Items.Add(x); c.SelectedIndex = Math.Max(0, at); return c; } string def = new System.Drawing.Printing.PrinterSettings().PrinterName; var pr = Cb(ps, ps.IndexOf(def)); var or = Cb(new[] { I18n.T("세로"), I18n.T("가로") }, 0); var co = Cb(new[] { I18n.T("컬러"), I18n.T("흑백") }, 0); var bg = Cb(new[] { I18n.T("배경색과 배경 그림은 빼기"), I18n.T("배경까지 모두") }, 0);
+            var pg = new TextBox { Width = D(320), Font = Fonts.Px(13.5f * K), Margin = new Padding(0, D(2), 0, D(10)), BorderStyle = BorderStyle.FixedSingle, BackColor = Skin.Cur.Surface, ForeColor = Skin.Cur.Text }; var n = new NumericUpDown { Minimum = 1, Maximum = 99, Width = D(90), Font = pg.Font, Margin = new Padding(0, D(2), 0, D(10)), BackColor = Skin.Cur.Surface, ForeColor = Skin.Cur.Text }; int r = Dialogs.Custom(this, "인쇄", null, new[] { "인쇄", "PDF 로 미리 보기", "취소" }, b => { void L(string s, Control c) { b.Body.Controls.Add(new Label { Text = I18n.T(s), AutoSize = true, ForeColor = Skin.Cur.Sub, Font = Fonts.Px(12.5f * K), Margin = new Padding(0) }); b.Body.Controls.Add(c); } L("프린터", pr); L("방향", or); L("색", co); L("배경", bg); L("쪽 (비우면 모두, 예: 1-3, 5)", pg); L("매수", n); }, 440); if (r != 0 && r != 1 || t.C == null) return;
+            var s0 = Web.Env.CreatePrintSettings(); s0.Orientation = or.SelectedIndex == 1 ? CoreWebView2PrintOrientation.Landscape : CoreWebView2PrintOrientation.Portrait; s0.ShouldPrintBackgrounds = bg.SelectedIndex == 1; s0.ColorMode = co.SelectedIndex == 1 ? CoreWebView2PrintColorMode.Grayscale : CoreWebView2PrintColorMode.Color; string q = pg.Text.Trim(); if (q.Length > 0 && System.Text.RegularExpressions.Regex.IsMatch(q, @"^[\d\s,\-]+$")) s0.PageRanges = q; s0.Copies = (int)n.Value; s0.PrinterName = (string)pr.SelectedItem;
+            try { if (r == 1) { string p = Path.Combine(Path.GetTempPath(), "ConNet-print-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".pdf"); if (await t.W.PrintToPdfAsync(p, s0)) Open(new Uri(p).AbsoluteUri, t, true); else Toast(I18n.T("미리 보기를 만들지 못했습니다")); return; } var st = await t.W.PrintAsync(s0); Toast(I18n.T(st == CoreWebView2PrintStatus.Succeeded ? "프린터로 보냈습니다" : st == CoreWebView2PrintStatus.PrinterUnavailable ? "프린터를 쓸 수 없습니다" : "인쇄하지 못했습니다")); } catch (Exception ex) { Toast(I18n.T("인쇄하지 못했습니다") + ": " + ex.Message); }
+        }
+        string AskSave(string name, string filter) { if (App.Quiet) return Path.Combine(Paths.Downloads, name); using (var f = new SaveFileDialog { InitialDirectory = Paths.Downloads, FileName = name, Filter = filter }) return f.ShowDialog(this) == DialogResult.OK ? f.FileName : null; }
+        public async void SavePdf() { if (!Web1) return; var t = Cur; string p = AskSave(Paths.SafeName(t.ShownTitle, "page") + ".pdf", "PDF|*.pdf"); if (p == null) return; var s = Web.Env.CreatePrintSettings(); s.ShouldPrintBackgrounds = true; bool ok = await t.W.PrintToPdfAsync(p, s); Toast(ok ? I18n.F("저장했습니다: {0}", Path.GetFileName(p)) : I18n.T("저장하지 못했습니다"), ok ? I18n.T("열기") : null, () => Kit.Open(p)); }
+        public async void SavePage() { if (!Web1) return; if (App.Quiet) return; await Cur.W.ShowSaveAsUIAsync(); }
+        public void CopyUrl() { if (Cur == null || Cur.IsStart) return; string u = Opts.On("clean.url") ? Urls.Clean(Cur.Url) : Cur.Url; Copy(u); Toast(I18n.T("주소를 복사했습니다") + (u != Cur.Url ? " (" + I18n.T("추적 꼬리표를 뗐습니다") + ")" : "")); }
+        public void PasteGo() { var s = Paste(); if (s.Length > 0) Cur?.Go(Bar.Addr.Resolve(s), true); }
+        public void GoUp() { if (Cur == null || !Urls.IsWeb(Cur.Url)) return; try { var u = new Uri(Cur.Url); string p = u.AbsolutePath.TrimEnd('/'); if (u.Query.Length > 0 && p.Length > 0) { Cur.Go(u.GetLeftPart(UriPartial.Path)); return; } if (p.Length == 0) { var h = Urls.Host(Cur.Url); int d = h.IndexOf('.'); if (d > 0 && h != Cur.Site) Cur.Go(u.Scheme + "://" + h.Substring(d + 1) + "/"); return; } Cur.Go(u.GetLeftPart(UriPartial.Authority) + p.Substring(0, p.LastIndexOf('/') + 1)); } catch { } }
+        public void ShareUrl(string u) { if (string.IsNullOrEmpty(u) || !Urls.IsWeb(u)) return; if (!Shell.Share(Opts.On("clean.url") ? Urls.Clean(u) : u)) Toast(I18n.T("PassOver 가 설치되어 있지 않습니다. NowDock 에서 설치할 수 있습니다")); }
+
+        public void Star() { var t = Cur; if (t == null || t.IsStart || !Bookmarks.Safe(t.Url)) return; var m = Profile.Marks.ByUrl(t.Url); if (m == null) { m = Profile.Marks.Add(Opts.Str("bookbar") == "always" ? Bookmarks.Bar : Bookmarks.Other, t.ShownTitle, t.Url); t.Marked = true; } StarMenu(m); Bar.Invalidate(); }
+        void StarMenu(Mark m) { var q = new Menu(this); q.Head(I18n.F("“{0}” 북마크", Cut(m.Title, 40))); q.Add("이름 바꾸기…", () => { var s = Dialogs.Input(this, "이름", m.Title); if (!string.IsNullOrWhiteSpace(s)) Profile.Marks.Edit(m.Id, s, null); }, Ic.Edit); q.Add("주소창 열쇠말…", () => { var s = Dialogs.Input(this, "주소창에 이 말을 치면 바로 엽니다", m.Word); if (s != null) Profile.Marks.Edit(m.Id, null, null, s); }, Ic.Keyb, m.Word); var f = q.Sub("폴더", Ic.Folder); void Go(string p, int d) { foreach (var x in Profile.Marks.In(p).Where(x => x.Folder)) { var xx = x; q.Add(new string(' ', d * 3) + x.Title, () => Profile.Marks.Move(m.Id, xx.Id, -1), null, null, true, m.Parent == x.Id, f); if (d < 5) Go(x.Id, d + 1); } } foreach (var r in Bookmarks.Roots) { var rr = r; q.Add(Bookmarks.RootName(r), () => Profile.Marks.Move(m.Id, rr, -1), null, null, true, m.Parent == r, f); Go(r, 1); } q.Add("새 탭 바로가기에 넣기", () => AddDial(m.Url, m.Title), Ic.Pin); q.Sep(); q.Add("북마크 지우기", () => { Profile.Marks.Remove(m.Id); }, Ic.Trash); if (!App.Quiet) q.Pop(Bar.Below("star")); }
+        public void StarAll() { var l = VisibleTabs().Where(t => !t.IsStart && Bookmarks.Safe(t.Url)).ToList(); if (l.Count == 0) return; string n = App.Quiet ? "tabs" : Dialogs.Input(this, "폴더 이름", I18n.T("탭 모음") + " " + DateTime.Now.ToString("yyyy-MM-dd HH:mm")); if (string.IsNullOrWhiteSpace(n)) return; var f = Profile.Marks.Add(Bookmarks.Other, n, null); foreach (var t in l) Profile.Marks.Add(f.Id, t.ShownTitle, t.Url, -1, true); Profile.Marks.Changed0(); Toast(I18n.F("탭 {0}개를 북마크에 넣었습니다", l.Count)); }
+        public void ToggleSide(string page, bool open = false) { if (Side.Visible && (page == null || (page == Side.Page && !open))) { Side.Visible = false; Side.Closed(); } else { Side.Visible = true; Side.Go(page ?? Side.Page); } Layout2(); Bar.Relayout(); App.Touch(); }
+
+        // ── 읽기 ──
+        public async void Reader() { if (!Web1) return; var t = Cur; string cfg = MiniJson.Write(MiniJson.O("en", I18n.En, "dark", Skin.Cur.Dark, "css", Skin.Cur.Css())); var r = await t.Mine("(()=>{if(!window.__rd){" + Res.Text("js/readability.js") + "\n;window.__R=Readability;}" + Res.Text("js/reader.js").Replace("/*CFG*/{}", cfg) + "})()") as string; if (r == "none") Toast(I18n.T("읽을 만한 본문을 찾지 못했습니다")); }
+        public void ReaderState(Tab t, Dictionary<string, object> m) { }
+        public async void Speak() { if (!Web1) return; var r = await Cur.Mine("(()=>{const s=speechSynthesis;if(s.speaking){s.cancel();return 'stop'}let x=String(getSelection())||(window.__rdText||document.querySelector('article,main')?.innerText||document.body.innerText||'');x=x.trim().slice(0,60000);if(!x)return 'none';const ps=x.split(/\\n+/).flatMap(p=>p.match(/[^.!?。]{1,240}[.!?。]?|.{1,240}/g)||[]).filter(p=>p.trim());for(const p of ps){const u=new SpeechSynthesisUtterance(p);u.lang=/[가-힣]/.test(p)?'ko-KR':document.documentElement.lang||'en-US';s.speak(u)}return 'go'})()", true) as string; Toast(I18n.T(r == "go" ? "소리 내어 읽습니다. 한 번 더 누르면 멈춥니다" : r == "stop" ? "읽기를 멈췄습니다" : "읽을 글이 없습니다")); }
+        public void Pip() { if (Cur?.Float != null || Web1) FloatTab(Cur); }
+        public void DarkPage() { if (!Web1) return; string v = Profile.Sites.Get(Cur.Site, "dark"); Profile.Sites.Set(Cur.Site, "dark", v == "on" ? null : "on"); Cur.Reload(); Toast(I18n.T(v == "on" ? "원래 색으로 봅니다" : "이 사이트를 어둡게 봅니다")); }
+
+        // ── 찍기 ──
+        public async void Capture(bool full) { if (!Web1) return; var b = await Shot(Cur, full); if (b == null) { Toast(I18n.T("찍지 못했습니다")); return; } if (App.Quiet) { File.WriteAllBytes(Path.Combine(Paths.Downloads, "capture.png"), b); return; } new Markup(this, b, Paths.SafeName(Cur.ShownTitle, "page")).Show(this); }
+        public static async Task<byte[]> Shot(Tab t, bool full)
+        {
+            var a = MiniJson.O("format", "png", "captureBeyondViewport", full); if (full) { var m = await t.Cdp("Page.getLayoutMetrics"); if (m == null) return null; var c = m.O("cssContentSize"); double w = c.N("width"), h = Math.Min(c.N("height"), 16000); a["clip"] = MiniJson.O("x", 0.0, "y", 0.0, "width", w, "height", h, "scale", 1.0); } var r = await t.Cdp("Page.captureScreenshot", a); return r == null || r.S("data").Length == 0 ? null : Convert.FromBase64String(r.S("data"));
+        }
+        public void ShowQr() { if (Cur == null || !Urls.IsWeb(Cur.Url)) return; string u = Opts.On("clean.url") ? Urls.Clean(Cur.Url) : Cur.Url; var q = Qr.Make(u); if (q == null) { Toast(I18n.T("주소가 너무 길어 QR 로 만들 수 없습니다")); return; } var bmp = Qr.Draw(q, Math.Max(4, D(280) / (q.GetLength(0) + 8))); if (App.Quiet) { bmp.Save(Path.Combine(Paths.Downloads, "qr.png")); return; } int c = Dialogs.Custom(this, "이 페이지 QR", null, new[] { "닫기", "그림 복사", "저장…" }, b => { b.Body.Controls.Add(new PictureBox { Image = bmp, SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(D(60), 0, 0, D(10)) }); b.Body.Controls.Add(new Label { Text = Cut(Urls.Pretty(u), 60), AutoSize = true, ForeColor = Skin.Cur.Sub, Font = Fonts.Px(13 * K) }); }, 460); if (c == 1) try { Clipboard.SetImage(bmp); } catch { } else if (c == 2) { var p = AskSave("qr.png", "PNG|*.png"); if (p != null) bmp.Save(p); } }
+
+        // ── 번역 (사용자가 고른 서비스로만) ──
+        public async void TranslateSel(string text)
+        {
+            if (text == null) { if (!Web1) return; text = (await Cur.Mine("String(getSelection()).slice(0,3000)") as string ?? "").Trim(); if (text.Length == 0) { Toast(I18n.T("번역할 글을 먼저 고르세요")); return; } } if (text.Length > 3000) text = text.Substring(0, 3000); string s = Opts.Str("translate.service");
+            if (s == "none") { int c = App.Quiet ? -1 : Dialogs.Choose(this, "어느 서비스로 번역할까요?\n고른 글이 그 회사로 보내집니다. 설정에서 바꿀 수 있습니다.", "Papago", "Google", "DeepL", "취소"); if (c < 0 || c > 2) return; s = new[] { "papago", "google", "deepl" }[c]; Opts.Set("translate.service", s); } string to = I18n.En ? "en" : "ko", q = Uri.EscapeDataString(text);
+            string u = s == "papago" ? "https://papago.naver.com/?sk=auto&tk=" + to + "&st=" + q : s == "google" ? "https://translate.google.com/?sl=auto&tl=" + to + "&op=translate&text=" + q : "https://www.deepl.com/translator#auto/" + to + "/" + q; Side.Visible = true; Side.Go("web:" + u); Layout2(); Bar.Relayout();
+        }
+        public async void ClearSite() { if (!Web1) return; var t = Cur; string s = t.Site; if (!App.Quiet && !Dialogs.Confirm(this, I18n.F("{0} 의 쿠키 · 저장 자료 · 권한을 지울까요?\n로그인이 풀립니다.", s), "지우기", "취소", true)) return; await ClearSiteData(t, s); t.Reload(); Toast(I18n.F("{0} 의 자료를 지웠습니다", s)); }
+        public static async Task ClearSiteData(Tab t, string s)
+        {
+            var cm = t.W.CookieManager; foreach (var c in await cm.GetCookiesAsync(null)) { string d = c.Domain.TrimStart('.'); if (d == s || d.EndsWith("." + s)) cm.DeleteCookie(c); } foreach (var o in new[] { Urls.Origin(t.Url), "https://" + s, "https://www." + s }.Distinct()) await t.Cdp("Storage.clearDataForOrigin", MiniJson.O("origin", o, "storageTypes", "all")); try { foreach (var p in (await t.W.Profile.GetNonDefaultPermissionSettingsAsync()).Where(x => Urls.Site(x.PermissionOrigin) == s).ToList()) await t.W.Profile.SetPermissionStateAsync(p.PermissionKind, p.PermissionOrigin, CoreWebView2PermissionState.Default); } catch { }
+        }
+        async void CertInfo(Tab t) { var r = await t.Cdp("Network.getCertificate", MiniJson.O("origin", Urls.Origin(t.Url))); var l = r?.Strs("tableNames"); if (l == null || l.Count == 0) { await t.Cdp("Network.enable"); r = await t.Cdp("Network.getCertificate", MiniJson.O("origin", Urls.Origin(t.Url))); l = r?.Strs("tableNames"); } if (l == null || l.Count == 0) { Toast(I18n.T("인증서 정보를 읽지 못했습니다")); return; } try { var c = new X509Certificate2(Convert.FromBase64String(l[0])); if (App.Quiet) { LastToast = c.Subject; return; } int k = Dialogs.Choose(this, I18n.F("받은 곳: {0}\n발급한 곳: {1}\n기간: {2} ~ {3}\n지문(SHA-256): {4}", c.GetNameInfo(X509NameType.SimpleName, false), c.GetNameInfo(X509NameType.SimpleName, true), c.NotBefore.ToString("yyyy-MM-dd"), c.NotAfter.ToString("yyyy-MM-dd"), Sha(c.RawData)), "자세히", "닫기"); if (k == 0) X509Certificate2UI.DisplayCertificate(c, Handle); } catch (Exception ex) { Toast(ex.Message); } }
+        static string Sha(byte[] b) { using (var s = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(s.ComputeHash(b)).Replace("-", " ").ToLowerInvariant(); }
+
+        // ── 개발 ──
+        public void DevTools() { if (Cur?.C != null && !Cur.Inside && !App.Quiet) Cur.W.OpenDevToolsWindow(); } public void ViewSource() { if (Cur?.C != null && Urls.IsWeb(Cur.Url)) Open("view-source:" + Cur.Url, Cur, true); } public void DevPage() { var t = Cur; if (t != null && !t.Inside && t.Log == null) t.Log = new List<LogRow>(); Open("now://dev" + (t != null && !t.Inside && !t.IsStart ? "#" + t.Id : ""), t, true); }
+        public async void PickColor() { if (!Web1) return; var r = await Cur.Eval("(async()=>{try{return (await new EyeDropper().open()).sRGBHex}catch(e){return ''}})()", true) as string; if (string.IsNullOrEmpty(r)) return; var c = Skin.Hex(r); Copy(r.ToUpperInvariant()); Toast(I18n.F("{0}  ·  rgb({1}, {2}, {3})  복사했습니다", r.ToUpperInvariant(), c.R, c.G, c.B)); }
+        public bool AskLogin(string host, bool https, out string user, out string pw)
+        {
+            user = pw = ""; if (App.Quiet) return false; var u = new NowKit.UI.TInput { Width = D(380) }; var p = new NowKit.UI.TInput { Width = D(380) }; p.Box.UseSystemPasswordChar = true; int r = Dialogs.Custom(this, "로그인", I18n.F("{0} 에서 아이디와 비밀번호를 묻습니다.", host) + (https ? "" : "\n" + I18n.T("암호화되지 않은 연결이라 다른 사람이 볼 수 있습니다.")), new[] { "로그인", "취소" }, b => { foreach (var x in new[] { ("아이디", u), ("비밀번호", p) }) { b.Body.Controls.Add(new Label { Text = x.Item1, AutoSize = true, ForeColor = Skin.Cur.Sub, Font = Fonts.Px(12.5f * K), Margin = new Padding(0, D(8), 0, D(4)) }); b.Body.Controls.Add(x.Item2); } }, 460); if (r != 0) return false; user = u.Box.Text; pw = p.Box.Text; return true;
+        }
+
+        // ── 제스처 ──
+        public void GestureHint(Tab t, string d, bool end) { if (d.Length == 0) { _gest.Off(); return; } Gestures.All().TryGetValue(d, out var id); if (end) { _gest.Off(); if (!string.IsNullOrEmpty(id)) { FocusIn(t); Actions.Run(this, id); } return; } string s = Gestures.Arrow(d) + "  " + (string.IsNullOrEmpty(id) ? "—" : I18n.T(Actions.Get(id)?.Name ?? "")); var a = _stage.Bounds; var n = _gest.Need(s, a.Width); _gest.Put(s, new Rectangle(a.X + (a.Width - n.Width) / 2, a.Y + a.Height / 2, n.Width, n.Height), 2500); }
+        public void PageGesture(Tab t, string a) { switch (a) { case "rockL": t.Back(); break; case "rockR": t.Forward(); break; case "wheelU": Cycle(-1, true); break; case "wheelD": Cycle(1, true); break; } }
+    }
+}
