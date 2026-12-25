@@ -63,7 +63,7 @@ const NAV = [['내 자료', ['bookmarks', 'history', 'path', 'downloads', 'follo
 let cur = '', stopPage = null, gen = 0; const alive = g => g === gen;
 /** 화면을 떠날 때까지만 되풀이 */
 const every = (ms, f) => { const g = gen; const go = async () => { if (!alive(g)) return; if (!document.hidden) try { await f(); } catch (e) { } if (alive(g)) setTimeout(go, ms); }; setTimeout(go, ms); };
-const parts = () => { const s = decodeURIComponent(location.hash.slice(1)) || 'settings', i = s.search(/[/?]/); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
+const parts = () => { const s = decodeURIComponent(location.hash.slice(1)) || 'settings', i = s.search(/[/?#]/); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
 async function show() {
   const [p, sub] = parts(), g = ++gen, main = document.getElementById('main'); cur = PAGES[p] ? p : 'settings'; BOUND.clear(); document.querySelectorAll('#menu a').forEach(a => { const o = a.dataset.p === cur; a.classList.toggle('on', o); o ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.body.classList.toggle('wide', ['bookmarks', 'history', 'tasks', 'dev', 'board'].includes(cur)); const box = h('div'), info = S.pages[cur]; document.title = info ? T(info[0]) : 'ConNet'; if (cur !== 'welcome' && sub !== 'side') box.append(h('h1', info ? T(info[0]) : ''));

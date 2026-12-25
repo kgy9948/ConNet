@@ -17,7 +17,7 @@ namespace ConNet
     {
         readonly BrowserForm _w; public readonly AddressBox Addr; sealed class Btn { public string Id; public Rectangle R; } readonly List<Btn> _b = new List<Btn>(); Btn _hot, _down;
         public ToolBar(BrowserForm w) { _w = w; Addr = new AddressBox(w); Controls.Add(Addr); }
-        public bool IsCaption => _w.TabsPos != "top" && Opts.Str("toolbar.pos") == "top";
+        public bool IsCaption => _w.TabsPos != "top";
         public void Relayout()
         {
             _b.Clear(); int bw = D(S.Density == "compact" ? 30 : S.Density == "roomy" ? 44 : 34), gap = D(2), x = D(6), h = Height, by = (h - Math.Min(bw, h - D(4))) / 2, bh = Math.Min(bw, h - D(4)); var left = Opts.Words("toolbar.left").Where(Actions.Has).ToList(); if (Opts.On("home.show") && !left.Contains("home")) left.Add("home"); else if (!Opts.On("home.show")) left.Remove("home"); var right = Opts.Words("toolbar.right").Where(Actions.Has).ToList(); if (!right.Contains("menu")) right.Add("menu");
@@ -67,7 +67,7 @@ namespace ConNet
         {
             var t = _w.Cur; _set = true; Box.Text = text ?? (t == null || t.IsStart ? "" : t.Url); _set = false; _typed = Box.Text; Fit(); Box.Visible = true; Box.Focus(); if (select) Box.SelectAll(); else Box.SelectionStart = Box.TextLength; Invalidate(); if (text != null && text.Length > 0) _sug.Local(text); else _sug.Local("");
         }
-        public void End(bool back) { if (!Box.Visible) return; _t.Stop(); _cts?.Cancel(); _sug.Hide(); Box.Visible = false; Invalidate(); if (back) _w.FocusPage(); }
+        public void End(bool back) { if (!Box.Visible) return; _t.Stop(); _cts?.Cancel(); _sug.Hide(); if (back) _w.FocusPage(); _w.Unfocus(Box); Box.Visible = false; Invalidate(); }
         void Fit() { Box.Font = F(13.5); Box.BackColor = S.Dark || S.Claude ? S.Surface : Color.White; Box.ForeColor = S.Text; int h = Box.PreferredHeight; Box.Bounds = new Rectangle(D(36), (Height - h) / 2, Math.Max(10, Width - D(36) - D(14)), h); }
         protected override void OnResize(EventArgs e) { base.OnResize(e); Fit(); if (_sug.Visible) _sug.Place(); }
         public override void SkinChanged() { Fit(); base.SkinChanged(); }
@@ -117,7 +117,7 @@ namespace ConNet
         public SuggestList(BrowserForm w, AddressBox a) { _w = w; _a = a; Visible = false; }
         int RowH => D(S.Density == "roomy" ? 46 : 36);
         static Sug Of(BrowserForm w, Habit h) => new Sug { H = h, Icon = Suggest.IconOf(h), Text = Suggest.TextOf(h), Sub = Suggest.SubOf(h), Url = Suggest.UrlOf(h), Img = Suggest.ImgOf(w, h), Search = h.Kind == 'w' };
-        public void Place() { if (Parent == null) return; var r = Parent.RectangleToClient(_a.RectangleToScreen(_a.ClientRectangle)); int n = Math.Min(_l.Count, 12), h = n * RowH + D(12); bool up = Opts.Str("toolbar.pos") == "bottom"; int w = Math.Min(Math.Max(r.Width, D(480)), Parent.ClientSize.Width - D(12)), x = Math.Max(D(6), Math.Min(r.X, Parent.ClientSize.Width - D(6) - w)); h = Math.Min(h, up ? r.Y - D(8) : Parent.ClientSize.Height - r.Bottom - D(8)); Bounds = new Rectangle(x, up ? r.Y - h - D(4) : r.Bottom + D(4), w, h); }   /* 좁은 창에서는 입력 칸보다 넓게 */
+        public void Place() { if (Parent == null) return; var r = Parent.RectangleToClient(_a.RectangleToScreen(_a.ClientRectangle)); int n = Math.Min(_l.Count, 12), h = n * RowH + D(12); bool up = _w.BarLow; int w = Math.Min(Math.Max(r.Width, D(480)), Parent.ClientSize.Width - D(12)), x = Math.Max(D(6), Math.Min(r.X, Parent.ClientSize.Width - D(6) - w)); h = Math.Min(h, up ? r.Y - D(8) : Parent.ClientSize.Height - r.Bottom - D(8)); Bounds = new Rectangle(x, up ? r.Y - h - D(4) : r.Bottom + D(4), w, h); }   /* 좁은 창에서는 입력 칸보다 넓게 */
         /// <param name="got">입력 칸에 이어 채운 것: 맨 위에 두어 Enter 가 무엇을 할지 보이게</param>
         public void Local(string q, Habit got = null)
         {

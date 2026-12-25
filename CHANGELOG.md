@@ -1,4 +1,28 @@
 # 바뀐 점
+## 0.9.14 (2026-12-25)
+- PC: Windows 를 끄거나 다시 시작할 때 창이 여러 개면 마지막 창의 탭만 남던 것을 고쳤습니다. 이제 모든 창의 탭이 남습니다
+- PC: 쓰던 글이 있는 탭을 닫으면 먼저 묻습니다. 탭 여러 개, 창, 끝내기, 업데이트에서도 한 번만 묻고, 쓰던 것이 없는 페이지는 그대로 바로 닫힙니다. 쓰던 탭은 저절로 재우거나 메모리에서 내리지도 않습니다
+- PC: 내려받기의 **다시 받기**가 보고 있지 않던 다른 탭을 엉뚱한 주소로 보내던 것을 고쳤습니다. 이제 탭을 건드리지 않고 받으며, 안 되면 까닭을 알려 줍니다
+- PC: 탭을 옆에 두고 도구 막대를 아래로 정하면 창 단추와 주소 추천이 사라지던 것을 고쳤습니다
+- PC: 영상을 전체 화면으로 보다가 탭을 바꾸거나 닫으면 탭 줄 없이 갇히던 것을 고쳤습니다. Esc 로는 언제나 나옵니다
+- PC: 탭이 많을 때 + 를 누르면 다른 탭이 골라지던 것, 좁은 탭의 × 를 잇달아 누르면 다른 탭으로 튀던 것, 탭 글자가 창 단추 위로 넘치던 것을 고쳤습니다
+- PC: 새 탭에서 빈 곳을 누르거나 Esc 를 누른 뒤 바로 치면 글자가 사라지던 것을 고쳤습니다
+- PC: 마우스의 이전 · 다음 단추가 설정과 새 탭 화면에서도 듣습니다
+- PC: 도구 막대 꾸미기, 북마크 고치기, 개발 · 요청 기록 메뉴가 설정 첫 화면을 열던 것을 고쳤습니다
+- 휴대폰은 바뀐 것이 없고 버전 번호만 맞췄습니다
+
+---
+- PC: when Windows shut down or restarted with several windows open, only the last window's tabs were kept. Now the tabs of every window are kept
+- PC: closing a tab with unsaved input asks first. Several tabs, a window, quitting and updating ask only once, and pages without unsaved input close right away as before. Such tabs are no longer put to sleep or unloaded by themselves either
+- PC: **Try again** for a download could send an unrelated tab to the download address. It now downloads without touching your tabs and tells you why if it fails
+- PC: with tabs at the side and the toolbar set to the bottom, the window buttons and address suggestions were missing. Fixed
+- PC: switching or closing a tab during a full-screen video left the window without tabs. Fixed, and Esc always gets you out
+- PC: with many tabs, + selected a tab instead of opening one, clicking × repeatedly on narrow tabs jumped to another tab, and tab text ran over the window buttons. Fixed
+- PC: letters typed right after clicking an empty spot or pressing Esc on a new tab were lost. Fixed
+- PC: the mouse's back and forward buttons also work from Settings and to the new tab page
+- PC: Customize toolbar, Edit bookmark and Developer requests opened the Settings front page. Fixed
+- Nothing changed on the phone except the version number
+
 ## 0.9.13 (2026-12-25)
 - PC: 고른 탭을 한꺼번에 닫습니다. 탭을 Ctrl 이나 Shift 를 누른 채 눌러 고르면 "탭 3개 선택 · 닫기" 가 나오고, Ctrl+W, Delete, 고른 탭의 ×, 가운데 단추, 오른쪽 단추 메뉴로도 모두 닫힙니다. Esc 를 누르거나 다른 탭을 누르면 풀립니다
 - PC: 고른 탭은 테두리로 또렷이 보입니다. 세로 탭, ConNet 모양의 탭 줄, 한눈에 보기에서도 같습니다. 고정한 탭은 오른쪽 단추 메뉴로만 함께 닫힙니다

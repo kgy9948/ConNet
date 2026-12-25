@@ -21,6 +21,8 @@ namespace NowKit
         readonly CancellationTokenSource _cts = new CancellationTokenSource();
         ReleaseInfo _r; bool _working, _demo;
 
+        /// <summary>설치를 시작하기 바로 전에: 앱을 끝내도 되는가 (저장하지 않은 내용 묻기)</summary>
+        public static Func<Task<bool>> Ready;
         static UpdateForm _open;
         /// <summary>창 열기 (이미 열려 있으면 앞으로)</summary>
         public static void Open(Form main, Action quit = null)
@@ -165,6 +167,7 @@ namespace NowKit
                 }), _cts.Token);
                 if (IsDisposed) return;
                 if (Block()) { Reset(false); return; }   // 받는 사이에 새 작업이 시작됐으면
+                if (Ready != null && !await Ready()) { _status.Text = ""; Reset(true); return; }   // 설치가 시작되면 되돌릴 수 없으므로 그 전에
                 _bar.Value = 1; _close.Enabled = false;
                 _status.Text = I18n.F(Updater.Relaunch ? "{0} 새 버전을 설치하는 중… 끝나면 다시 열립니다." : "{0} 새 버전을 설치합니다. 앱은 끝나고 다시 열리지 않습니다.", Kit.Meta.Title);
                 string err = await Updater.InstallAsync(() => { if (_main is KitForm k) k.QuitForUpdate(); else _quit?.Invoke(); });

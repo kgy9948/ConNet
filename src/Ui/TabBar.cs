@@ -13,7 +13,7 @@ namespace ConNet
     {
         enum K2 { Tab, Group, New }
         sealed class Cell { public K2 Kind; public Tab T; public Group G; public Rectangle R; public int Depth, Kids; public bool Last; }
-        readonly BrowserForm _w; readonly List<Cell> _cells = new List<Cell>(); int _scroll, _max; Cell _hot; int _hotPart; Tab _drag; Point _down; bool _dragging; int _dropAt = -1; readonly Timer _spin = new Timer { Interval = 80 }; int _ang; readonly TabTip _tip; public readonly HashSet<Tab> Sel = new HashSet<Tab>(); bool _grip; int _w0;
+        readonly BrowserForm _w; readonly List<Cell> _cells = new List<Cell>(); int _scroll, _max; Cell _hot; int _hotPart; Point _mouse; bool _in; Tab _dnTab; int _dnPart; Tab _drag; Point _down; bool _dragging; int _dropAt = -1; readonly Timer _spin = new Timer { Interval = 80 }; int _ang; readonly TabTip _tip; public readonly HashSet<Tab> Sel = new HashSet<Tab>(); bool _grip; int _w0;
         public bool Vertical => _w.TabsPos != "top"; public bool Narrow => Vertical && Opts.On("tabs.narrow");
         public TabBar(BrowserForm w) { _w = w; _spin.Tick += (s, e) => { _ang = (_ang + 40) % 360; bool any = false; foreach (var c in _cells) if (c.Kind == K2.Tab && c.T.Loading) { any = true; Invalidate(Rectangle.Inflate(Line(c), 1, 1)); } if (!any) _spin.Stop(); }; _tip = new TabTip(w); AllowDrop = true; }
         protected override void Dispose(bool d) { if (d) { _spin.Dispose(); _tip.Dispose(); } base.Dispose(d); }
@@ -25,7 +25,7 @@ namespace ConNet
         int RowH => D(S.Density == "compact" ? 28 : S.Density == "roomy" ? 42 : S.Claude ? 36 : 34);
         void Build()
         {
-            _cells.Clear(); var tabs = Shown(); if (Vertical) Rows(tabs); else Cols(tabs);
+            _cells.Clear(); var tabs = Shown(); if (Vertical) Rows(tabs); else Cols(tabs); _hot = _in ? At(_mouse, out _hotPart) : null;   // 칸이 새로 만들어졌으므로 마우스 밑의 것을 다시 찾음
         }
         static int DepthOf(Tab t, HashSet<Tab> have) { int d = 0; for (var p = t.Parent; p != null && d < 8 && have.Contains(p); p = p.Parent) d++; return d; }
         static bool Hidden(Tab t, HashSet<Tab> have) { int i = 0; for (var p = t.Parent; p != null && i++ < 20; p = p.Parent) if (have.Contains(p) && p.Folded) return true; return false; }
@@ -49,6 +49,8 @@ namespace ConNet
             foreach (var o in show) if (o is Group g) { _cells.Add(new Cell { Kind = K2.Group, G = g, R = new Rectangle(x + D(4), top + D(6), GroupW(g) - D(8), h - D(12)) }); x += GroupW(g); } else { var t = (Tab)o; int cw = t.Pinned ? pinW : tw; _cells.Add(new Cell { Kind = K2.Tab, T = t, R = new Rectangle(x, top, cw, h) }); x += cw; }
             _cells.Add(new Cell { Kind = K2.New, R = new Rectangle(Math.Min(x + D(4), Width - right - D(32)), top + (h - D(28)) / 2, D(28), D(28)) });
         }
+        /// <summary>가로 탭이 차지할 수 있는 끝 (그 뒤는 + 와 창 단추)</summary>
+        int TabsEnd => NewRect.X - D(2);
         int GroupW(Group g) => Math.Max(D(26), G.W(g.Name, F(12, true)) + D(18)) + D(8);
         public void ShowTab(Tab t) { var c = _cells.FirstOrDefault(x => x.T == t); if (c == null) return; if (Vertical) { if (c.R.Top < 0) _scroll += c.R.Top - D(6); else if (c.R.Bottom > Height - D(40)) _scroll += c.R.Bottom - Height + D(40); } else { int right = Width - (_w.FullView ? 0 : _w.CapW * 3) - D(44); if (c.R.Left < 0) _scroll += c.R.Left - D(8); else if (c.R.Right > right) _scroll += c.R.Right - right; } _scroll = Math.Max(0, Math.Min(_max, _scroll)); Relayout(); }
         public Rectangle RectOf(Tab t) => _cells.FirstOrDefault(c => c.T == t)?.R ?? Rectangle.Empty;
@@ -69,7 +71,7 @@ namespace ConNet
         {
             _dirty = e.ClipRectangle; var g = e.Graphics; var s = S; g.Clear(_w.Private ? Skin.Mix(s.Window, Color.FromArgb(110, 70, 170), s.Dark ? 0.22 : 0.16) : s.Window); G.Hq(g); bool v = Vertical; if (v && !s.Claude) { using (var pen = new Pen(s.Line)) { int x = _w.TabsPos == "left" ? Width - 1 : 0; g.DrawLine(pen, x, 0, x, Height); } }
             int line = _w.TabsPos == "left" ? Width - D(8) : D(8); if (v && s.Claude) using (var pen = new Pen(s.Line)) g.DrawLine(pen, line, 0, line, Height);   // 공책의 여백 선
-            if (!v && !_w.FullView) g.SetClip(new Rectangle(0, 0, Width - _w.CapW * 3 - D(4), Height)); foreach (var c in _cells) { if (c.R.Bottom < 0 || c.R.Top > Height || c.R.Right < 0 || c.R.Left > Width || c.T == _w.Cur) continue; Draw(g, c); } var cur = _cells.FirstOrDefault(c => c.T != null && c.T == _w.Cur); if (cur != null) Draw(g, cur); g.ResetClip();
+            if (!v && !_w.FullView) g.SetClip(new Rectangle(0, 0, Width - _w.CapW * 3 - D(4), Height)); G.Clipped = !v; foreach (var c in _cells) { if (c.Kind == K2.New) g.ResetClip(); else if (!v) g.SetClip(new Rectangle(0, 0, TabsEnd, Height)); if (c.R.Bottom < 0 || c.R.Top > Height || c.R.Right < 0 || c.R.Left > Width || c.T == _w.Cur) continue; Draw(g, c); } var cur = _cells.FirstOrDefault(c => c.T != null && c.T == _w.Cur); if (cur != null) { if (!v) g.SetClip(new Rectangle(0, 0, TabsEnd, Height)); Draw(g, cur); } g.ResetClip(); G.Clipped = false;
             if (_dragging && _dropAt >= 0) { var l = _cells.Where(c => c.Kind == K2.Tab).ToList(); var a = _dropAt < l.Count ? l[_dropAt].R : l.Count > 0 ? (v ? new Rectangle(l[l.Count - 1].R.X, l[l.Count - 1].R.Bottom, l[l.Count - 1].R.Width, 1) : new Rectangle(l[l.Count - 1].R.Right, l[l.Count - 1].R.Y, 1, l[l.Count - 1].R.Height)) : Rectangle.Empty; G.Fill(g, s.Accent, v ? new RectangleF(a.X, a.Y - D(2), a.Width, D(3)) : new RectangleF(a.X - D(1), a.Y + D(4), D(3), a.Height - D(8)), D(1.5)); }
             if (!v) _w.PaintCaps(g, BackColor);
         }
@@ -103,20 +105,20 @@ namespace ConNet
         public static void DrawIcon(Graphics g, Bitmap b, Rectangle r, bool dim) { if (!dim) { g.DrawImage(b, r); return; } using (var a = new System.Drawing.Imaging.ImageAttributes()) { a.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix(new[] { new[] { .45f, .2f, .2f, 0, 0 }, new[] { .35f, .6f, .35f, 0, 0 }, new[] { .2f, .2f, .45f, 0, 0 }, new[] { 0, 0, 0, .5f, 0 }, new[] { 0, 0, 0, 0, 1f } })); g.DrawImage(b, r, 0, 0, b.Width, b.Height, GraphicsUnit.Pixel, a); } }
 
         // ── 마우스 ──
-        Cell At(Point p, out int part) { part = 0; if (!Vertical && p.X > Width - (_w.FullView ? 0 : _w.CapW * 3)) return null; var c = _cells.FirstOrDefault(x => x.R.Contains(p)); if (c?.Kind == K2.Tab) { if (ShowClose(c) && CloseR(c).Contains(p)) part = 1; else if (SndR(c).Contains(p)) part = 2; else if (c.Kids > 0 && KidR(c).Contains(p)) part = 3; } return c; }
+        Cell At(Point p, out int part) { part = 0; if (!Vertical && p.X > Width - (_w.FullView ? 0 : _w.CapW * 3)) return null; var c = _cells.FirstOrDefault(x => x.Kind == K2.New && x.R.Contains(p)) ?? _cells.FirstOrDefault(x => x.R.Contains(p)); if (c != null && c.Kind != K2.New && !Vertical && p.X >= TabsEnd) return null; if (c?.Kind == K2.Tab) { if (ShowClose(c) && CloseR(c).Contains(p)) part = 1; else if (SndR(c).Contains(p)) part = 2; else if (c.Kids > 0 && KidR(c).Contains(p)) part = 3; } return c; }
         protected override void WndProc(ref Message m) { if (m.Msg == 0x84 && !DesignMode) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); if (!Vertical && !_w.FullView && (p.X >= Width - _w.CapW * 3 || (p.Y < D(4) && _w.WindowState == FormWindowState.Normal) || Empty(p)) && !_dragging) { m.Result = (IntPtr)(-1); return; } } base.WndProc(ref m); }
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            base.OnMouseMove(e); if (_grip) { int w = _w.TabsPos == "left" ? _w0 + (Cursor.Position.X - _down.X) : _w0 - (Cursor.Position.X - _down.X); _w.SetTabsWidth((int)(w / K)); return; }
+            base.OnMouseMove(e); _mouse = e.Location; _in = true; if (_grip) { int w = _w.TabsPos == "left" ? _w0 + (Cursor.Position.X - _down.X) : _w0 - (Cursor.Position.X - _down.X); _w.SetTabsWidth((int)(w / K)); return; }
             if (_drag != null && (e.Button == MouseButtons.Left || App.Quiet)) { if (!_dragging && Math.Abs(e.X - _down.X) + Math.Abs(e.Y - _down.Y) > D(8)) { _dragging = true; _tip.Drop(); Capture = true; } if (_dragging) { _dropAt = ClientRectangle.Contains(e.Location) ? DropIndex(e.Location) : -1; Cursor = _dropAt < 0 && BarUnder(PointToScreen(e.Location)) == null ? Cursors.SizeAll : Cursors.Default; Invalidate(); } return; }
             Cursor = Grip(e.Location) ? Cursors.SizeWE : Cursors.Default; var c = At(e.Location, out int part); if (c != _hot || part != _hotPart) { bool other = c != _hot; _hot = c; _hotPart = part; Invalidate(); if (other) { if (c?.Kind == K2.Tab && e.Button == MouseButtons.None) _tip.For(c.T, RectangleToScreen(c.R), Vertical); else _tip.Drop(); } }
         }
         int DropIndex(Point p) { var l = _cells.Where(c => c.Kind == K2.Tab).ToList(); for (int i = 0; i < l.Count; i++) if (Vertical ? p.Y < l[i].R.Y + l[i].R.Height / 2 : p.X < l[i].R.X + l[i].R.Width / 2) return i; return l.Count; }
-        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hot = null; _tip.Drop(); Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _in = false; _hot = null; _tip.Drop(); Invalidate(); }
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e); _tip.Drop(); if (Grip(e.Location) && e.Button == MouseButtons.Left) { _grip = true; _down = Cursor.Position; _w0 = Width; return; }
-            var c = At(e.Location, out int part); _down = e.Location; if (c == null) return; if (c.Kind == K2.Tab && e.Button == MouseButtons.Left && part == 0)
+            _mouse = e.Location; _in = true; _hot = _cells.FirstOrDefault(x => x == _hot) ?? null; var c = At(e.Location, out int part); if (c != _hot) { _hot = c; c = At(e.Location, out part); _hotPart = part; } _dnTab = c?.T; _dnPart = part; _down = e.Location; if (c == null) return; if (c.Kind == K2.Tab && e.Button == MouseButtons.Left && part == 0)
             {
                 if (_w.PickClick(c.T, Shown())) { Focus(); return; }
                 if (!Sel.Contains(c.T)) _w.Unpick(); _w.PickFrom(c.T); _drag = c.T; _w.Select(c.T);
@@ -126,6 +128,7 @@ namespace ConNet
         {
             base.OnMouseUp(e); if (_grip) { _grip = false; _w.SaveTabsWidth(); return; } var c = At(e.Location, out int part); bool was = _dragging; var dr = _drag; _drag = null; _dragging = false; Cursor = Cursors.Default; if (was && dr != null && _w.Tabs.Contains(dr)) { DropTab(dr, e.Location); _dropAt = -1; Invalidate(); return; }
             if (c == null) { if (e.Button == MouseButtons.Right) _w.BarMenu(this, e.Location); else if (e.Button == MouseButtons.Middle) _w.Open(Tab.Start, null, true); return; }
+            if (e.Button == MouseButtons.Left && c.Kind == K2.Tab && (c.T != _dnTab || part != _dnPart)) return;   // 누른 자리와 뗀 자리가 다르면 아무 일도 하지 않음
             switch (c.Kind)
             {
                 case K2.New: if (e.Button == MouseButtons.Left) _w.NewTab(); else if (e.Button == MouseButtons.Right) _w.NewMenu(this, e.Location); else if (e.Button == MouseButtons.Middle) _w.PasteOpen(); break;

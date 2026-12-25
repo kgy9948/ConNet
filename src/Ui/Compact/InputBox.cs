@@ -23,7 +23,7 @@ namespace ConNet
         {
             var t = _w.Cur; _set = true; Box.Text = text ?? (t == null || t.IsStart ? "" : t.Url); _set = false; _picked = false; Fit(); Visible = true; BringToFront(); Fill(text == null); Box.Focus(); if (text == null) Box.SelectAll(); else Box.SelectionStart = Box.TextLength;
         }
-        public void Shut(bool back) { if (!Visible) return; Visible = false; if (back) _w.FocusPage(); }
+        public void Shut(bool back) { if (!Visible) return; _w.Unfocus(Box); Visible = false; if (back) _w.FocusPage(); }
         void Fit() { Box.Font = F(15.5); Box.BackColor = S.Surface; Box.ForeColor = S.Text; }
         public override void SkinChanged() { Fit(); base.SkinChanged(); }
         public void Place()

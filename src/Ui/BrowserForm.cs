@@ -44,7 +44,7 @@ namespace ConNet
         bool _typing() => ActiveControl is TextBox || ContainsFocusBox(this); static bool ContainsFocusBox(Control c) { foreach (Control x in c.Controls) if ((x is TextBox && x.Focused) || ContainsFocusBox(x)) return true; return false; }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            base.OnFormClosing(e); if (e.Cancel || App.Quitting || e.CloseReason == CloseReason.WindowsShutDown) return; var run = Downloads.All.Count(d => d.Running); if (App.Windows.Count == 1 && run > 0 && !App.Quiet && !Dialogs.Confirm(this, I18n.F("파일 {0}개를 받는 중입니다. 지금 끝내면 내려받기가 멈춥니다.", run), "끝내기", "계속 받기", true)) { e.Cancel = true; return; }
+            base.OnFormClosing(e); if (e.Cancel || App.Quitting || e.CloseReason == CloseReason.WindowsShutDown) return; if (!MayLeave()) { e.Cancel = true; return; } _leaveOk = false; var run = Downloads.All.Count(d => d.Running); if (App.Windows.Count == 1 && run > 0 && !App.Quiet && !Dialogs.Confirm(this, I18n.F("파일 {0}개를 받는 중입니다. 지금 끝내면 내려받기가 멈춥니다.", run), "끝내기", "계속 받기", true)) { e.Cancel = true; return; }
             int n = Tabs.Count; if (App.Windows.Count > 1 && !Private && n > 1 && Opts.On("confirm.closemany") && !App.Quiet && !Small && !Dialogs.Confirm(this, I18n.F("이 창의 탭 {0}개를 모두 닫을까요?", n), "닫기", "취소")) { e.Cancel = true; return; }
         }
         protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); if (App.Windows.Count > 1 && !Private && !App.Quitting) foreach (var t in Tabs) Bury(t); App.WindowGone(this); }
@@ -53,10 +53,10 @@ namespace ConNet
         void DlChanged(Dl d) { Bar.Relayout(); Side.Refresh2("downloads"); }
 
         // ── 배치 ──
-        public readonly FillBox FillB; readonly AskBox _ask = new AskBox(); public AskBox AskB => _ask; public StartView StartV => _start; public Rectangle StageRect => _stage.Bounds; public int BookbarOn { get { string m = Opts.Str("bookbar"); return Small ? 0 : m == "always" || (m == "start" && Cur != null && Cur.IsStart && Cur.Notice == null) ? 1 : 0; } }
+        public readonly FillBox FillB; readonly AskBox _ask = new AskBox(); public AskBox AskB => _ask; public StartView StartV => _start; public Rectangle StageRect => _stage.Bounds; /* 도구 막대가 정말 아래에 있는가: 탭이 옆이면 설정과 상관없이 위 */ public bool BarLow => TabsPos == "top" && Opts.Str("toolbar.pos") == "bottom"; public int BookbarOn { get { string m = Opts.Str("bookbar"); return Small ? 0 : m == "always" || (m == "start" && Cur != null && Cur.IsStart && Cur.Notice == null) ? 1 : 0; } }
         void Layout2()
         {
-            if (_stage == null) return; SuspendLayout(); int W = ClientSize.Width, H = ClientSize.Height, x = 0, r = W, y = 0, b = H; bool full = _pageFull; string tp = TabsPos; bool bottom = Opts.Str("toolbar.pos") == "bottom" && tp == "top";
+            if (_stage == null) return; SuspendLayout(); int W = ClientSize.Width, H = ClientSize.Height, x = 0, r = W, y = 0, b = H; bool full = _pageFull; string tp = TabsPos; bool bottom = BarLow;
             if (Compact) { LayCompact(full, W, H); ResumeLayout(); _stage.Arrange(); if (FindB.Visible) FindB.Place(); if (Entry.Visible) Entry.Place(); if (Views.Visible) Views.Bounds = _stage.Bounds; return; } Deck.Visible = false; if (Entry.Visible) Entry.Shut(false);
             Strip.Visible = !full && !Small; Bar.Visible = !full; int bh = D(BarH); if (!full)
             {
@@ -126,13 +126,13 @@ namespace ConNet
         public void NewTab() { Open(Tab.Start, null, true); EditAddress(""); }
         public void Select(Tab t)
         {
-            if (t == null || !Tabs.Contains(t)) return; if (t.Space != SpaceId && !(t.Pinned && t.Space == "")) { SpaceId = t.Space; } if (Cur == t) { ShowCur(); return; } if (PeekV.T != null) PeekV.Shut(false); var old = Shown(); if (FindB.Visible) FindB.Close(); FillB.Off(); Cur = t; _recent.Remove(t); _recent.Insert(0, t); var now = Shown(); foreach (var o in old) if (!now.Contains(o)) { o.Seen = DateTime.UtcNow; if (FloatWin.Wants(o)) FloatWin.AutoOpen(o); else o.SetShown(false); } if (t.Float != null && t.Float.Auto) _ = t.Float.Back(false);
+            if (t == null || !Tabs.Contains(t)) return; if (t.Space != SpaceId && !(t.Pinned && t.Space == "")) { SpaceId = t.Space; } if (Cur == t) { ShowCur(); return; } if (PeekV.T != null) PeekV.Shut(false); var old = Shown(); if (FindB.Visible) FindB.Close(); FillB.Off(); Cur = t; _recent.Remove(t); _recent.Insert(0, t); var now = Shown(); foreach (var o in old) if (!now.Contains(o)) { if (o.Full && !o.Floating) o.ExitFull(); o.Seen = DateTime.UtcNow; if (FloatWin.Wants(o)) FloatWin.AutoOpen(o); else o.SetShown(false); } if (t.Float != null && t.Float.Auto) _ = t.Float.Back(false);
             for (var p = t.Parent; p != null; p = p.Parent) p.Folded = false; if (t.Group != null && t.Group.Folded) { } ShowCur(); Strip.ShowTab(t); _status.Off(); if (Entry.Visible) Entry.Shut(false); if (Bar.Addr.Editing) Bar.Addr.End(false); if (Side.Visible && Side.Page == "notes") Side.Fill(); App.Touch();
         }
         /// <summary>지금 탭을 화면에: 새 탭 화면 · 안내 · 웹 칸 중 맞는 것</summary>
         public void ShowCur()
         { if (Compare.All.Count > 0) Compare.Check();
-            if (Cur == null) return; Layout2(); _info.Set(Cur.Bars); Layout2(); bool vis = Visible && WindowState != FormWindowState.Minimized; foreach (var t in Shown()) t.SetShown(vis); Text = (Private ? "[" + I18n.T("비공개") + "] " : "") + Cur.ShownTitle + " - ConNet"; Bar.Relayout(); if (Compact) Deck.Relayout(); Bar.Addr.Invalidate(); _stage.Arrange(); HostSeen(); if (ActiveForm == this && !Bar.Addr.Editing && !_typing()) FocusPage();
+            if (Cur == null) return; if (_pageFull && !Cur.Full) SetFull(false, true); Layout2(); _info.Set(Cur.Bars); Layout2(); bool vis = Visible && WindowState != FormWindowState.Minimized; foreach (var t in Shown()) t.SetShown(vis); Text = (Private ? "[" + I18n.T("비공개") + "] " : "") + Cur.ShownTitle + " - ConNet"; Bar.Relayout(); if (Compact) Deck.Relayout(); Bar.Addr.Invalidate(); _stage.Arrange(); HostSeen(); if (ActiveForm == this && !Bar.Addr.Editing && !_typing()) FocusPage();
         }
         public void TabTouched(Tab t, string what)
         {
@@ -147,9 +147,10 @@ namespace ConNet
         async void Later(Tab t) { await System.Threading.Tasks.Task.Delay(1200); if (t == Cur && !t.Loading && t.Win == this && !Views.Visible && !GameMode.Active) await Thumbs.Take(t); }
         static readonly string[] SkipClosed = { "about:blank" };
         void Bury(Tab t) { if (Private || t.Gone != null || t.IsStart && t.AllPast().Count == 0 || SkipClosed.Contains(t.Url)) return; var d = PackTab(t); d["profile"] = Profile.Id; d["at"] = (double)Tabs.IndexOf(t); d["t0"] = J.Now; GroupInto(d, t); if (_set.Length > 0) { d["set"] = _set; if (t == _setCur) d["cur"] = true; } App.Closed.Add(d); if (App.Closed.Count > 60) App.Closed.RemoveAt(0); }
-        public void CloseTab(Tab t)
+        /// <summary>묻지 않고 바로 닫음</summary>
+        public void CloseNow(Tab t)
         {
-            if (t == null || !Tabs.Contains(t)) return; if (Tabs.Count == 1) { if (Small || (Opts.On("tab.closelast") && App.Windows.Count > 1) || (Opts.On("tab.closelast") && t.IsStart)) { Close(); return; } Bury(t); var n = new Tab(Profile, Private) { Win = this }; Tabs.Add(n); Remove(t); Select(n); return; }
+            if (t == null || !Tabs.Contains(t)) return; if (Tabs.Count == 1) { if (Small || (Opts.On("tab.closelast") && App.Windows.Count > 1) || (Opts.On("tab.closelast") && t.IsStart)) { _leaveOk = true; Close(); return; } Bury(t); var n = new Tab(Profile, Private) { Win = this }; Tabs.Add(n); Remove(t); Select(n); return; }
             Bury(t); var next = t == Cur ? NextAfter(t) : null; Remove(t); if (next != null) { Select(next); } else { ShowCur(); Strip.Relayout(); } App.Touch();
         }
         Tab NextAfter(Tab t) { var v = VisibleTabs(); if (v.Count <= 1) return Tabs.FirstOrDefault(x => x != t); int i = v.IndexOf(t); Tab R() => i + 1 < v.Count ? v[i + 1] : v[i - 1]; Tab L() => i > 0 ? v[i - 1] : v[i + 1]; var sp = SplitOf(t); if (sp != null) return sp.L.First(x => x != t); switch (Opts.Str("tab.after")) { case "left": return L(); case "right": return R(); case "recent": return _recent.FirstOrDefault(x => x != t && v.Contains(x)) ?? R(); default: if (i + 1 < v.Count && v[i + 1].Parent == t.Parent && t.Parent != null) return v[i + 1]; if (t.Parent != null && v.Contains(t.Parent)) return t.Parent; return R(); } }
@@ -202,10 +203,12 @@ namespace ConNet
         public void Toast(string s, string btn = null, Action act = null, int ms = 0, bool near = false) { if (!IsHandleCreated || IsDisposed) return; _pickNote = false; _toast.Btn = btn; _toast.Click2 = act; var a = _stage.Bounds; var n = _toast.Need(s, a.Width - D(40)); _toast.Put(s, near ? Near(a, n) : new Rectangle(a.X + (a.Width - n.Width) / 2, a.Bottom - n.Height - D(28), n.Width, n.Height), ms > 0 ? ms : btn != null ? 7000 : 3500); LastToast = s; } public string LastToast = ""; public void ToastDo() { var a = _toast.Click2; _toast.Off(); a?.Invoke(); }
         readonly Timer _hintT = new Timer { Interval = 550 }; string _hs; Point _hp; public void Hint(string s, Point screen) { _hintT.Stop(); if (s == null) { _hint.Off(); return; } _hs = s; _hp = screen; if (_hint.Visible) HintNow(); else _hintT.Start(); } void HintNow() { var n = _hint.Need(_hs, D(420)); var p = PointToClient(_hp); _hint.Put(_hs, new Rectangle(Math.Max(D(4), Math.Min(p.X, ClientSize.Width - n.Width - D(4))), Compact && !Deck.AtTop && !Deck.Vert ? Math.Min(p.Y, Deck.Top) - n.Height - D(4) : Math.Min(p.Y + D(2), ClientSize.Height - n.Height), n.Width, n.Height), 6000); }
         public void Front() { if (App.Quiet) return; if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Show(); Activate(); }
+        /// <summary>숨기는 입력 칸에 글쇠가 남지 않게 (남으면 친 글이 보이지 않는 칸으로 들어감)</summary>
+        public void Unfocus(Control box) { if (!box.Focused) return; ActiveControl = null; if (box.Focused) Focus(); }
         public void FocusPage() { if (_ask.Visible) { _ask.Focus(); return; } if (Cur?.C != null && Cur.Card == null) Cur.Focus(); else if (IsHandleCreated) { if (_notice.Visible && _notice.Tab == Cur && Cur?.Card?.Buttons != null) _notice.Focus(); else ActiveControl = null; } }
         /// <summary>안전하지 않은 페이지에 비밀번호를 넣기 전에 물음. 기본은 넣지 않음</summary>
         public bool AskPlain(string text, string yes) { LastAsk = text; return App.Quiet ? AskAnswer : Dialogs.Confirm(this, text, yes, "취소", true); } public string LastAsk = ""; public bool AskAnswer; public NoticeView NoticeB => _notice;
-        public void EditAddress(string text = null) { if (Compact) { if (Deck.Visible) { Deck.Reveal(); Views.Shut(); Entry.Open(text); } return; } if (!Bar.Visible) return; Bar.Addr.Begin(text); }
+        public void EditAddress(string text = null, bool select = true) { if (Compact) { if (Deck.Visible) { Deck.Reveal(); Views.Shut(); Entry.Open(text); } return; } if (!Bar.Visible) return; Bar.Addr.Begin(text, select); }
         public void WakeShown() { if (Visible && WindowState != FormWindowState.Minimized) foreach (var t in Shown().Concat(new[] { Side.Visible ? Side.WebTab : null, PeekV.T }).Where(t => t != null).ToList()) t.SetShown(true); }
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow(); public bool OnOtherScreen() { try { return Visible && WindowState != FormWindowState.Minimized && Screen.FromHandle(GetForegroundWindow()).DeviceName != Screen.FromHandle(Handle).DeviceName; } catch { return false; } }
         // ── 전체 화면 ──
@@ -217,14 +220,14 @@ namespace ConNet
         {
             if (Deck.Quick.On && Deck.Quick.Key(k)) return true; if (Views.Visible && !fromPage && Views.Key(k)) return true; if (_ask.Visible && _ask.Focused && _ask.Key(k)) return true; if (FillB.Visible && FillB.Key(k)) return true;
             if (k == Keys.Delete && !fromPage && Strip.Focused && Cur != null) { ClosePicked(Picked > 1 ? null : Cur); return true; }
-            if (k == Keys.Escape) { if (PeekV.T != null) { PeekV.Shut(); return true; } if (FindB.Visible && !FindB.Box.Focused) { FindB.Close(); return true; } if (Strip.Sel.Count > 1 && !_typing()) { Unpick(); if (!fromPage) return true; } if (_pageFull) return false; if (Cur != null && Cur.Loading && fromPage) { Cur.Stop(); return false; } if (FullView && !fromPage) { SetFull(false, false); return true; } return false; }
+            if (k == Keys.Escape) { if (PeekV.T != null) { PeekV.Shut(); return true; } if (FindB.Visible && !FindB.Box.Focused) { FindB.Close(); return true; } if (Strip.Sel.Count > 1 && !_typing()) { Unpick(); if (!fromPage) return true; } if (_pageFull) { if (fromPage && Cur?.Full == true) return false; Cur?.ExitFull(); SetFull(false, true); return true; } if (Cur != null && Cur.Loading && fromPage) { Cur.Stop(); return false; } if (FullView && !fromPage) { SetFull(false, false); return true; } return false; }
             if (!Keymap.Allowed(k)) return false; string id = Keymap.Find(k); if (id == null) return false; if (repeat && !new[] { "nexttab", "prevtab", "zoomin", "zoomout", "findnext", "findprev", "back", "forward" }.Contains(id)) return true; if (fromPage) BeginInvoke((Action)(() => Actions.Run(this, id))); else Actions.Run(this, id); return true;
         }
         // 빈 페이지에서 글자를 치면 바로 한 줄이 열림
-        protected override void OnKeyPress(KeyPressEventArgs e) { base.OnKeyPress(e); if (e.Handled || Views.Visible || Cur == null || !Cur.IsStart || _typing() || char.IsControl(e.KeyChar) || e.KeyChar == ' ') return; e.Handled = true; EditAddress(e.KeyChar.ToString()); }
+        protected override void OnKeyPress(KeyPressEventArgs e) { base.OnKeyPress(e); if (e.Handled || Views.Visible || Cur == null || !Cur.IsStart || _typing() || char.IsControl(e.KeyChar) || e.KeyChar == ' ') return; e.Handled = true; EditAddress(e.KeyChar.ToString(), false); }
         protected override bool ProcessCmdKey(ref Message m, Keys k) { if (HandleKey(k, false, ((long)m.LParam & 0x40000000) != 0)) return true; return base.ProcessCmdKey(ref m, k); }
         // 빈 새 탭에서 바로 한글을 치면: 글자를 받을 칸이 없어 조합 창이 엉뚱한 곳에 뜨므로, 입력 칸을 열고 거기서 이어 치게 함
-        protected override void WndProc(ref Message m) { if (m.Msg == 0x10D && Cur != null && Cur.IsStart && !_typing() && !Views.Visible) { BeginInvoke((Action)(() => { if (!_typing()) EditAddress(""); })); return; } if (m.Msg == 0x319) { int c = (int)(((long)m.LParam >> 16) & 0xFFF); if (c == 1) { Cur?.Back(); m.Result = (IntPtr)1; return; } if (c == 2) { Cur?.Forward(); m.Result = (IntPtr)1; return; } } base.WndProc(ref m); }
+        protected override void WndProc(ref Message m) { if (m.Msg == 0x10D && Cur != null && Cur.IsStart && !_typing() && !Views.Visible) { BeginInvoke((Action)(() => { if (!_typing()) EditAddress(""); })); return; } if (m.Msg == 0x11 && App.QueryEnd()) { } if (m.Msg == 0x16) App.EndSession(m.WParam != IntPtr.Zero); if (m.Msg == 0x319) { int c = (int)(((long)m.LParam >> 16) & 0xFFF); if (c == 1) { Cur?.Back(); m.Result = (IntPtr)1; return; } if (c == 2) { Cur?.Forward(); m.Result = (IntPtr)1; return; } } base.WndProc(ref m); }
         protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(Skin.Cur.Window); if (Small) PaintCaps(e.Graphics, BackColor); }
     }
 

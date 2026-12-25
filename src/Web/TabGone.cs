@@ -32,8 +32,8 @@ namespace ConNet
         }
         void All() { foreach (var t in Mine.ToList()) Say(t); }
         /// <summary>주소와 보던 자리만 보통 탭으로. 로그인과 쿠키는 가져오지 않음</summary>
-        public static async System.Threading.Tasks.Task<Tab> Keep(Tab t) { double y = t.C != null && !t.IsStart && await t.Mine("scrollY") is double v ? v : t.ScrollY; var w = t.Win; if (w == null || t.Closed) return null; if (t.IsStart || !Urls.IsWeb(t.Url)) { w.CloseTab(t); return null; } var n = w.Open(t.Url, null, false, ""); n.ScrollY = (int)y; n.Title = t.Title; w.Tabs.Remove(n); w.Tabs.Insert(w.Tabs.IndexOf(t), n); if (w.Cur == t) w.Select(n); w.CloseTab(t); w.Toast(I18n.T("보통 탭으로 다시 열었습니다. 로그인은 가져오지 않습니다")); return n; }
-        public void End() { foreach (var t in Mine.ToList()) t.Win?.CloseTab(t); }
+        public static async System.Threading.Tasks.Task<Tab> Keep(Tab t) { double y = t.C != null && !t.IsStart && await t.Mine("scrollY") is double v ? v : t.ScrollY; var w = t.Win; if (w == null || t.Closed) return null; if (t.IsStart || !Urls.IsWeb(t.Url)) { w.CloseTab(t); return null; } var n = w.Open(t.Url, null, false, ""); n.ScrollY = (int)y; n.Title = t.Title; w.Tabs.Remove(n); w.Tabs.Insert(w.Tabs.IndexOf(t), n); if (w.Cur == t) w.Select(n); w.CloseNow(t); w.Toast(I18n.T("보통 탭으로 다시 열었습니다. 로그인은 가져오지 않습니다")); return n; }
+        public void End() { foreach (var t in Mine.ToList()) t.Win?.CloseNow(t); }
         public static void Tick(DateTime now)
         {
             var l = App.Tabs.Where(t => t.Gone != null).Select(t => t.Gone).Distinct().ToList(); if (l.Count == 0) { _t?.Stop(); return; }

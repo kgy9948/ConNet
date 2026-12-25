@@ -74,7 +74,7 @@ namespace ConNet
         // 탭을 닫으면 엔진이 그 탭의 받기도 끊으므로, 다 받을 때까지 빈 페이지로 바꿔 보이지 않게 세워 둠
         static readonly List<CoreWebView2Controller> _park = new List<CoreWebView2Controller>(); static Control _yard;
         public static bool Busy(CoreWebView2Controller c) => c != null && All.Any(d => d.Host == c && d.Op != null && (d.Running || d.Paused));
-        public static void Close(CoreWebView2Controller c) { if (!Busy(c)) { c.Close(); return; } if (_yard == null) { _yard = new Control(); var _h = _yard.Handle; } c.IsVisible = false; c.ParentWindow = _yard.Handle; _park.Add(c); try { c.CoreWebView2.IsMuted = true; c.CoreWebView2.Navigate("about:blank"); } catch { } }
+        public static void Close(CoreWebView2Controller c) { if (!Busy(c)) { c.Close(); return; } Yard(); c.IsVisible = false; c.ParentWindow = _yard.Handle; _park.Add(c); try { c.CoreWebView2.IsMuted = true; c.CoreWebView2.Navigate("about:blank"); } catch { } }
         static void Unpark() { foreach (var c in _park.Where(x => !Busy(x)).ToList()) { _park.Remove(c); App.Post(() => { foreach (var d in All.Where(z => z.Host == c)) { d.Host = null; d.Op = null; } try { c.Close(); } catch { } }); } }
         public static event Action<Dl> Done;
         static string Why(CoreWebView2DownloadInterruptReason r) { string s = r.ToString(); return I18n.T(r == CoreWebView2DownloadInterruptReason.FileNoSpace ? "디스크에 자리가 없습니다" : r == CoreWebView2DownloadInterruptReason.FileAccessDenied ? "저장 폴더에 쓸 수 없습니다" : r == CoreWebView2DownloadInterruptReason.FileMalicious || r == CoreWebView2DownloadInterruptReason.FileSecurityCheckFailed ? "위험한 파일로 보여 막혔습니다" : r == CoreWebView2DownloadInterruptReason.FileNameTooLong ? "파일 이름이 너무 깁니다" : s.StartsWith("Network") ? "인터넷 연결이 끊겼습니다" : r == CoreWebView2DownloadInterruptReason.ServerForbidden || r == CoreWebView2DownloadInterruptReason.ServerUnauthorized ? "서버가 허락하지 않았습니다" : s.StartsWith("Server") ? "서버가 파일을 주지 않습니다" : "받지 못했습니다"); }
@@ -88,7 +88,22 @@ namespace ConNet
         public static void Pause(Dl d) { try { d.Op?.Pause(); d.State = "pause"; } catch { } Mark(d); }
         public static void Resume(Dl d) { if (d.Op != null) { try { d.Op.Resume(); d.State = "run"; d._t0 = Environment.TickCount; d._g0 = d.Got; Tick(); } catch { d.Op = null; } Mark(d); } if (d.Op == null && d.State != "run") Retry(d); }
         public static void Cancel(Dl d) { try { d.Op?.Cancel(); } catch { } d.Op = null; d.State = "cancel"; d.Speed = 0; Mark(d); Save(); Unpark(); }
-        public static void Retry(Dl d) { if (d.Url.Length == 0 || !Urls.IsWeb(d.Url)) return; var w = App.Active; var t = w?.Tabs.FirstOrDefault(x => x.C != null && !x.Inside && x.Profile == (d.Profile ?? x.Profile) && x.Private == d.Private && x.Box == d.Box); All.Remove(d); _dirty = true; if (!File.Exists(d.Path)) Expect(d.Url, d.Path); if (t != null) t.W.Navigate(d.Url); else w?.Open(d.Url, null, false); Changed?.Invoke(d); }
+        /// <summary>다시 받기: 보고 있는 탭은 건드리지 않고, 같은 프로필 · 컨테이너(쿠키)의 보이지 않는 엔진으로. 줄은 그대로 두고 이어서 보여 줌</summary>
+        public static async void Retry(Dl d)
+        {
+            if (d.Running) return; if (!Urls.IsWeb(d.Url)) { d.State = "fail"; d.Error = I18n.T("받은 페이지에서 다시 눌러 주세요"); Mark(d); return; } if (!_again.Add(d)) return; string was = d.State, why = d.Error; CoreWebView2Controller c = null; bool got = false; var end = new System.Threading.Tasks.TaskCompletionSource<string>();
+            d.State = "run"; d.Error = ""; d.Got = 0; d.Speed = 0; d._g0 = 0; d._t0 = Environment.TickCount; Mark(d); try
+            {
+                await Web.Get(); Yard(); c = await Web.Env.CreateCoreWebView2ControllerAsync(_yard.Handle, Web.Options((d.Profile ?? App.Active?.Profile ?? Profile.All[0]).Id, d.Box, d.Private, false)); c.IsVisible = false; var w = c.CoreWebView2; w.IsMuted = true; w.Settings.IsScriptEnabled = false; w.Settings.AreDefaultScriptDialogsEnabled = false; if (Opts.Str("ua").Length > 0) w.Settings.UserAgent = Opts.Str("ua");
+                w.NewWindowRequested += (o, e) => e.Handled = true; w.PermissionRequested += (o, e) => { e.State = CoreWebView2PermissionState.Deny; e.Handled = true; }; w.ServerCertificateErrorDetected += (o, e) => Tab.CertFor((d.Profile ?? Profile.All[0]).Risks, e); var host = c;
+                w.DownloadStarting += (o, e) => { e.Handled = true; if (got || d.State != "run") { e.Cancel = true; end.TrySetResult(""); return; } got = true; if (File.Exists(d.Path)) d.Path = Free(d.Path); e.ResultFilePath = d.Path; d.Host = host; d.Total = (long)(e.DownloadOperation.TotalBytesToReceive ?? 0) > 0 ? (long)e.DownloadOperation.TotalBytesToReceive : -1; d.Time = J.Now; Wire(d, e.DownloadOperation); end.TrySetResult(""); };
+                w.NavigationCompleted += async (o, e) => { if (!e.IsSuccess && e.HttpStatusCode == 0) await System.Threading.Tasks.Task.Delay(700); if (got) return; end.TrySetResult(e.HttpStatusCode == 404 || e.HttpStatusCode == 410 ? "파일이 서버에 더는 없습니다" : e.HttpStatusCode == 401 || e.HttpStatusCode == 403 ? "서버가 허락하지 않았습니다" : e.IsSuccess ? "파일 대신 웹 페이지가 왔습니다. 받은 페이지에서 다시 눌러 주세요" : "인터넷 연결이 끊겼습니다"); };
+                w.Navigate(d.Url); if (await System.Threading.Tasks.Task.WhenAny(end.Task, System.Threading.Tasks.Task.Delay(45000)) != end.Task) end.TrySetResult("서버가 대답하지 않습니다"); string r = await end.Task; if (r.Length > 0) throw new IOException(r); _park.Add(c); Unpark();
+            }
+            catch (Exception ex) { if (!got) { d.State = "fail"; d.Error = I18n.T(ex is IOException ? ex.Message : "받지 못했습니다"); if (!(ex is IOException)) Kit.Log("다시 받기: " + ex.Message); Mark(d); Save(); } try { c?.Close(); } catch { } }
+            finally { _again.Remove(d); }
+        }
+        static readonly HashSet<Dl> _again = new HashSet<Dl>(); static void Yard() { if (_yard == null) { _yard = new Control(); var _h = _yard.Handle; } }
         public static void Forget(Dl d) { if (d.Running) return; All.Remove(d); Mark(d); Save(); }
         public static void ClearDone() { All.RemoveAll(d => !d.Running && !d.Paused); _dirty = true; Changed?.Invoke(null); Save(); }
         /// <summary>열기. 실행 파일은 한 번 더 물음</summary>

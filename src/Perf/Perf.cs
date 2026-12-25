@@ -168,11 +168,11 @@ namespace ConNet
         /// <summary>메모리 상한을 넘으면: 가장 오래 안 본 탭부터 내림. 그래도 넘으면 남은 것을 절약 상태로</summary>
         public static async Task Squeeze(double lim)
         {
-            await Procs.Full(); double need = Procs.TotalMb - lim; if (need <= 0) return; int n = 0; foreach (var t in App.Tabs.Where(x => x.C != null && !x.Showing && !x.Inside && x.CanRest).OrderBy(x => x.Seen).ToList()) { double mb = Procs.MbOf(t); t.Discard(); Dropped++; n++; need -= Math.Max(20, mb); if (need <= 0) break; }
+            await Procs.Full(); double need = Procs.TotalMb - lim; if (need <= 0) return; int n = 0; foreach (var t in App.Tabs.Where(x => x.C != null && !x.Showing && !x.Inside && x.CanRest).OrderBy(x => x.Seen).ToList()) { double mb = Procs.MbOf(t); if (await t.Unsaved() || t.Showing) continue; t.Discard(); Dropped++; n++; need -= Math.Max(20, mb); if (need <= 0) break; }
             if (need > 0) foreach (var t in App.Tabs.Where(x => x.C != null && !(GameMode.Active && x.Audible))) try { t.W.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; } catch { }
             if (n > 0) { Last = I18n.F("{0} 한도를 넘어 탭 {1}개를 내렸습니다", DateTime.Now.ToString("HH:mm"), n); Kit.Log(Last); GC.Collect(2, GCCollectionMode.Optimized); }
         }
-        public static async Task<int> FreeNow() { int n = 0; foreach (var t in App.Tabs.Where(x => x.C != null && !x.Showing && !x.Inside && x.CanRest).ToList()) { t.Discard(); n++; } Dropped += n; await Task.Delay(300); GC.Collect(); foreach (var p in Procs.Quick()) { var h = Native.OpenProcess(Native.SetInfo | Native.Query | Native.Quota, false, p.Pid); if (h != IntPtr.Zero) { Native.EmptyWorkingSet(h); Native.CloseHandle(h); } } return n; }
+        public static async Task<int> FreeNow() { int n = 0; foreach (var t in App.Tabs.Where(x => x.C != null && !x.Showing && !x.Inside && x.CanRest).ToList()) { if (await t.Unsaved() || t.Showing) continue; t.Discard(); n++; } Dropped += n; await Task.Delay(300); GC.Collect(); foreach (var p in Procs.Quick()) { var h = Native.OpenProcess(Native.SetInfo | Native.Query | Native.Quota, false, p.Pid); if (h != IntPtr.Zero) { Native.EmptyWorkingSet(h); Native.CloseHandle(h); } } return n; }
     }
 
     /// <summary>게임 모드: 전체 화면 게임을 하는 동안 탭을 재우고 CPU · 램을 낮춤. 소리 나는 탭은 남길 수 있음</summary>

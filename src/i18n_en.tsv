@@ -1806,3 +1806,11 @@ CSV 로 저장	Save as CSV
 탭 {0}개 선택	{0} tabs selected
 고정한 탭은 오른쪽 단추 메뉴에서 닫을 수 있습니다	Close pinned tabs from the right-click menu
 고정한 탭 {0}개는 남겨 두었습니다	{0} pinned tabs were kept
+파일이 서버에 더는 없습니다	The file is no longer on the server
+파일 대신 웹 페이지가 왔습니다. 받은 페이지에서 다시 눌러 주세요	A web page came instead of the file. Start it again from the page where you got it
+받은 페이지에서 다시 눌러 주세요	Start it again from the page where you got it
+서버가 대답하지 않습니다	The server does not answer
+내리기	Unload
+그 밖에 {0}개	and {0} more
+쓰던 내용이 저장되지 않았을 수 있습니다. 이 탭을 닫을까요?	What you entered may not be saved. Close this tab?
+저장하지 않은 내용이 있는 탭이 {0}개 있습니다. 닫으면 쓰던 내용이 사라집니다.	{0} tabs have unsaved input. It will be lost if you close them.

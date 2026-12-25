@@ -88,9 +88,11 @@ namespace ConNet
         public static void Fill(Graphics g, Color c, RectangleF r, float rad) { if (r.Width <= 0 || r.Height <= 0) return; using (var b = new SolidBrush(c)) if (rad < 0.5f) g.FillRectangle(b, r); else using (var p = Round(r, rad)) g.FillPath(b, p); }
         public static void Box(Graphics g, Color c, RectangleF r, float rad, float w = 1) { r.Inflate(-w / 2, -w / 2); using (var pen = new Pen(c, w)) using (var p = Round(r, rad)) g.DrawPath(pen, p); }
         public const TextFormatFlags L = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding, Mid = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
-        public static void Text(Graphics g, string s, Font f, Rectangle r, Color c, TextFormatFlags fl = L) => TextRenderer.DrawText(g, s, f, r, c, fl);
+        /// <summary>글자도 그림의 자르기를 따르게 (탭 줄처럼 옆 것 위로 넘치면 안 되는 곳에서만 켬)</summary>
+        public static bool Clipped;
+        public static void Text(Graphics g, string s, Font f, Rectangle r, Color c, TextFormatFlags fl = L) => TextRenderer.DrawText(g, s, f, r, c, fl | (Clipped ? TextFormatFlags.PreserveGraphicsClipping : 0));
         public static int W(string s, Font f) => string.IsNullOrEmpty(s) ? 0 : TextRenderer.MeasureText(s, f, new Size(99999, 999), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
-        public static void Icon(Graphics g, string glyph, float px, Rectangle r, Color c) => TextRenderer.DrawText(g, glyph, Fonts.Icon(px), r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        public static void Icon(Graphics g, string glyph, float px, Rectangle r, Color c) => TextRenderer.DrawText(g, glyph, Fonts.Icon(px), r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | (Clipped ? TextFormatFlags.PreserveGraphicsClipping : 0));
     }
 
     /// <summary>직접 그리는 화면 부품의 바탕: 깜빡임 없음 · 모니터 배율 · 모양이 바뀌면 다시 그림</summary>

@@ -75,7 +75,7 @@ namespace ConNet
         bool Unshelve(Hop h, bool back)
         {
             var s = _shelf; if (s == null || h.Url != s.Url) return false; try { if (s.C.CoreWebView2.IsSuspended) s.C.CoreWebView2.Resume(); } catch { DropShelf(); return false; }
-            if (back) s.Next = new List<Hop> { new Hop { Url = Url, Title = Title } }.Concat(Next).ToList(); _shelf = null; _shelfT.Stop(); Drop(); try { Pane?.Dispose(); } catch { } C = s.C; Pane = s.Pane; Inside = false; Url = s.Url; Title = s.Title; Icon = s.Icon; ScrollY = s.ScrollY; State = TabState.Live; Past.Clear(); Past.AddRange(s.Past); Next.Clear(); Next.AddRange(s.Next); foreach (var x in s.Primed) _primed[x.Key] = x.Value; _early.AddRange(s.Early); _earlyRev = s.EarlyRev; _earlyUs = s.EarlyUs; _primeRev = s.PrimeRev; _auto = s.Auto; _wall = s.Wall; _net = s.Net; _dark = s.Dark; _navUrl = Url; _shRev = -1; _hist = true; Marked = Profile.Marks.Has(Url);
+            if (back) s.Next = new List<Hop> { new Hop { Url = Url, Title = Title } }.Concat(Next).ToList(); _shelf = null; _shelfT.Stop(); Drop(); try { Pane?.Dispose(); } catch { } C = s.C; Pane = s.Pane; Inside = false; Url = s.Url; Title = s.Title; Icon = s.Icon; ScrollY = s.ScrollY; State = TabState.Live; Past.Clear(); Past.AddRange(s.Past); Next.Clear(); Next.AddRange(s.Next); foreach (var x in s.Primed) _primed[x.Key] = x.Value; _early.AddRange(s.Early); _earlyRev = s.EarlyRev; _earlyUs = s.EarlyUs; _primeRev = s.PrimeRev; _auto = s.Auto; _wall = s.Wall; _net = s.Net; _dark = s.Dark; _navUrl = Url; Touched = true; _shRev = -1; _hist = true; Marked = Profile.Marks.Has(Url);
             try { C.CoreWebView2.IsMuted = Muted; } catch { } Win?.Adopt(this); Attach(); PullHistory(); Touch("made"); Touch("nav"); return true;
         }
         internal void DropShelf() { var s = _shelf; if (s == null) return; _shelf = null; _shelfT?.Stop(); try { s.Pane.Detach(); Downloads.Close(s.C); } catch { } try { s.Pane.Dispose(); } catch { } }
@@ -118,7 +118,7 @@ namespace ConNet
         public bool CanRest => C != null && Gone == null && !Floating && !Downloads.Busy(C) && !Loading && !Full && !(Audible && !Muted) && !Dirty && Profile.Sites.Get(Site, "sleep") != "never" && !Opts.Words("sleep.never").Any(h => Site == h);
         public async Task<bool> Sleep()
         {
-            if (C == null || State != TabState.Live) return false; try { C.IsVisible = false; W.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; bool ok = await W.TrySuspendAsync(); if (C != null && !C.IsVisible && ok) { State = TabState.Asleep; Touch("state"); } return ok; } catch { return false; }
+            if (C == null || State != TabState.Live || await Unsaved() || C == null || Showing) return false; try { C.IsVisible = false; W.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; bool ok = await W.TrySuspendAsync(); if (C != null && !C.IsVisible && ok) { State = TabState.Asleep; Touch("state"); } return ok; } catch { return false; }
         }
         public bool Showing;
         public void SetShown(bool on)
@@ -143,6 +143,8 @@ namespace ConNet
             var a = MiniJson.O("expression", js, "returnByValue", true, "awaitPromise", wait, "userGesture", gesture); if (ctx != 0) a["contextId"] = (double)ctx;
             var r = await Cdp("Runtime.evaluate", a); return r == null || r.ContainsKey("exceptionDetails") ? null : r.O("result").TryGetValue("value", out var v) ? v : null;
         }
+        /// <summary>페이지의 전체 화면 끝내기 (탭을 떠나거나 Esc)</summary>
+        public void ExitFull() { Full = false; _ = Eval("document.fullscreenElement&&document.exitFullscreen()", false, false); }
         public void Focus() { try { if (C != null && !Floating && Pane != null && Pane.Visible) C.MoveFocus(CoreWebView2MoveFocusReason.Programmatic); } catch { } }
     }
 }

@@ -32,7 +32,7 @@ namespace ConNet
             Application.ThreadException += (s, e) => { Kit.Log("오류: " + e.Exception); if (!Quiet) Active?.Toast(I18n.T("문제가 생겼습니다") + ": " + e.Exception.Message); }; AppDomain.CurrentDomain.UnhandledException += (s, e) => { Kit.Log("치명적 오류: " + e.ExceptionObject); try { SaveSession(false); } catch { } };
             I18n.Init(Opts.Str("lang")); Ui = new Control(); var _h = Ui.Handle; Skin.Load(); Downloads.Load(); DevRules.Load(); LoadStats(); Tab.TotalBlocked = (long)_stat.N("blocked"); ListStore.Ready += () => Post(() => { Tab.Rev++; foreach (var w in Windows) w.ListsChanged(); }); ListStore.Start(); NowWeb.Changed += () => { foreach (var w in Windows) { if (w.StartV.Visible) w.StartV.Invalidate(); foreach (var t in w.Tabs.Where(x => x.Inside && x.C != null && x.Url.StartsWith("now://nowapps"))) Bridge.Push(t, "now", null); } };
             _ctx = new ApplicationContext(); Opts.Changed += OnOpt; Opts.Changed += k => { if (k.StartsWith("snd.")) Sound.Again(); }; Skin.Changed += () => { foreach (var w in Windows.ToList()) w.SkinChanged(); }; GameMode.Changed += () => { foreach (var w in Windows) w.GameChanged(); foreach (var f in FloatWin.All.ToList()) f.Game(GameMode.Active); };
-            Downloads.Done += d => { Active?.DownloadDone(d); }; Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) => { if (e.Category == Microsoft.Win32.UserPreferenceCategory.General) Post(Skin.SystemChanged); }; System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (s, e) => { if (e.IsAvailable) Post(async () => { await Task.Delay(1500); foreach (var t in Tabs.Where(x => x.Offline && x.Notice?.Kind == "error").ToList()) t.Reload0(); }); }; Microsoft.Win32.SystemEvents.SessionEnding += (s, e) => SaveSession(true);
+            Downloads.Done += d => { Active?.DownloadDone(d); }; Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) => { if (e.Category == Microsoft.Win32.UserPreferenceCategory.General) Post(Skin.SystemChanged); }; System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (s, e) => { if (e.IsAvailable) Post(async () => { await Task.Delay(1500); foreach (var t in Tabs.Where(x => x.Offline && x.Notice?.Kind == "error").ToList()) t.Reload0(); }); };
             bool any = !priv && Restore(); if (urls.Count > 0 || !any) { var w = any && !priv ? Active : NewWindow(Profile.All[0], priv, null, false); if (urls.Count > 0) foreach (var u in urls) w.Open(u, null, true); else if (w.Tabs.Count == 0) StartTabs(w); w.ShowSoon(); }
             if (!Opts.On("firstrun.done") && !priv && urls.Count == 0) { var c0 = Active?.Cur; if (c0 != null && c0.IsStart) c0.Go("now://welcome"); else Active?.Open("now://welcome", null, true); } StartMs = Up.Elapsed.TotalMilliseconds; Governor.Start(); Listen(); Sync.Start(); Application.Run(_ctx); Sync.Stop();
         }
@@ -48,16 +48,25 @@ namespace ConNet
         /// <summary>창이 닫힘. 마지막 창이면 끝냄 (그 창의 탭은 세션에 남겨 둠)</summary>
         public static void WindowGone(BrowserForm w)
         {
-            if (Windows.Count == 1 && !Quitting) { Quitting = true; if (!w.Private) SaveSession(true); else SaveSession(true, true); } Windows.Remove(w); if (!Quitting && !w.Private) { _dirty = true; }
+            if (Windows.Count == 1 && !Quitting) { Quitting = true; SaveLast(); } Windows.Remove(w); if (!Quitting && !w.Private) { _dirty = true; }
             w.Dispose0(); if (Windows.Count == 0) Finish();
         }
-        public static void Quit() { if (Quitting) return; Quitting = true; SaveSession(true); foreach (var w in Windows.ToList()) w.Close(); if (Windows.Count == 0) Finish(); }
+        /// <summary>모두 끝냄. 저장하지 않은 내용이 있으면 먼저 한 번 물음 (ready: 끝내기로 정해진 뒤에 할 일)</summary>
+        public static void Quit(Action ready = null) { if (Quitting) return; BrowserForm.Leaving(Active, Tabs.ToList(), () => { ready?.Invoke(); QuitNow(); }, true, "끝내기"); }
+        public static Task<bool> MayQuit() { var r = new TaskCompletionSource<bool>(); BrowserForm.Leaving(Active, Tabs.ToList(), () => r.TrySetResult(true), true, "끝내기", () => r.TrySetResult(false)); return r.Task; }
+        public static void QuitNow() { if (Quitting) return; Quitting = true; SaveLast(); foreach (var w in Windows.ToList()) w.Close(); if (Windows.Count == 0) Finish(); }
         /// <summary>실행 인자(실험 스위치)를 적용하려고 다시 시작</summary>
-        public static void Restart() { _again = true; Quit(); } static bool _again;
+        public static void Restart() => Quit(() => _again = true); static bool _again;
+        // ── Windows 가 끝날 때: 창마다 소식이 오고 창이 하나씩 닫히므로, 다 있을 때 한 번만 저장하고 다시는 쓰지 않음 ──
+        static bool _ended;
+        /// <summary>끝내도 되는지 물어 옴: 언제나 됨 (기다리게 하지 않음). 취소될 수 있으니 여기서는 저장만</summary>
+        public static bool QueryEnd() { if (!_ended && !Quitting) { SaveLast(); _dirty = true; } return true; }
+        /// <summary>정말 끝남 (또는 취소됨)</summary>
+        public static void EndSession(bool yes) { if (!yes) { _dirty = true; return; } if (_ended || Quitting) return; _ended = Quitting = true; SaveLast(); try { foreach (var p in Profile.All) p.Save(); Downloads.Save(); SaveStats(); } catch (Exception ex) { Kit.Log("끝낼 때 저장: " + ex.Message); } }
         static async void Finish()
         {
             foreach (var p in Profile.All) { try { if (Opts.Num("history.days") > 0) p.History.Trim(Opts.Int("history.days")); } catch { } p.Save(); } Downloads.Save(); SaveStats(); foreach (var s in FolderServer.All.ToList()) s.Dispose();
-            try { await ClearOnExit(); } catch (Exception ex) { Kit.Log("끌 때 지우기: " + ex.Message); } if (_again) try { _mx?.ReleaseMutex(); _mx?.Dispose(); } catch { } if (_again) try { Process.Start(new ProcessStartInfo(Kit.ExePath, Paths.Overridden ? "--data " + Kit.Quote(Paths.Data) : "") { UseShellExecute = false }); } catch (Exception ex) { Kit.Log("다시 시작: " + ex.Message); } if (!_again) Upd.AtExit(); _ctx?.ExitThread();
+            try { await ClearOnExit(); } catch (Exception ex) { Kit.Log("끌 때 지우기: " + ex.Message); } if (_again) try { _mx?.ReleaseMutex(); _mx?.Dispose(); } catch { } if (_again) try { Process.Start(new ProcessStartInfo(Kit.ExePath, Paths.Overridden ? "--data " + Kit.Quote(Paths.Data) : "") { UseShellExecute = false }); } catch (Exception ex) { Kit.Log("다시 시작: " + ex.Message); } if (!_again && !_ended) Upd.AtExit(); _ctx?.ExitThread();
         }
         /// <summary>설정에서 고른 것을 끌 때마다 지움 (history cookies cache …)</summary>
         static async Task ClearOnExit() { var w = Opts.Words("clear.exit"); if (w.Count == 0) return; if (w.Contains("history")) foreach (var p in Profile.All) p.History.Clear(0, 1e15); if (w.Contains("downloads")) { Downloads.All.Clear(); Paths.Write(Path.Combine(Paths.Data, "downloads.json"), "{}"); } if (Web.Env == null) return; if (w.Contains("cookies") || w.Contains("cache")) await Cleaner.Run(w.Where(x => x == "cookies" || x == "cache").ToList(), 0); }
@@ -74,6 +83,8 @@ namespace ConNet
         static string SesF => Path.Combine(Paths.Data, "session.json"); public static bool Crashed, Updated;   // Updated: 새 버전을 설치하며 꺼진 것 (고장이 아님)
         public static Dictionary<string, object> Pack() => MiniJson.O("v", 1, "ver", Kit.Version, "clean", false, "t", J.Now, "windows", J.List(Windows.Where(w => !w.Private && !w.Small && w.Tabs.Count > 0).Select(w => (object)w.Pack())));
         public static void SaveSession(bool clean, bool keep = false) { if (_restoring) return; var d = keep ? Paths.ReadJson(SesF) : Pack(); d["clean"] = clean; if (!keep && d.L("windows").Count == 0 && !clean) return; Paths.Write(SesF, MiniJson.Write(d)); }
+        /// <summary>끝낼 때 한 번. 남길 창이 없으면(비공개 창 · 팝업만) 앞서 저장한 것을 지우지 않음</summary>
+        static void SaveLast() => SaveSession(true, !Windows.Any(w => !w.Private && !w.Small && w.Tabs.Count > 0));
         static bool _restoring;
         static bool Restore()
         {

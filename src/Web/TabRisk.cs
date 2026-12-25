@@ -21,6 +21,11 @@ namespace ConNet
         public bool UnsafeOnce => Unsafe != null && Unsafe == _once; public bool UnsafeKept => Unsafe != null && !Private && Unsafe != _once;
         string Judge(string key, string print, string kind, out Risk by) { by = _once?.Key == key ? _once : null; if (by != null && Risks.Judge(by, print, kind) == "ok") return "ok"; by = Allowed.Get(key); return Risks.Judge(by, print, kind); }
 
+        /// <summary>보이지 않는 엔진(다시 받기)용: 사용자가 이미 허용한 주소 · 인증서 · 문제일 때만</summary>
+        public static void CertFor(Risks allowed, CoreWebView2ServerCertificateErrorDetectedEventArgs e)
+        {
+            e.Action = CoreWebView2ServerCertificateErrorAction.Cancel; try { string h = Urls.Host(e.RequestUri), key = Risks.KeyOf(e.RequestUri), sha, kind; using (var c = e.ServerCertificate.ToX509Certificate2()) { sha = NowWeb.PrintOf(c.RawData); kind = Risks.KindOf(e.ErrorStatus.ToString(), c, h, DateTime.Now); } if (sha.Length == 64 && key.Length > 0 && (Risks.Judge(allowed?.Get(key), sha, kind) == "ok" || Urls.IsLocal(h) && NowWeb.Judge(NowWeb.KeyOf(e.RequestUri), sha, false) == "ok")) e.Action = CoreWebView2ServerCertificateErrorAction.AlwaysAllow; } catch (Exception ex) { Kit.Log("인증서 읽기: " + ex.Message); }
+        }
         void OnCert(object o, CoreWebView2ServerCertificateErrorDetectedEventArgs e)
         {
             // 언제나 막는 것이 기본. 사용자가 허용한 바로 그 주소 · 그 인증서 · 그 문제일 때만 엶 (페이지 안의 틀 · 그림이 다른 주소면 그 주소로 따로 봄)

@@ -20,7 +20,7 @@ namespace ConNet
             if (_told || Updater.Pending == null || App.Active == null || GameMode.Active) return; _told = true;
             App.Active.Toast(I18n.F("ConNet {0} 을 받아 두었습니다", Updater.Pending.VerText), I18n.T("달라진 점 보기"), Open);
         }
-        public static void Open() { var w = App.Active; if (w != null) App.Post(() => UpdateForm.Open(w, () => { _now = true; Kit.Set("session.keep", true); App.Quit(); })); }
+        public static void Open() { var w = App.Active; UpdateForm.Ready = App.MayQuit; if (w != null) App.Post(() => UpdateForm.Open(w, () => { _now = true; Kit.Set("session.keep", true); App.QuitNow(); })); }
         /// <summary>마지막 창이 닫힌 뒤: 받아 둔 새 버전이 있으면 조용히 설치</summary>
         public static void AtExit() { if (_now || App.Quiet || Updater.Pending == null || !Updater.AutoInstall) return; Updater.ApplyPending(false); }
         /// <summary>업데이트하려고 껐다 켠 것이면 한 번만 참 (설정과 상관없이 탭을 되살림)</summary>

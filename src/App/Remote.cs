@@ -32,7 +32,7 @@ namespace ConNet
                 case "shield": { var p = (t?.Profile ?? Profile.All[0]).Sites; string s = Psl.Site(q.S("site").Contains("/") ? Urls.Host(q.S("site")) : q.S("site").ToLowerInvariant()); if (s.Length == 0) return Err("site"); if (q.S("on").Length > 0) p.Set(s, "shield", q.S("on") == "default" ? null : q.S("on")); Tab.Rev++; ok["site"] = s; ok["shield"] = p.Shield(s); return ok; }
                 case "bookmark": { if (!Urls.IsWeb(q.S("url"))) return Err("bad url"); var m = (w?.Profile ?? Profile.All[0]).Marks.Add(Bookmarks.Other, q.S("title").Length > 0 ? q.S("title") : Urls.Pretty(q.S("url")), q.S("url")); ok["id"] = m.Id; return ok; }
                 case "nowapps": { if (q.B("network")) await NowWeb.Search(); var here = await Task.Run(() => NowWeb.Scan()); NowWeb.Local = here; ok["here"] = J.List(here.Select(x => (object)x.Json())); ok["network"] = J.List(NowWeb.Lan.Concat(NowWeb.Own()).Select(x => (object)x.Json())); return ok; }
-                case "act": if (w == null || !Actions.Run(w, q.S("id"), q.S("arg"))) return Err("unknown action"); return ok; case "quit": App.Post(App.Quit); return ok; case "ping": return ok;
+                case "act": if (w == null || !Actions.Run(w, q.S("id"), q.S("arg"))) return Err("unknown action"); return ok; case "quit": App.Post(() => { if (App.Quiet && !q.B("ask")) App.QuitNow(); else App.Quit(); }); return ok; case "ping": return ok;
                 default: return Test != null ? await Test(q) : Err("unknown command");
             }
         }

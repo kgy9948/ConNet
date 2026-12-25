@@ -67,11 +67,12 @@ namespace ConNet
             int id = m.Msg; if (id == 0x0003 || id == 0x0047) { base.WndProc(ref m); try { _t.C?.NotifyParentWindowPositionChanged(); } catch { } return; } if (id == 0x84 && _t.Floating && !_t.Float.Site) { m.Result = (IntPtr)(-1); return; } if (_c == null) { base.WndProc(ref m); return; }
             if (id == 0x245 || id == 0x246 || id == 0x247 || id == 0x24C) { uint pid = (uint)((long)m.WParam & 0xFFFF); if (Read(pid, out var i)) { Hands.Pointer(id, i); m.Result = IntPtr.Zero; return; } }
             if (id == 0x20 && ((long)m.LParam & 0xFFFF) == 1) { Pointer.Show(); m.Result = (IntPtr)1; return; }
+            if (id == 0x20B || id == 0x20C || id == 0x20D) { if (id != 0x20C && !Hands.Mine) { _t.Win?.Used(false); bool next = ((long)m.WParam >> 16 & 0xFFFF) == 2; App.Post(() => { if (_t.Closed) return; if (next) { if (_t.CanNext) _t.Forward(); } else if (_t.CanBack) _t.Back(); }); } m.Result = (IntPtr)1; return; }   // 마우스의 이전 · 다음: 새 탭 화면 · 내부 페이지까지 이어지는 우리 기록으로
             if (id >= 0x200 && id <= 0x20E)
             {
                 if ((GetMessageExtraInfo().ToInt64() & 0xFFFFFF00) == 0xFF515700) { m.Result = IntPtr.Zero; return; }   // 손가락이 만들어 낸 마우스 소식 (이미 포인터로 넘김)
                 int w = (int)((long)m.WParam & 0xFFFF), hi = (short)(((long)m.WParam >> 16) & 0xFFFF); bool wheel = id == 0x20A || id == 0x20E; var p = L(m.LParam); if (wheel) ScreenToClient(Handle, ref p); if (id != 0x200) { _t.Win?.Used(false); Hands.LastTouch = false; }
-                bool down = id == 0x201 || id == 0x203 || id == 0x204 || id == 0x206 || id == 0x207 || id == 0x209 || id == 0x20B || id == 0x20D; if (down) { Capture = true; _t.Focus(); } if (id == 0x200 && !_track && !PagePointer.Fake) { _track = true; var t = new TME { cb = Marshal.SizeOf(typeof(TME)), fl = 2, h = Handle }; TrackMouseEvent(ref t); }
+                bool down = id == 0x201 || id == 0x203 || id == 0x204 || id == 0x206 || id == 0x207 || id == 0x209 || id == 0x20B || id == 0x20D; if (down) { _t.Touched = true; Capture = true; _t.Focus(); } if (id == 0x200 && !_track && !PagePointer.Fake) { _track = true; var t = new TME { cb = Marshal.SizeOf(typeof(TME)), fl = 2, h = Handle }; TrackMouseEvent(ref t); }
                 Send((CoreWebView2MouseEventKind)id, w, wheel || id >= 0x20B && id <= 0x20D ? unchecked((uint)hi) : 0, p); if (id == 0x200) Pointer.Moved(p); if ((id == 0x202 || id == 0x205 || id == 0x208 || id == 0x20C) && (w & 0x73) == 0) Capture = false; m.Result = id >= 0x20B && id <= 0x20D ? (IntPtr)1 : IntPtr.Zero; return;
             }
             if (id == 0x2A3) { if (PagePointer.Fake) return; _track = false; Send(CoreWebView2MouseEventKind.Leave, 0, 0, Point.Empty); return; } base.WndProc(ref m);
@@ -90,7 +91,7 @@ namespace ConNet
         /// <summary>cancel: 우리가 가져가므로 페이지는 없던 일로</summary>
         public void Forward(int msg, Ptr r, bool cancel = false)
         {
-            if (_c == null) return; var p = r.P; try
+            if (_c == null) return; if (msg == 0x246) _t.Touched = true; var p = r.P; try
             {
                 var i = Web.Env.CreateCoreWebView2PointerInfo(); Point C(Point q) { ScreenToClient(Handle, ref q); return q; } Rectangle Q(RC c) { var a = C(new Point(c.l, c.t)); return new Rectangle(a.X, a.Y, c.r - c.l, c.b - c.t); }
                 i.PointerKind = p.type; i.PointerId = p.id; i.FrameId = p.frame; i.PointerFlags = cancel ? (p.flags & ~0x26u) | 0x48000u : p.flags; if (p.dev != IntPtr.Zero && GetPointerDeviceRects(p.dev, out var a1, out var b1)) { i.PointerDeviceRect = a1.R; i.DisplayRect = b1.R; } else { var s = Screen.FromControl(this).Bounds; i.DisplayRect = s; i.PointerDeviceRect = new Rectangle(0, 0, s.Width * 26, s.Height * 26); }

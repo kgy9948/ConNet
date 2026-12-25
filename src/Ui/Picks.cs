@@ -37,11 +37,15 @@ namespace ConNet
         public void CloseMany(List<Tab> l, int left = 0)
         {
             if (l.Count == 0) return; if (l.Count > 8 && Opts.On("confirm.closemany") && !App.Quiet && !Dialogs.Confirm(this, I18n.F("탭 {0}개를 닫을까요?", l.Count), "닫기", "취소")) return;
-            l = Tabs.Where(l.Contains).ToList(); int n = l.Count; var cur = Cur; string set = _set = Guid.NewGuid().ToString("N").Substring(0, 8); _setCur = cur; Strip.Sel.Clear(); PicksChanged();
+            Leaving(this, l, () => CloseSet(l, left), l.Count > 1);
+        }
+        void CloseSet(List<Tab> l, int left)
+        {
+            l = Tabs.Where(l.Contains).ToList(); if (l.Count == 0) return; int n = l.Count; var cur = Cur; string set = _set = Guid.NewGuid().ToString("N").Substring(0, 8); _setCur = cur; Strip.Sel.Clear(); PicksChanged();
             try
             {
                 // 지금 탭은 마지막에: 닫을 탭을 하나씩 차례로 띄우지 않게
-                foreach (var t in l.Where(x => x != cur)) CloseTab(t); if (l.Contains(cur)) { if (Tabs.Count == 1 && Shuts(cur)) Bury(cur); CloseTab(cur); }
+                foreach (var t in l.Where(x => x != cur)) CloseNow(t); if (l.Contains(cur)) { if (Tabs.Count == 1 && Shuts(cur)) Bury(cur); CloseNow(cur); }
             }
             finally { _set = ""; _setCur = null; }
             if (IsDisposed || Tabs.Count == 0) return; string s = I18n.F("탭 {0}개를 닫았습니다", n) + (left > 0 ? "\n" + I18n.F("고정한 탭 {0}개는 남겨 두었습니다", left) : ""); var d = App.Closed.LastOrDefault(x => x.S("set") == set); if (d == null) Toast(s); else Toast(s, I18n.T("되돌리기"), () => { if (App.Closed.Contains(d)) Reopen(d); });

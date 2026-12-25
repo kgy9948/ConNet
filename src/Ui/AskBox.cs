@@ -8,7 +8,7 @@ using NowKit;
 
 namespace ConNet
 {
-    public sealed class PageAsk { public CoreWebView2ScriptDialogKind Kind; public string Host, Text, Def; public Action<bool, string> Done; public int Count; }
+    public sealed class PageAsk { public CoreWebView2ScriptDialogKind Kind; public string Host, Text, Def; public Action<bool, string> Done; public int Count; public bool Leave; /* 우리가 묻는 것: 이 탭을 닫을까요 */ }
     public sealed partial class Tab
     {
         public PageAsk Ask; int _asks; DateTime _askAt; bool _noAsk;
@@ -34,12 +34,12 @@ namespace ConNet
         int _th; const TextFormatFlags Wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl | TextFormatFlags.ExpandTabs;
         void Lay()
         {
-            _b.Clear(); int y = Height - D(46), x = Width - D(16); void B(string id, string t, bool m) { int w = Math.Max(D(84), G.W(t, F(13.5, true)) + D(32)); x -= w; _b.Add((new Rectangle(x, y, w, D(34)), id, t, m)); x -= D(8); } bool un = _a.Kind == CoreWebView2ScriptDialogKind.Beforeunload, one = _a.Kind == CoreWebView2ScriptDialogKind.Alert; if (un) { B("no", Tr("머무르기"), true); B("ok", Tr("나가기"), false); } else { B("ok", Tr("확인"), true); if (!one) B("no", Tr("취소"), false); }
+            _b.Clear(); int y = Height - D(46), x = Width - D(16); void B(string id, string t, bool m) { int w = Math.Max(D(84), G.W(t, F(13.5, true)) + D(32)); x -= w; _b.Add((new Rectangle(x, y, w, D(34)), id, t, m)); x -= D(8); } bool un = _a.Kind == CoreWebView2ScriptDialogKind.Beforeunload, one = _a.Kind == CoreWebView2ScriptDialogKind.Alert; if (un) { B("no", Tr("머무르기"), true); B("ok", Tr(_a.Leave ? "닫기" : "나가기"), false); } else { B("ok", Tr("확인"), true); if (!one) B("no", Tr("취소"), false); }
             if (_a.Count > 1) _b.Add((new Rectangle(D(16), y - D(36), Width - D(32), D(28)), "mute", Tr("이 페이지가 더 묻지 못하게 하기"), false)); if (_in.Visible) _in.Bounds = new Rectangle(D(32), D(50) + _th + D(18) + (D(36) - _in.PreferredHeight) / 2, Width - D(64), _in.PreferredHeight);
         }
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (_a == null) return; var g = e.Graphics; var s = S; G.Hq(g); g.Clear(s.Surface); G.Box(g, s.Ctl, new RectangleF(0, 0, Width, Height), 0); G.Fill(g, s.Surface2, new RectangleF(1, 1, Width - 2, D(38)), 0); G.Text(g, _a.Host.Length > 0 ? I18n.F("{0} 의 말", _a.Host) : Tr("이 페이지의 말"), F(13, true), new Rectangle(D(20), 0, Width - D(40), D(39)), s.Text);
+            if (_a == null) return; var g = e.Graphics; var s = S; G.Hq(g); g.Clear(s.Surface); G.Box(g, s.Ctl, new RectangleF(0, 0, Width, Height), 0); G.Fill(g, s.Surface2, new RectangleF(1, 1, Width - 2, D(38)), 0); G.Text(g, _a.Leave ? Tr("탭 닫기") : _a.Host.Length > 0 ? I18n.F("{0} 의 말", _a.Host) : Tr("이 페이지의 말"), F(13, true), new Rectangle(D(20), 0, Width - D(40), D(39)), s.Text);
             TextRenderer.DrawText(g, _a.Text, F(14), new Rectangle(D(20), D(52), Width - D(40), _th + D(4)), s.Text, Wrap | TextFormatFlags.EndEllipsis); if (_in.Visible) G.Box(g, s.Accent, new RectangleF(D(20), D(50) + _th + D(18), Width - D(40), D(36)), D(Math.Min(6, s.Radius)), D(1.5));
             for (int i = 0; i < _b.Count; i++) { var (r, id, t, m) = _b[i]; int rad = D(Math.Min(8, s.Radius)); if (id == "mute") { var c = new Rectangle(r.X + D(4), r.Y + D(6), D(16), D(16)); G.Box(g, s.Ctl, c, D(3)); if (_mute) { G.Fill(g, s.Accent, c, D(3)); G.Icon(g, Ic.Check, 10 * K, c, s.OnAccent); } G.Text(g, t, F(13), new Rectangle(c.Right + D(8), r.Y, r.Width - D(30), r.Height), s.Sub); continue; } if (m) G.Fill(g, i == _hot ? Skin.Mix(s.Accent, s.Text, .12) : s.Accent, r, rad); else { G.Fill(g, i == _hot ? s.Hover : s.Surface, r, rad); G.Box(g, s.Ctl, r, rad); } if (i == _sel && Focused) G.Box(g, s.Text, Rectangle.Inflate(r, D(3), D(3)), rad + D(3), D(1.5)); G.Text(g, t, F(13.5, true), r, m ? s.OnAccent : s.Text, G.Mid); }
         }
