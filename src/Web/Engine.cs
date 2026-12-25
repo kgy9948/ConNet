@@ -60,6 +60,7 @@ namespace ConNet
             if (!Opts.On("gpu")) a.Add("--disable-gpu"); if (!Opts.On("scroll.smooth")) a.Add("--disable-smooth-scrolling");
             if (!Opts.On("preload")) { off.Add("Prerender2"); off.Add("NavigationPredictor"); a.Add("--dns-prefetch-disable"); }
             if (!FlagsOn().ContainsKey("nobfc")) { on.Add("BackForwardCache"); on.Add("BackForwardCacheSize:cache_size/" + KeepPages + "/foreground_cache_size/" + Math.Min(3, KeepPages)); if (KeepPages >= 4) off.Add("BFCachePerformanceManagerPolicy"); }   // 떠난 페이지를 잠깐 그대로 두어 뒤로 · 앞으로가 바로 (WebView2 는 꺼 둔 채로 나옴). 램이 넉넉한 PC 에서는 엔진이 잠깐의 메모리 압박에 모두 버리지 않게 함
+            string al = Langs(Opts.Str("page.langs")); if (al.Length > 0) a.Add("--accept-lang=" + al);
             string px = Opts.Str("proxy").Trim(); if (px.Length > 0 && ProxyOk(px)) a.Add("--proxy-server=" + px);
             foreach (var kv in FlagsOn()) { var f = Flags.First(x => x.Id == kv.Key); string s = string.Format(f.Arg, kv.Value); if (s[0] == '+') on.AddRange(s.Substring(1).Split(',')); else if (s.StartsWith("js:")) js.Add(s.Substring(3)); else if (s.StartsWith("scroll:")) { } else if (s[0] == '-' && s[1] != '-') off.AddRange(s.Substring(1).Split(',')); else a.Add(s); }
             if (Opts.On("labs.on")) foreach (var x in SplitArgs(Opts.Str("args"))) if (BadArg(x) == null) a.Add(x);
@@ -68,6 +69,8 @@ namespace ConNet
         }
         /// <summary>뒤로 가려고 남겨 둘 페이지 수: 메모리 한도가 있거나 램이 적으면 적게. 켤 때 한 번 정함</summary>
         static int KeepPages { get { if (_keep > 0) return _keep; double lim = Opts.Num("ram.soft"), ram = 16; try { ram = new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0; } catch { } return _keep = lim > 0 && lim <= 2048 ? 1 : lim > 0 && lim <= 4096 || ram < 6 ? 2 : lim > 0 && lim <= 8192 || ram < 12 ? 4 : 6; } } static int _keep;
+        /// <summary>사이트에 알려 줄 언어 차례: "ko, en-US" 처럼. 언어 이름 모양만 통과</summary>
+        public static string Langs(string s) => string.Join(",", (s ?? "").Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries).Where(x => System.Text.RegularExpressions.Regex.IsMatch(x, "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$")).Distinct().Take(8));
         /// <summary>프록시 값: [scheme://]host:port 하나만 (공백 · 따옴표로 다른 인자를 끼워 넣지 못하게)</summary>
         public static bool ProxyOk(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, @"^((http|https|socks4|socks5)://)?[A-Za-z0-9.\-\[\]:]+:\d{1,5}$");
 

@@ -1,6 +1,6 @@
 """에뮬레이터 시험 도우미: 앱의 시험용 문(TestDoor, 시험판에만 있음)과 adb"""
 import subprocess, json, time, os, sys, base64
-S = ['adb', '-s', 'emulator-5580']; PK = 'com.namulabs.connet.test'; OUT = os.environ.get('CN_OUT', '.'); H = 'http://10.0.2.2:8767'
+S = ['adb', '-s', os.environ.get('CN_SER', 'emulator-5580')]; PK = 'com.namulabs.connet.test'; OUT = os.environ.get('CN_OUT', '.'); H = 'http://10.0.2.2:8767'
 def adb(*a, t=60, raw=False):
     r = subprocess.run(S + list(a), capture_output=True, timeout=t, env=dict(os.environ, MSYS_NO_PATHCONV='1')); return r.stdout if raw else r.stdout.decode('utf-8', 'replace').strip()
 def sh(c, **k): return adb('shell', c, **k)

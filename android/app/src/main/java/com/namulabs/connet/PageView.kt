@@ -53,7 +53,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         isVerticalScrollBarEnabled = true; overScrollMode = OVER_SCROLL_NEVER; isLongClickable = true; setOnLongClickListener { held() }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.OFF_SCREEN_PRERASTER) && Opts.on("preraster")) WebSettingsCompat.setOffscreenPreRaster(settings, true)
         cookies()?.setAcceptThirdPartyCookies(this, false); webViewClient = Client(); webChromeClient = Chrome()
-        setDownloadListener { u, ua, cd, mime, len -> tab.notPage(); if (!preview) Downloads.offer(tab, u, ua, cd, mime, len) }
+        setDownloadListener { u, ua, cd, mime, len -> tab.notPage(); tab.aim = ""; if (!preview) Downloads.offer(tab, u, ua, cd, mime, len) }
         setFindListener { i, n, done -> Ui.find?.let { if (it.tab == tab) { it.at = if (n == 0) 0 else i + 1; it.n = n; it.done = done } } }
         apply(""); Shield.attach(this)
     }
@@ -162,7 +162,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
             Ui.probe?.invoke("start"); if (dead) return; val t = tab; val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
             setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
-            risk(u); t.fresh(); t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
+            risk(u); t.fresh(); t.halted = false; t.aim = ""; t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
         }
         override fun doUpdateVisitedHistory(v: WebView, u: String, reload: Boolean) { Ui.probe?.invoke("hist"); if (dead) return; val t = tab; if (u != "about:blank") t.url = u; t.canBack = v.canGoBack(); t.canForward = v.canGoForward(); t.stepped(copyBackForwardList().currentIndex); Ui.moved(t, this@PageView); if (!t.hidden && !preview && t.error == null) { val s = v.title?.takeIf { it != u }.orEmpty(); if (!reload) Hist.add(u, s, t.typed); t.walked(this@PageView, u, s, reload) }; if (!preview && !t.newDoc) fixes(); t.typed = false; t.newDoc = false; Browser.touchSession() }
         override fun onPageCommitVisible(v: WebView, u: String) { Ui.probe?.invoke("seen"); Ui.drawn(tab) }
@@ -204,7 +204,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     }
 
     inner class Chrome : WebChromeClient() {
-        override fun onProgressChanged(v: WebView, p: Int) { if (!dead) tab.progress = if (p >= 100 || tab.error?.kind == "ssl" || tab.error?.kind == "http") 100 else maxOf(p, 5) }
+        override fun onProgressChanged(v: WebView, p: Int) { if (!dead) tab.progress = if (p >= 100 || tab.halted || tab.error?.kind == "ssl" || tab.error?.kind == "http") 100 else maxOf(p, 5) }
         override fun onReceivedTitle(v: WebView, s: String?) { if (dead) return; tab.title = if (s == null || s == v.url || s.startsWith("http") && s.length > 60) "" else s; if (!tab.hidden && !preview) { Hist.title(v.url.orEmpty(), tab.title); Trail.title(tab, v.url.orEmpty(), tab.title) }; Browser.touchSession() }
         private var iconOf: Bitmap? = null; private var iconSite = ""
         // 그림이 없는 사이트로 가면 엔진이 앞 사이트의 그림을 다시 알려 옴

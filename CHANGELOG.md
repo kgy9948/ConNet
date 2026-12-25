@@ -1,4 +1,38 @@
 # 바뀐 점
+## 0.9.15 (2026-12-25)
+- PC: Edge 의 설정 같은 엔진 화면이 더는 보이지 않습니다. edge:// 나 chrome:// 주소를 치거나 옛 탭에 남아 있으면 ConNet 의 같은 화면으로 가고, ConNet 에 없는 것은 대신 무엇을 쓰면 되는지 알려 줍니다. 우리 화면의 주소는 connet:// 로 보이며 옛 주소도 그대로 됩니다. 웹 페이지가 스스로 이 화면들을 열 수는 없습니다
+- PC: 창을 최대화하거나 최소화했다가 되돌릴 때마다 창이 조금씩 길어지던 것을 고쳤습니다. 최대화한 채 최소화하고 꺼도 다음에 최대화로 열립니다
+- PC: 모든 사용자용으로, 또는 직접 고른 폴더에 설치한 ConNet 을 앱 안에서 업데이트하면 다른 폴더에 하나 더 설치되던 것을 고쳤습니다. 받다가 멈추면 스스로 한 번 다시 받고, 받은 파일이 맞는지도 확인합니다
+- PC: 끊긴 내려받기가 "받는 중" 으로 여러 줄 남던 것, 엔진이 멈추면 남은 시간이 끝없이 늘던 것, 받는 동안 도구 막대의 단추가 가끔 안 눌리던 것을 고쳤습니다. 두 번째 파일을 받아도 되는지 묻는 동안 페이지가 오류 화면으로 바뀌던 것도 고쳤습니다
+- PC: 업데이트하느라 꺼진 내려받기는 다시 켜지면 처음부터 다시 받습니다
+- PC, 휴대폰: 사이트가 대답할 때까지 가려는 주소를 보여 주고, 멈춰도 남겨 둡니다. 새로 고침을 누르면 그 주소로 다시 갑니다
+- PC: 북마크를 뒤에서 열어도 바로 읽습니다. 뒤에서 열 때 보던 탭이 밀려나지 않습니다
+- PC: 지도나 그림판처럼 오른쪽 단추를 스스로 쓰는 페이지에서는 마우스 제스처가 끼어들지 않습니다. 사이트마다 끌 수도 있습니다. 글을 쓰는 칸에서는 Ctrl+G 같은 몇 가지 글쇠를 페이지에 양보합니다
+- PC: 쪽지를 쓰는 중에 페이지가 다 열려도 쪽지가 갈라지지 않습니다. 비공개 창에서 쓴 쪽지는 저장하지 않습니다
+- PC: 사이트마다 정한 크기가 처음부터 적용됩니다
+- PC: 설정 찾기가 화면 이름과 흔한 말(다크, 캐시, 카메라 …)도 찾습니다. 사이트에 알려 줄 언어를 정할 수 있습니다
+- PC: 옆 칸의 탭 목록과 열어 둔 북마크 화면이 바로 따라 바뀝니다. 방문 경로를 꺼도 유튜브처럼 주소만 바뀌는 이동이 기록에 남습니다
+- PC: 팝업 창에서 연 새 탭은 보통 창에 열립니다. 뒤에서 대답을 기다리는 탭에는 표시가 붙고, 다시 대답하는 페이지의 "대답하지 않습니다" 알림은 사라집니다
+- PC: 나란히 놓은 새 탭 두 개, ConNet 모양의 왼쪽 옆 칸, 나무 모양 탭 옮기기, 최대화한 창의 맨 위에서 탭 누르기, 아주 좁은 창의 탭 단추, 어두운 모양의 스크롤 막대, 주소의 벌어진 글자 사이를 바로잡았습니다
+- 휴대폰: 쓰던 글이 있는 탭을 닫으면 먼저 묻습니다
+
+---
+- PC: engine pages such as Edge's settings no longer appear. If you type an edge:// or chrome:// address, or an old tab still has one, you get the same page of ConNet, and where ConNet has none it tells you what to use instead. Our own pages show as connet://; old addresses keep working. Web pages cannot open these pages by themselves
+- PC: the window grew a little every time it came back from maximised or minimised. Fixed. A window that was maximised and then minimised when you quit opens maximised again
+- PC: updating from inside a ConNet installed for all users or in a folder of your choice installed a second copy elsewhere. Fixed. A stalled update download is tried once more, and the file is checked before use
+- PC: a broken download left several rows "running", the remaining time kept growing after the engine stopped, and toolbar buttons sometimes missed clicks during a download. Fixed. A page no longer turns into an error page while ConNet asks whether it may download a second file
+- PC: downloads interrupted by an update start again from the beginning afterwards
+- PC, phone: the address you are going to is shown until the site answers and stays after you stop. Reload tries it again
+- PC: bookmarks opened in the background load right away, and the tab you are viewing is no longer pushed out of sight
+- PC: mouse gestures no longer interfere on pages that use the right button themselves, such as maps and drawing apps, and can be turned off per site. While you write in a page, a few keys such as Ctrl+G go to the page
+- PC: a note you are writing is no longer split when the page finishes loading. Notes written in a private window are not saved
+- PC: the zoom you set for a site applies from the start
+- PC: the settings search also finds pages and common words (dark, cache, camera …). You can set the languages websites are told
+- PC: the tab list in the side panel and an open bookmarks page update right away. With the visit trail off, moves that only change the address, as on YouTube, are kept in the history
+- PC: new tabs opened from a pop-up go to a normal window. A tab waiting for an answer in the background is marked, and the "not responding" notice goes away when the page responds again
+- PC: fixed two new tabs side by side, the left side panel in the ConNet style, moving tabs in the tree, clicking tabs at the very top of a maximised window, tab buttons in very narrow windows, scroll bars in dark mode and gaps in the address
+- Phone: closing a tab with something you typed asks first
+
 ## 0.9.14 (2026-12-25)
 - PC: Windows 를 끄거나 다시 시작할 때 창이 여러 개면 마지막 창의 탭만 남던 것을 고쳤습니다. 이제 모든 창의 탭이 남습니다
 - PC: 쓰던 글이 있는 탭을 닫으면 먼저 묻습니다. 탭 여러 개, 창, 끝내기, 업데이트에서도 한 번만 묻고, 쓰던 것이 없는 페이지는 그대로 바로 닫힙니다. 쓰던 탭은 저절로 재우거나 메모리에서 내리지도 않습니다

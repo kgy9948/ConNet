@@ -33,10 +33,10 @@ namespace ConNet
             I18n.Init(Opts.Str("lang")); Ui = new Control(); var _h = Ui.Handle; Skin.Load(); Downloads.Load(); DevRules.Load(); LoadStats(); Tab.TotalBlocked = (long)_stat.N("blocked"); ListStore.Ready += () => Post(() => { Tab.Rev++; foreach (var w in Windows) w.ListsChanged(); }); ListStore.Start(); NowWeb.Changed += () => { foreach (var w in Windows) { if (w.StartV.Visible) w.StartV.Invalidate(); foreach (var t in w.Tabs.Where(x => x.Inside && x.C != null && x.Url.StartsWith("now://nowapps"))) Bridge.Push(t, "now", null); } };
             _ctx = new ApplicationContext(); Opts.Changed += OnOpt; Opts.Changed += k => { if (k.StartsWith("snd.")) Sound.Again(); }; Skin.Changed += () => { foreach (var w in Windows.ToList()) w.SkinChanged(); }; GameMode.Changed += () => { foreach (var w in Windows) w.GameChanged(); foreach (var f in FloatWin.All.ToList()) f.Game(GameMode.Active); };
             Downloads.Done += d => { Active?.DownloadDone(d); }; Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) => { if (e.Category == Microsoft.Win32.UserPreferenceCategory.General) Post(Skin.SystemChanged); }; System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (s, e) => { if (e.IsAvailable) Post(async () => { await Task.Delay(1500); foreach (var t in Tabs.Where(x => x.Offline && x.Notice?.Kind == "error").ToList()) t.Reload0(); }); };
-            bool any = !priv && Restore(); if (urls.Count > 0 || !any) { var w = any && !priv ? Active : NewWindow(Profile.All[0], priv, null, false); if (urls.Count > 0) foreach (var u in urls) w.Open(u, null, true); else if (w.Tabs.Count == 0) StartTabs(w); w.ShowSoon(); }
+            bool any = !priv && Restore(); Post(Downloads.Again); if (urls.Count > 0 || !any) { var w = any && !priv ? Active : NewWindow(Profile.All[0], priv, null, false); if (urls.Count > 0) foreach (var u in urls) w.Open(u, null, true); else if (w.Tabs.Count == 0) StartTabs(w); w.ShowSoon(); }
             if (!Opts.On("firstrun.done") && !priv && urls.Count == 0) { var c0 = Active?.Cur; if (c0 != null && c0.IsStart) c0.Go("now://welcome"); else Active?.Open("now://welcome", null, true); } StartMs = Up.Elapsed.TotalMilliseconds; Governor.Start(); Listen(); Sync.Start(); Application.Run(_ctx); Sync.Stop();
         }
-        static void StartTabs(BrowserForm w) { if (Opts.Str("start.mode") == "pages") foreach (var u in Opts.Str("start.pages").Split('\n').Select(x => Urls.FromInput(x)).Where(x => x != null).Take(30)) w.Open(u, null, w.Tabs.Count == 0); if (w.Tabs.Count == 0) w.Open(Tab.Start, null, true); }
+        static void StartTabs(BrowserForm w) { if (Opts.Str("start.mode") == "pages") foreach (var u in Opts.Str("start.pages").Split('\n').Select(x => Urls.FromInput(x)).Where(x => x != null).Take(30)) w.Open(u, null, w.Tabs.Count == 0, null, true); if (w.Tabs.Count == 0) w.Open(Tab.Start, null, true); }
         public static void Post(Action a) { try { Ui.BeginInvoke(a); } catch { } }
         static void OnOpt(string k)
         {
@@ -49,7 +49,7 @@ namespace ConNet
         public static void WindowGone(BrowserForm w)
         {
             if (Windows.Count == 1 && !Quitting) { Quitting = true; SaveLast(); } Windows.Remove(w); if (!Quitting && !w.Private) { _dirty = true; }
-            w.Dispose0(); if (Windows.Count == 0) Finish();
+            w.Dispose0(); if (!Windows.Any(x => x.Private)) BrowserForm.PrivateNotes = null; if (Windows.Count == 0) Finish();
         }
         /// <summary>모두 끝냄. 저장하지 않은 내용이 있으면 먼저 한 번 물음 (ready: 끝내기로 정해진 뒤에 할 일)</summary>
         public static void Quit(Action ready = null) { if (Quitting) return; BrowserForm.Leaving(Active, Tabs.ToList(), () => { ready?.Invoke(); QuitNow(); }, true, "끝내기"); }
@@ -71,7 +71,7 @@ namespace ConNet
         /// <summary>설정에서 고른 것을 끌 때마다 지움 (history cookies cache …)</summary>
         static async Task ClearOnExit() { var w = Opts.Words("clear.exit"); if (w.Count == 0) return; if (w.Contains("history")) foreach (var p in Profile.All) p.History.Clear(0, 1e15); if (w.Contains("downloads")) { Downloads.All.Clear(); Paths.Write(Path.Combine(Paths.Data, "downloads.json"), "{}"); } if (Web.Env == null) return; if (w.Contains("cookies") || w.Contains("cache")) await Cleaner.Run(w.Where(x => x == "cookies" || x == "cache").ToList(), 0); }
         /// <summary>엔진 본체가 죽음: 모든 탭을 내려 두고 보이는 것만 다시 만듦</summary>
-        static DateTime _died; public static void EngineDied() { if ((DateTime.UtcNow - _died).TotalSeconds < 2) return; _died = DateTime.UtcNow; Post(() => { Web.Kill(); foreach (var t in Tabs) t.DropShelf(); foreach (var t in Tabs.Concat(Windows.SelectMany(w => new[] { w.Side.WebTab, w.PeekV.T })).Where(x => x?.C != null).ToList()) try { t.Discard(); } catch (Exception ex) { Kit.Log("엔진 정리: " + ex.Message); } foreach (var w in Windows.ToList()) { w.Toast(I18n.T("웹 엔진이 멈춰 다시 시작했습니다")); w.WakeShown(); } }); }
+        static DateTime _died; public static void EngineDied() { if ((DateTime.UtcNow - _died).TotalSeconds < 2) return; _died = DateTime.UtcNow; Post(() => { Web.Kill(); Downloads.EngineGone(); foreach (var t in Tabs) t.DropShelf(); foreach (var t in Tabs.Concat(Windows.SelectMany(w => new[] { w.Side.WebTab, w.PeekV.T })).Where(x => x?.C != null).ToList()) try { t.Discard(); } catch (Exception ex) { Kit.Log("엔진 정리: " + ex.Message); } foreach (var w in Windows.ToList()) { w.Toast(I18n.T("웹 엔진이 멈춰 다시 시작했습니다")); w.WakeShown(); } }); }
 
         // ── 통계 ──
         static Dictionary<string, object> _stat = new Dictionary<string, object>(); static string StatF => Path.Combine(Paths.Data, "stats.json"); static void LoadStats() => _stat = Paths.ReadJson(StatF); public static double Since => _stat.N("since", J.Now);

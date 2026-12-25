@@ -62,11 +62,11 @@ namespace ConNet
     public sealed class Notes
     {
         readonly string _p; public readonly List<Note> All = new List<Note>(); bool _dirty;
-        public Notes(string p) { _p = p; foreach (var o in Paths.ReadJson(p).Objs("notes")) All.Add(new Note { Id = o.S("id"), Url = o.ContainsKey("u") ? o.S("u") : null, Text = o.S("t"), Mod = o.N("m") }); }
+        public Notes(string p) { _p = p; if (p != null) foreach (var o in Paths.ReadJson(p).Objs("notes")) All.Add(new Note { Id = o.S("id"), Url = o.ContainsKey("u") ? o.S("u") : null, Text = o.S("t"), Mod = o.N("m") }); }
         public Note For(string url) => All.FirstOrDefault(n => n.Url == url);
         public Note Put(string id, string url, string text) { var n = All.FirstOrDefault(x => x.Id == id); if (n == null) All.Insert(0, n = new Note { Id = Guid.NewGuid().ToString("N").Substring(0, 12), Url = url }); n.Text = text.Length > 200000 ? text.Substring(0, 200000) : text; n.Mod = J.Now; _dirty = true; return n; }
         public void Remove(string id) { All.RemoveAll(n => n.Id == id); _dirty = true; }
-        public void Save() { if (_dirty && Paths.Write(_p, MiniJson.Write(MiniJson.O("notes", J.List(All.Where(n => n.Text.Trim().Length > 0).Select(n => { var d = MiniJson.O("id", n.Id, "t", n.Text, "m", n.Mod); if (n.Url != null) d["u"] = n.Url; return (object)d; })))))) _dirty = false; }
+        public void Save() { if (_p != null && _dirty && Paths.Write(_p, MiniJson.Write(MiniJson.O("notes", J.List(All.Where(n => n.Text.Trim().Length > 0).Select(n => { var d = MiniJson.O("id", n.Id, "t", n.Text, "m", n.Mod); if (n.Url != null) d["u"] = n.Url; return (object)d; })))))) _dirty = false; }
     }
 
     /// <summary>사이트 아이콘: 호스트마다 32px PNG 하나</summary>

@@ -1,0 +1,23 @@
+"""엔진(Edge)의 화면 대신 우리 화면: 주소 칸 · 링크 · 북마크 · 지난 세션 · 명령줄, connet:// 로 보이기, 페이지가 스스로 우리 화면을 열지 못함"""
+from win import *
+H = 'text/html; charset=utf-8'
+P = {'/a': (H, '<!doctype html><title>A</title><a id=e href="edge://settings/">e</a> <a id=c href="connet://settings">c</a> <a id=n href="now://passwords">n</a> <a id=m href="microsoft-edge:https://example.invalid/x">m</a> <a id=v href="view-source:edge://settings">v</a>'), '/b': (H, '<title>B</title>b')}
+s = Site(P); U = lambda: b.cur()['u']; A = lambda: b.cmd('t.aim'); SEC = lambda: b.ev("[...document.querySelectorAll('details')].filter(d=>d.open).map(d=>d.dataset.s).join()")
+d = os.path.join(TMP, 'own'); shutil.rmtree(d, ignore_errors=True); os.makedirs(d); json.dump({'firstrun.done': True, 'boot.anim': False, 'lists.auto': False, 'lang': 'ko', 'theme': 'light', 'game': 'off', 'start.mode': 'session'}, open(d + '/settings.json', 'w'))
+json.dump({'v': 1, 'ver': '0.9.14', 'clean': True, 't': 0, 'windows': [{'x': 40, 'y': 40, 'w': 1200, 'h': 800, 'profile': 'main', 'cur': 1, 'tabs': [{'u': s.a + '/a', 't': 'A'}, {'u': 'edge://settings/', 't': 'edge://settings', 'past': [['edge://gpu', 'x'], [s.a + '/b', 'B']]}, {'u': 'edge://extensions/', 't': 'edge://extensions'}]}]}, open(d + '/session.json', 'w', encoding='utf-8'))
+b = Browser('own', fresh=False); b.until(lambda: len(b.st()['tabs']) == 3, 10); time.sleep(1.2); ok([t['u'] for t in b.st()['tabs']] == [s.a + '/a', 'now://settings', 'now://extensions'] and b.cur()['t'] == '설정', '지난 세션의 edge:// 탭은 우리 화면으로', [(t['u'], t['t']) for t in b.st()['tabs']]); ok(A()['shown'] == 'now://settings' and b.cmd('t.sug')['ok'], '주소'); b.shot('own_settings.png')
+def typ(x): b.cmd('t.type', s=x); b.cmd('t.enter'); time.sleep(1.3)
+for x, want, sec in (('edge://settings/languages', 'now://settings/page', 'page'), ('edge://settings/downloads', 'now://settings/dl', 'dl'), ('chrome://history', 'now://history', None), ('connet://look', 'now://look', None), ('now://look', 'now://look', None), ('edge://net-export', 'now://engine/net-export', None), ('edge://surf', 'now://engine/surf', None)):
+    typ(x); ok(U() == want and (sec is None or SEC() == sec), x + ' → ' + want, (U(), SEC() if sec else ''))
+b.shot('own_surf.png'); typ('edge://gpu'); r = b.ev("document.getElementById('main').innerText"); ok('진단' in r and '개발' in r, '진단 화면은 설명과 갈 곳만', r[:120]); b.shot('own_gpu.png')
+b.cmd('act', id='copyurl'); ok(b.st()['copy'].startswith('connet://engine/gpu'), '주소 복사도 connet://', b.st()['copy']); b.cmd('t.key', k='Ctrl+L'); time.sleep(.3); ok(b.cmd('t.sug')['text'].startswith('connet://engine/gpu'), '주소 칸을 누르면 connet://', b.cmd('t.sug')['text']); b.cmd('t.sug', k='Escape'); b.cmd('t.sug', k='Escape')
+typ('connet://dev'); b.ev("[...document.querySelectorAll('.chips button')].find(x=>x.textContent==='gpu').click()"); time.sleep(3.5); r = b.ev('location.href'); ok(r.startswith('edge://gpu') and U() == 'now://engine/gpu' and b.cur()['t'] == '브라우저 화면', '개발 화면에서 눌러야 엔진 진단이 열림, 이름은 우리 것', (r, U(), b.cur()['t'])); typ('connet://about'); ok(b.ev('location.href').startswith('https://connet.internal'), '다시 우리 화면으로')
+# 페이지가 스스로 열지 못함
+b.cmd('select', tab=b.st()['tabs'][0]['id']); b.until(lambda: b.cur()['s'] == 'Live' and not b.cur()['load']); time.sleep(.6); n = len(b.st()['tabs'])
+for q, what in (("document.getElementById('%s').click()" % i, '링크 ' + i) for i in 'ecnv'): b.ev(q, g=True); time.sleep(.6); ok(U() == s.a + '/a' and len(b.st()['tabs']) == n, what + ': 아무 데도 가지 않음', (U(), len(b.st()['tabs'])))
+for q in ("window.open('edge://settings')", "window.open('now://passwords')", "location.href='connet://passwords'", "location.href='https://connet.internal/index.html#passwords'", "document.body.innerHTML+='<iframe src=\"https://connet.internal/index.html#passwords\"></iframe><iframe src=\"edge://settings\"></iframe>'"):
+    b.ev(q + ';1', g=True); time.sleep(.9); t = b.st()['tabs']; ok(b.cur()['u'] in (s.a + '/a', 'about:blank') and not any(x['u'].startswith('now://') and x['u'] not in ('now://extensions', 'now://about') for x in t), '페이지에서 ' + q[:34], [x['u'] for x in t]); [b.cmd('close', tab=x['id']) for x in t if x['u'] == 'about:blank']; time.sleep(.3)
+b.cmd('select', tab=b.st()['tabs'][0]['id']); b.go(s.a + '/a'); b.ev("m.click()", g=True); time.sleep(.8); ok(any('example.invalid' in x['t'] for x in b.cur()['bars']), 'microsoft-edge: 링크는 묻고 이 브라우저에서', b.cur()['bars'])
+# 북마크 · 명령줄
+b.cmd('open', urls=['edge://favorites']); time.sleep(1); ok(U() == 'now://bookmarks', '명령줄 · 다른 앱에서 연 주소', U()); b.cmd('open', urls=['connet://keys']); time.sleep(1); ok(U() == 'now://keys', 'connet:// 로 열기', U())
+print('exit', b.quit(), OK); sys.exit(OK[1])

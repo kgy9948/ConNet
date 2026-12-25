@@ -26,9 +26,10 @@ namespace ConNet
         }
         async void WordsSoon(string u) { await Task.Delay(2000); if (_closed || C == null || NoHash(Url) != u || !Trails) return; if (await Mine("document.body?document.body.innerText.slice(0,40000):''") is string s && Opts.On("path.words")) try { Profile.History.Words(u, s); } catch { } }
         /// <summary>페이지를 새로 읽지 않고 주소만 바꾸는 사이트(유튜브 등)의 이동도 한 걸음으로</summary>
+        string _softWas = "";   // 기록에 마지막으로 적은 주소 (방문 경로를 끈 때에도)
         async void SoftMove(int was, int n0, int at, int n1)
         {
-            if (Loading || !Trails || Node.Length == 0 || NoHash(Url) == NodeUrl) return; if (at == was + 1 && at == n1 - 1) { string u = Url; await Task.Delay(1000); if (_closed || C == null || Url != u || Loading || !Trails || NoHash(u) == NodeUrl) return; Profile.History.Add(u, Title, false); StepOn("link"); if (Profile.HasFollows) Watch.Visit(this); } else if (n0 == n1 && at != was) StepOn("hist");
+            bool tr() => Trails && Node.Length > 0; if (Loading || Inside || Private || Silent || !Urls.IsWeb(Url) || NoHash(Url) == (tr() ? NodeUrl : _softWas)) return; if (at == was + 1 && at == n1 - 1) { string u = Url; await Task.Delay(1000); if (_closed || C == null || Url != u || Loading || NoHash(u) == (tr() ? NodeUrl : _softWas)) return; _softWas = NoHash(u); if (Opts.On("history.on")) Profile.History.Add(u, Title, false); if (tr()) StepOn("link"); if (Profile.HasFollows) Watch.Visit(this); } else if (n0 == n1 && at != was) { _softWas = NoHash(Url); if (tr()) StepOn("hist"); }
         }
     }
 }

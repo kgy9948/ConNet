@@ -42,7 +42,11 @@ namespace ConNet
         /// <summary>그 공간을 쓰던 마지막 탭이 닫힐 때: 엔진의 프로필째로 지움</summary>
         public void Bye(Tab t) { try { if (t.C == null || t.Inside || Downloads.Busy(t.C) || Mine.Any(x => x != t)) return; t.C.CoreWebView2.Profile.Delete(); } catch (Exception ex) { Kit.Log("사라지는 탭 지우기: " + ex.Message); } }
         /// <summary>엔진을 켜기 전에: 갑자기 꺼져 남은 폴더를 지움</summary>
-        public static void Sweep(string engine) { try { foreach (var b in Directory.GetDirectories(engine)) foreach (var d in Directory.GetDirectories(b, "*gone-*")) Directory.Delete(d, true); } catch { } }
+        public static async void Sweep(string engine)
+        {
+            var l = new List<string>(); try { foreach (var b in Directory.GetDirectories(engine)) l.AddRange(Directory.GetDirectories(b, "*gone-*")); } catch { }   // 켤 때 이미 있던 것만: 그 뒤에 생긴 것은 지금 쓰는 것
+            for (int n = 0; n < 12 && l.Count > 0; n++) { if (n > 0) await System.Threading.Tasks.Task.Delay(n < 5 ? 1500 : 30000); foreach (var d in l.ToList()) try { if (Directory.Exists(d)) Directory.Delete(d, true); l.Remove(d); } catch (Exception ex) { if (n == 11) Kit.Log("남은 폴더: " + ex.Message); } }   // 앞서 죽은 엔진이 아직 붙잡고 있으면 조금 뒤에 다시
+        }
     }
     public sealed partial class Tab { public Vanish Gone; /// <summary>탭 줄에 보일 이름: 사라지는 탭은 남은 시간이 앞에</summary>
         public string BarTitle => Gone == null ? ShownTitle : (Gone.Until != null ? Gone.Left + " · " : "") + (IsStart ? I18n.T("사라지는 탭") : ShownTitle); }

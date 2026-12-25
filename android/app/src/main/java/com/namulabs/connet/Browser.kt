@@ -57,7 +57,10 @@ object Browser {
     // ── 닫기 · 되돌리기 ──
     fun close(t: Tab, undo: Boolean = true) = closeAll(listOf(t), undo)
     private var closing = false
-    fun closeAll(l: List<Tab>, undo: Boolean = true) {
+    /** 쓰던 글이 있는 탭을 사람이 닫으면 먼저 한 번 물음 (되돌려도 글은 돌아오지 않으므로). 앱이 스스로 닫는 것은 묻지 않음 */
+    fun closeAll(l: List<Tab>, undo: Boolean = true, sure: Boolean = false) {
+        val bad = if (sure || !undo) emptyList() else l.filter { it in tabs && it.dirty && it.web != null }
+        if (bad.isNotEmpty()) { Ui.ask(Ask.Yes(null, if (l.size == 1) T("이 탭을 닫을까요?", "Close this tab?") else T("탭 ${l.size}개를 닫을까요?", "Close ${l.size} tabs?"), T("쓰던 글이 사라집니다: ", "What you typed will be lost: ") + bad.take(3).joinToString(", ") { it.name.take(24) } + if (bad.size > 3) T(" 등 ${bad.size}개", " and ${bad.size - 3} more") else "", T("닫기", "Close"), true) { if (it) closeAll(l, undo, true) }); return }
         val gone = l.filter { it in tabs }; if (gone.isEmpty()) return; val places = gone.map { tabs.indexOf(it) to it }.sortedBy { it.first }; val was = cur
         if (cur in gone) { val c = cur!!; val i = tabs.indexOf(c); val next = tab(c.parent)?.takeIf { it !in gone } ?: tabs.drop(i + 1).find { it !in gone } ?: tabs.take(i).findLast { it !in gone }; if (split in gone) split = null; if (split != null) { cur = split; split = null } else if (next != null) { closing = true; select(next); closing = false } else cur = null }
         if (split in gone) split = null; for (t in gone) { Media.gone(t); Floats.gone(t); t.saveState(); t.web?.let { v -> t.web = null; t.sound = false; v.end() } }; tabs.removeAll(gone); groups.removeAll { g -> tabs.none { it.group == g.id } }

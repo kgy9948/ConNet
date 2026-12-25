@@ -15,7 +15,7 @@ namespace ConNet
         [STAThread]
         static int Main(string[] args)
         {
-            Kit.Meta = new AppMeta { Name = "ConNet", Repo = "kgy9948/ConNet", Brand = Skin.Brand, BrandDark = Skin.Hex("#6993EA"), DescKo = "빠르고 가벼운 나만의 웹 브라우저", DescEn = "A light, fully adjustable web browser", SelfUpdate = true, ExtraThemes = false, Cli = true, UpdateKo = "브라우저가 잠깐 닫혔다가 열려 있던 탭과 함께 다시 열립니다. 개인 창의 탭은 되살아나지 않고, 받던 파일은 이어 받습니다.", UpdateEn = "The browser closes for a moment and comes back with your tabs. Private windows are not restored; downloads continue where they stopped." };
+            Kit.Meta = new AppMeta { Name = "ConNet", Repo = "kgy9948/ConNet", Brand = Skin.Brand, BrandDark = Skin.Hex("#6993EA"), DescKo = "빠르고 가벼운 나만의 웹 브라우저", DescEn = "A light, fully adjustable web browser", SelfUpdate = true, ExtraThemes = false, Cli = true, UpdateKo = "브라우저가 잠깐 닫혔다가 열려 있던 탭과 함께 다시 열립니다. 개인 창의 탭은 되살아나지 않고, 받던 파일은 다시 켜진 뒤 처음부터 다시 받습니다.", UpdateEn = "The browser closes for a moment and comes back with your tabs. Private windows are not restored; running downloads start again from the beginning." };
             if (Updater.HandleApplyUpdate(args)) return 0;
             int sep = Array.IndexOf(args, "--"); var a = (sep >= 0 ? args.Take(sep) : args).ToList(); var urls = new List<string>();
             // 기본 브라우저로 불릴 때: "--" 뒤는 무조건 주소 하나 (주소에 숨긴 옵션이 실행되지 않게)

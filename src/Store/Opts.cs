@@ -43,7 +43,7 @@ namespace ConNet
             B("now.on", true); B("now.lan", false); T("now.list", "[]", false); T("now.trust", "{}", false); B("pip.button", true); B("pip.auto", false); B("pip.game", true); N("pip.opacity", 100, 20, 100, false); T("pip.place", "{}", false);
             P("game", "auto", "auto on off", false); B("game.mute", false, false); N("game.cpu", 15, 1, 100, false); N("game.ram", 800, 200, 16384, false); B("game.keepaudio", true, false); B("gpu", true, false, true);
             // 조작
-            T("keys"); B("gesture.on", true); B("gesture.rocker", true); T("gestures"); B("zoom.site", true); N("zoom.def", 100, 25, 500); B("scroll.smooth", true, true, true);
+            T("keys"); B("gesture.on", true); B("gesture.rocker", true); T("gestures"); B("zoom.site", true); T("page.langs", "", true, true); N("zoom.def", 100, 25, 500); B("scroll.smooth", true, true, true);
             // 개발 · 실험
             T("flags", "", false, true); T("args", "", false, true); B("dev.menu", true); T("ua"); T("dev.rules", "", false); B("labs.on", false, false); T("proxy", "", false, true);
             // 동기화
@@ -99,7 +99,7 @@ namespace ConNet
     {
         readonly string _path; readonly Dictionary<string, object> _d; bool _dirty;
         public event Action<string> Changed;
-        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "https", "off try only" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
+        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "https", "off try only" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "gesture", "off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
         public Sites(string path) { _path = path; _d = path == null ? new Dictionary<string, object>() : Paths.ReadJson(path); }
         public string Get(string site, string k) => _d.O(site).S(k, null);
         public bool Set(string site, string k, string v)

@@ -47,7 +47,7 @@ function control(r) {
   put(v); if (!BOUND.has(k)) BOUND.set(k, []); BOUND.get(k).push(put); return e;
 }
 function row(r) {
-  if (r instanceof Node) return r; if (r.el) return h('div.row', { cls: r.col ? 'col' : '' }, h('div.g', r.t ? h('div.t', T(r.t)) : null, r.d ? h('div.d', T(r.d)) : null), h('div.ctl', r.el()));
+  if (r instanceof Node) return r; if (r.el) return h('div.row', { cls: r.col ? 'col' : '', 'data-s': r.s }, h('div.g', r.t ? h('div.t', T(r.t)) : null, r.d ? h('div.d', T(r.d)) : null), h('div.ctl', r.el()));
   const d = S.defs[r.k] || {}, w = h('div.row', { cls: r.area ? 'col' : '', 'data-k': r.k }, h('div.g', h('div.t', T(r.t), d.r ? h('span.re', T('다시 시작 필요')) : null), r.d ? h('div.d', T(r.d)) : null)); w.append(r.area ? control(r) : h('div.ctl', control(r))); if (r.on) { const [k, v] = r.on, f = x => { w.hidden = x !== v; }; f(S.opts[k]); if (!BOUND.has(k)) BOUND.set(k, []); BOUND.get(k).push(f); } return w;
 }
 const rows = l => card(...l.map(row));
@@ -68,13 +68,24 @@ async function show() {
   const [p, sub] = parts(), g = ++gen, main = document.getElementById('main'); cur = PAGES[p] ? p : 'settings'; BOUND.clear(); document.querySelectorAll('#menu a').forEach(a => { const o = a.dataset.p === cur; a.classList.toggle('on', o); o ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.body.classList.toggle('wide', ['bookmarks', 'history', 'tasks', 'dev', 'board'].includes(cur)); const box = h('div'), info = S.pages[cur]; document.title = info ? T(info[0]) : 'ConNet'; if (cur !== 'welcome' && sub !== 'side') box.append(h('h1', info ? T(info[0]) : ''));
   document.getElementById('nav').hidden = cur === 'welcome' || sub === 'side'; document.body.classList.toggle('side', sub === 'side'); 
-  try { await PAGES[cur](box, sub, g); } catch (e) { box.append(h('p', T('이 화면을 여는 중에 문제가 생겼습니다') + ': ' + e.message)); console.error(e); } if (!alive(g)) return; main.replaceChildren(box); scrollTo(0, 0); if (S.restart) needRestart(); main.focus({ preventScroll: true });
+  try { await PAGES[cur](box, sub, g); } catch (e) { box.append(h('p', T('이 화면을 여는 중에 문제가 생겼습니다') + ': ' + e.message)); console.error(e); } if (!alive(g)) return; main.replaceChildren(box); scrollTo(0, 0); spot(sub); if (S.restart) needRestart(); main.focus({ preventScroll: true });
 }
+/** 주소의 뒷부분이 가리키는 자리로: now://settings/dl · now://privacy/autofill */
+const spot = sub => { if (!/^[a-z0-9.]+$/.test(sub || '')) return; const e = document.querySelector(`#main [data-s="${sub}"],#main [data-k="${sub}"]`); if (!e) return; if (e.localName === 'details') e.open = true; e.scrollIntoView({ block: 'center' }); e.classList.add('spot'); setTimeout(() => e.classList.remove('spot'), 2400); };
 const again = () => show(), goto = p => { location.hash = p; };
+// 화면 이름만으로는 찾기 어려운 말들 (사람들이 치는 말 → 그 화면)
+const WORDS = {
+  look: '다크 어둡게 밝게 라이트 색 테마 글꼴 크기 배율 탭 위치 세로 탭 옆 도구 막대 아이콘 dark light theme color font size tabs toolbar vertical', settings: '시작 홈 새 탭 언어 번역 확대 배율 줌 start home language translate zoom', shields: '광고 차단 필터 추적 막기 애드블록 adblock ads filter tracker', privacy: '쿠키 권한 카메라 마이크 위치 알림 지문 https dns 비공개 cookie permission camera microphone location notification fingerprint',
+  sites: '권한 카메라 마이크 위치 알림 팝업 배율 확대 줌 자바스크립트 쿠키 사이트마다 permission camera microphone location notification popup zoom javascript', passwords: '비밀번호 암호 로그인 계정 자동 채우기 password login autofill', clear: '기록 지우기 캐시 쿠키 삭제 청소 cache cookies delete clear history', risks: '인증서 안전하지 않음 경고 certificate warning', search: '검색 엔진 구글 네이버 주소 추천 search engine google suggestions', learned: '자주 추천 자동 완성 completion', keys: '단축키 글쇠 제스처 마우스 키보드 shortcut hotkey gesture mouse keyboard',
+  perf: '메모리 속도 느림 재우기 cpu 램 memory speed slow sleep ram', tasks: '작업 관리자 메모리 cpu 프로세스 느림 task manager process memory', bookmarks: '즐겨찾기 가져오기 내보내기 크롬 엣지 favorites import export chrome edge', history: '방문 기록 지난 페이지 history visited', downloads: '다운로드 받은 파일 폴더 downloads files folder', youtube: '유튜브 광고 스폰서 youtube ads sponsor', sessions: '세션 지난 탭 되살리기 복원 창 저장 restore session last tabs', profiles: '프로필 컨테이너 계정 나누기 여러 개 profile container account',
+  extensions: '확장 애드온 플러그인 add-on plugin extension', scripts: '스크립트 스타일 유저스크립트 css userscript style', sync: '휴대폰 폰 안드로이드 동기화 맞추기 phone android sync', nowapps: '공유기 내 앱 네트워크 기기 device network', path: '방문 경로 온 길 trail', follow: '바뀌면 알리기 새 글 재고 watch change notify', fixes: '숨긴 요소 고친 페이지 hidden element', board: '모음판 스크랩 clip collect', compare: '비교 다른 점 compare diff', sound: '소리 음량 볼륨 음소거 volume mute', flags: '그래픽 gpu 하드웨어 가속 실험 hardware acceleration webgl', labs: '실험실 시험 기능 beta', dev: '개발자 도구 요청 네트워크 f12 developer devtools request', about: '버전 업데이트 문의 오류 신고 라이선스 version update bug report license', welcome: '처음 설정 기본 브라우저 가져오기 default browser setup import'
+};
 function find(q) {
-  const main = document.getElementById('main'), w = q.toLowerCase().split(/\s+/).filter(Boolean); ++gen; BOUND.clear(); const out = []; let n = 0;
-  for (const p in SETS) { const l = SETS[p].flatMap(([t, ...r]) => r.filter(x => !(x instanceof Node) && x.t).filter(x => { const s = [t, x.t, x.d || '', S.pages[p][0]].map(y => T(y)).join(' ').toLowerCase(); return w.every(z => s.includes(z)); })); if (l.length) { n += l.length; out.push(h('h2', h('a', { href: '#' + p }, T(S.pages[p][0]))), rows(l)); } }
-  main.replaceChildren(h('h1', T('설정 찾기')), h('p.lead', T('{0}개를 찾았습니다', n)), ...out);
+  const main = document.getElementById('main'), w = q.toLowerCase().split(/\s+/).filter(Boolean); ++gen; BOUND.clear(); const out = []; let n = 0; const hit = s => w.every(z => s.toLowerCase().includes(z));
+  const pages = Object.keys(S.pages).filter(p => PAGES[p] && p !== 'engine').map(p => [p, S.pages[p][0], T(S.pages[p][0]) + ' ' + S.pages[p][0]]).filter(([p, k, s]) => hit(s + ' ' + (WORDS[p] || ''))).sort((a, b) => hit(b[2]) - hit(a[2]));
+  if (pages.length) { n += pages.length; out.push(h2('화면'), h('div.tiles', pages.map(([p, k]) => h('a.tile', { href: '#' + p }, T(k), ic('\uE76C'))))); }
+  for (const p in SETS) { const l = SETS[p].flatMap(([t, ...r]) => r.filter(x => !(x instanceof Node) && x.t).filter(x => hit([t, x.t, x.d || '', S.pages[p][0]].map(y => T(y)).join(' ')))); if (l.length) { n += l.length; out.push(h('h2', h('a', { href: '#' + p }, T(S.pages[p][0]))), rows(l)); } }
+  main.replaceChildren(h('h1', T('설정 찾기')), h('p.lead', n ? T('{0}개를 찾았습니다', n) : T('찾는 것이 없습니다. 짧은 낱말로 찾아 보세요. 예: 다크, 확장, 카메라, 캐시')), ...out);
 }
 function skin(s) { const r = document.documentElement, c = s.c; for (const k in c) r.style.setProperty('--' + k, c[k]); r.style.setProperty('--r', s.radius + 'px'); r.style.setProperty('--hover', `color-mix(in srgb,${c.surface},${c.text} ${s.dark ? 9 : 5}%)`); r.style.setProperty('--hoverw', `color-mix(in srgb,${c.window},${c.text} ${s.dark ? 9 : 6}%)`); r.style.colorScheme = s.dark ? 'dark' : 'light'; r.dataset.density = s.density; s.claude ? r.dataset.claude = '1' : delete r.dataset.claude; S.skin = s; }
 async function boot() {

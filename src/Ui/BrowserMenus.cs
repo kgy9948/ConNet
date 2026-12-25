@@ -13,7 +13,7 @@ namespace ConNet
 {
     public sealed partial class BrowserForm
     {
-        public static void Copy(string s) { if (App.Quiet) { LastCopy = s; return; } try { Clipboard.SetText(string.IsNullOrEmpty(s) ? " " : s); } catch { } } public static string LastCopy = "";
+        public static void Copy(string s) { if (s != null && s.Contains("now://")) s = System.Text.RegularExpressions.Regex.Replace(s, "(?m)^now://", "connet://"); if (App.Quiet) { LastCopy = s; return; } try { Clipboard.SetText(string.IsNullOrEmpty(s) ? " " : s); } catch { } } public static string LastCopy = "";
         /// <summary>비밀번호 복사: Windows 클립보드 기록 · 동기화에 남기지 않고, 1분 뒤 그대로면 지움</summary>
         public static void CopySecret(string s)
         {
@@ -113,6 +113,7 @@ namespace ConNet
             var hits = t.Hits.OrderByDescending(h => h.Value).Take(12).ToList(); if (hits.Count > 0) { var q = m.Sub(I18n.F("막은 곳 {0}", t.Hits.Count), Ic.List); foreach (var h in hits) m.Add(h.Key + "   ×" + h.Value, null, null, null, false, false, q); m.Sep(q); m.Add("요청 기록 자세히", () => DevPage(), Ic.List, null, true, false, q); }
             m.Sep(); bool sec = t.Url.StartsWith("https://"); m.Add(sec ? rk != null ? "확인되지 않은 인증서 보기" : "암호화된 연결 · 인증서 보기" : "암호화되지 않은 연결", () => CertInfo(t), sec ? rk != null ? Ic.Warn : Ic.Lock : Ic.Unlock, null, sec && t.C != null); if (t.C != null) try { var ps = (await t.W.Profile.GetNonDefaultPermissionSettingsAsync()).Where(x => Urls.Site(x.PermissionOrigin) == s).ToList(); foreach (var x in ps) { var xx = x; bool ok = x.PermissionState == CoreWebView2PermissionState.Allow; m.Add(Tab.PermName(x.PermissionKind) + ": " + I18n.T(ok ? "허용" : "차단"), async () => { await t.W.Profile.SetPermissionStateAsync(xx.PermissionKind, xx.PermissionOrigin, CoreWebView2PermissionState.Default); Toast(I18n.T("권한을 처음 상태로 되돌렸습니다")); }, ok ? Ic.Check : Ic.Stop); } } catch { }
             if (Profile.HasFixes) { int fn = Profile.Fixes.For(t.Url, true).Count; if (fn > 0) { m.Add("원래 모습 보기", () => t.FixView(!t.FixOff), Ic.Undo, null, true, t.FixOff); m.Add(I18n.F("이 페이지에서 고친 것 {0}", fn), () => Open("now://fixes/" + s, null, true), Ic.Edit); } }
+            if (Opts.On("gesture.on") || Opts.On("gesture.rocker")) m.Add("이 사이트에서 마우스 제스처 쓰기", () => Set("gesture", st.Get(s, "gesture") == "off" ? null : "off"), null, null, true, st.Get(s, "gesture") != "off");
             m.Act(this, "clearsite"); m.Add("모든 사이트 설정", () => Open("now://sites", null, true), Ic.Gear); m.Pop(p);
         }
         public void ProfileMenu(Point p) { var m = new Menu(this); foreach (var x in ConNet.Profile.All) { var xx = x; var bm = new Bitmap(18, 18); using (var q = Graphics.FromImage(bm)) { G.Hq(q); G.Fill(q, x.Color, new RectangleF(1, 1, 16, 16), 8); } m.Add(x.Shown, () => { var w = App.Windows.FirstOrDefault(z => z.Profile == xx && !z.Private); if (w != null) w.Front(); else App.NewWindow(xx, false).Open(Tab.Start, null, true); }, null, null, true, x == Profile, null, x == Profile ? null : bm); } m.Sep(); m.Add("새 프로필…", () => { var s = Dialogs.Input(this, "프로필 이름", ""); if (!string.IsNullOrWhiteSpace(s)) App.NewWindow(ConNet.Profile.Create(s), false).Open(Tab.Start, null, true); }, Ic.Add); m.Add("프로필과 컨테이너 관리", () => Open("now://profiles", null, true), Ic.Gear); m.Pop(p); }

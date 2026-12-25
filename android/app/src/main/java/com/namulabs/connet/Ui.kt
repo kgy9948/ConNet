@@ -57,7 +57,7 @@ object Ui {
     fun open(p: String) { closeInput(); sheet = null; if (p != "settings") settingAt = ""; direct = p; page = p }
 
     // ── 입력 판 · 한눈에 보기 ──
-    fun openInput(text: String? = null, newTab: Boolean = false) { val c = Browser.cur; inputText = text ?: c?.url?.let { if (it.isEmpty()) "" else com.namulabs.connet.filter.Urls.pretty(it, true) }.orEmpty(); inputSel = text == null; inputNew = newTab; inputOpen = true; sheet = null; find = null; pick?.mode?.finish(); if (overOpen) overview(false); scope?.launch { inp.animateTo(1f, spec()) } }
+    fun openInput(text: String? = null, newTab: Boolean = false) { val c = Browser.cur; inputText = text ?: c?.addr?.let { if (it.isEmpty()) "" else com.namulabs.connet.filter.Urls.pretty(it, true) }.orEmpty(); inputSel = text == null; inputNew = newTab; inputOpen = true; sheet = null; find = null; pick?.mode?.finish(); if (overOpen) overview(false); scope?.launch { inp.animateTo(1f, spec()) } }
     fun closeInput() { if (!inputOpen && inp.value == 0f) return; inputOpen = false; scope?.launch { inp.animateTo(0f, spec()) } }
     fun overview(on: Boolean, v: Float = 0f) { if (on) { edit?.end(); Browser.cur?.let(::shoot); inputOpen = false; sheet = null; page = null; find = null; pick?.mode?.finish(); scope?.launch { inp.animateTo(0f, spec()) } }; overOpen = on; scope?.launch { over.animateTo(if (on) 1f else 0f, spec(), v) } }
     fun overDrag(p: Float) { scope?.launch { over.snapTo(p.coerceIn(0f, 1f)) } }

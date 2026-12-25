@@ -25,24 +25,26 @@ namespace ConNet
             try { w.Profile.PreferredColorScheme = Scheme(); w.Profile.DefaultDownloadFolderPath = Paths.Downloads; if (!Inside) { w.Profile.IsPasswordAutosaveEnabled = false; w.Profile.IsGeneralAutofillEnabled = Opts.On("autofill"); w.Profile.PreferredTrackingPreventionLevel = Opts.Str("cookies") == "all" ? CoreWebView2TrackingPreventionLevel.Basic : CoreWebView2TrackingPreventionLevel.Balanced; } } catch { }
             w.IsMuted = Muted; C.AcceleratorKeyPressed += OnKey; C.GotFocus += (o, e) => Win?.PageFocused(this); C.ZoomFactorChanged += (o, e) => { if (C != null && Math.Abs(C.ZoomFactor - Zoom) > 0.004) SetZoom(C.ZoomFactor); };
             w.NavigationStarting += (o, e) => { if (C == my) OnStarting(o, e); }; w.SourceChanged += (o, e) => { if (C != my) return; string u = Pages.Outer(W.Source); if (u.Length == 0 || u == "about:blank" && Url != u && _navUrl != u) return; SetUrl(u); };
-            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; Touched = Dirty = false; if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
+            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; Touched = Dirty = Editing = false; try { bool au = W.IsDocumentPlayingAudio; if (Audible != au) { Audible = au; Sound.Changed(this); Touch("audio"); } } catch { } if (Aim.Length > 0) { Aim = ""; Touch("url"); } SiteZoom(); if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
             w.NavigationCompleted += (o, e) => { if (C == my) OnDone(o, e); }; w.FaviconChanged += (o, e) => { if (C == my) OnIcon(o, e); }; w.StatusBarTextChanged += (o, e) => { if (C != my) return; Status = C == null ? "" : W.StatusBarText; Touch("status"); };
             w.IsDocumentPlayingAudioChanged += (o, e) => { if (C != my) return; Audible = C != null && W.IsDocumentPlayingAudio; Sound.Changed(this); Touch("audio"); }; w.ContainsFullScreenElementChanged += (o, e) => { Full = C != null && W.ContainsFullScreenElement; Win?.PageFull(this, Full); };
             w.NewWindowRequested += OnNewWindow; w.WindowCloseRequested += (o, e) => { if (_opened) Win?.CloseNow(this); }; w.ProcessFailed += (o, e) => { if (C == my) OnFail(o, e); else if (_shelf?.C == my) Win?.BeginInvoke((Action)DropShelf); }; w.ContextMenuRequested += (o, e) => Win?.PageMenu(this, e);
             w.WebResourceRequested += OnRequest; w.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
             if (Inside) { w.WebMessageReceived += OnMessage; w.PermissionRequested += (o, e) => { e.State = CoreWebView2PermissionState.Deny; e.Handled = true; }; w.DownloadStarting += (o, e) => e.Cancel = true; return; }
-            w.ScriptDialogOpening += OnDialog; w.PermissionRequested += OnPermission; w.DownloadStarting += (o, e) => { _noErr = true; if (Silent) { e.Cancel = true; return; } Downloads.Take(this, e); }; w.LaunchingExternalUriScheme += OnExternal; w.ServerCertificateErrorDetected += OnCert; w.NotificationReceived += (o, e) => { if (GameMode.Active && Opts.On("game.mute")) e.Handled = true; };
-            w.BasicAuthenticationRequested += OnAuth; w.WebResourceResponseReceived += OnResponse;
+            w.ScriptDialogOpening += OnDialog; w.PermissionRequested += OnPermission; w.DownloadStarting += (o, e) => { _noErr = true; if (Notice != null && Notice.Kind == "error" && _errNav == _navId) { Notice = null; SetUrl(Pages.Outer(W.Source)); Touch("notice"); }   /* 받기 소식이 늦게 와서 이미 오류로 보였으면 되돌림 */ if (Aim.Length > 0) { Aim = ""; Touch("url"); } if (Silent) { e.Cancel = true; return; } Downloads.Take(this, e); }; w.LaunchingExternalUriScheme += OnExternal; w.ServerCertificateErrorDetected += OnCert; w.NotificationReceived += (o, e) => { if (GameMode.Active && Opts.On("game.mute")) e.Handled = true; };
+            w.BasicAuthenticationRequested += OnAuth; w.WebResourceResponseReceived += OnResponse; w.WebResourceResponseReceived += (o, e) => { if (C == my && Loading && _answered != _navId && Same(e.Request.Uri, _navUrl)) _answered = _navId; };
         }
         public static CoreWebView2PreferredColorScheme Scheme() { string p = Opts.Str("page.scheme"); return p == "light" ? CoreWebView2PreferredColorScheme.Light : p == "dark" || (p == "auto" && Skin.Cur.Dark) ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light; }
         static string Trim(string s) { s = (s ?? "").Replace('\n', ' ').Trim(); return s.Length > 300 ? s.Substring(0, 300) : s; }
-        void SetUrl(string u) { if (Url == u) return; bool host = Urls.Host(u) != Urls.Host(Url); Url = u; if (host) { Icon = Inside ? null : Profile.Icons.Get(Urls.Host(u)); } Dirty = false; Marked = Profile.Marks.Has(u); Touch("url"); if (_content != 0 && !Loading && Profile.HasFixes) _ = FixSend(); }
+        void SetUrl(string u) { if (Url != u || !_halt) Aim = ""; if (Url == u) return; bool host = Urls.Host(u) != Urls.Host(Url); Url = u; if (host) { Icon = Inside ? null : Profile.Icons.Get(Urls.Host(u)); } Dirty = false; Marked = Profile.Marks.Has(u); Touch("url"); if (_content != 0 && !Loading && Profile.HasFixes) _ = FixSend(); }
 
         void OnStarting(object o, CoreWebView2NavigationStartingEventArgs e)
         {
             string u = e.Uri; _navId = e.NavigationId; bool ours = u == _ours; _redirecting = e.IsRedirected; 
+            if (Inside && _diag.Length > 0 && u.StartsWith(_diag, StringComparison.OrdinalIgnoreCase)) { Loading = true; Touch("load"); return; } if (Inside && _diag.Length > 0 && u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) _diag = "";
             if (Inside) { if (!u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) { e.Cancel = true; if (Urls.IsWeb(u)) Win?.Open(u, this, true); } return; }
             if (Urls.Host(u) == Host || (u.StartsWith("file:", StringComparison.OrdinalIgnoreCase) && !ours && Urls.IsWeb(Url))) { e.Cancel = true; return; }
+            if (Own.Inner(u)) { e.Cancel = true; OwnAsk(u); return; }   // 페이지나 엔진이 우리 화면 · 엔진 화면을 스스로 열지 못함
             bool web = Urls.IsWeb(u), post = false; string site = Urls.Site(u), host = Urls.Host(u);
             try { post = e.RequestHeaders.Contains("Content-Type"); } catch { }
             if (web && !post)
@@ -54,7 +56,9 @@ namespace ConNet
                 if (Profile.Sites.Shield(site) && !BlockOk.Contains(host) && BlockedPage(u, out string rule)) { e.Cancel = true; _dead = u; Loading = false; ShowBlocked(u, host, rule); return; }
             }
             if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; RiskStop(u); return; }
-            WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Audible = false; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
+            if (Aim.Length > 0 && !ours && !e.IsRedirected && Urls.Host(u) != Urls.Host(Aim)) Aim = "";   // 기다리는 동안 다른 곳으로 감
+            if (_halt && Aim.Length > 0 && (u == Aim || u == Upgrade(Aim)) && Environment.TickCount - _haltAt < 3000) { e.Cancel = true; _dead = u; return; }   // 멈춘 바로 뒤에 늦게 온 그 이동의 소식
+            _halt = false; WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
             if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
             _ready = BeforeLoad(u); Touch("load");
         }
@@ -81,9 +85,14 @@ namespace ConNet
             if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted) { NoHttps(); return; }
             if (st == CoreWebView2WebErrorStatus.OperationCanceled && !e.IsSuccess && Notice != null) return;
             if (!e.IsSuccess && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown) Later0(st, _navId); else NetError(st); }
-            _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || e.HttpStatusCode > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
-            if (_toY > 0 && !Inside) { int y = _toY; _toY = 0; _ = Eval("scrollTo(0," + y + ")"); } if (!Inside && !Floating && Opts.On("zoom.site")) { var z = Profile.Sites.Get(Site, "zoom"); double v = z != null && double.TryParse(z, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double q) ? q : Opts.Num("zoom.def") / 100; if (Math.Abs(C.ZoomFactor - v) > 0.004) { Zoom = v; C.ZoomFactor = v; } }
+            if (!_halt) Aim = ""; _softWas = NoHash(Url); _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || e.HttpStatusCode > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
+            if (_toY > 0 && !Inside) { int y = _toY; _toY = 0; _ = Eval("scrollTo(0," + y + ")"); } SiteZoom();
             if (SpotNow != null && !Inside && e.IsSuccess) SpotSoon(); if (Compare.All.Count > 0) Compare.Loaded(this); Touch("done"); if (e.IsSuccess || e.HttpStatusCode > 0) LoginNav();
+        }
+        /// <summary>이 사이트에 정해 둔 크기. 페이지가 그려지기 전에(내용이 오기 시작할 때) 맞춤</summary>
+        void SiteZoom()
+        {
+            if (C != null && !Inside && !Floating && Opts.On("zoom.site")) { var z = Profile.Sites.Get(Site, "zoom"); double v = z != null && double.TryParse(z, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double q) ? q : Opts.Num("zoom.def") / 100; if (Math.Abs(C.ZoomFactor - v) > 0.004) { Zoom = v; C.ZoomFactor = v; } }
         }
         /// <summary>열지 못했을 때: 엔진의 오류 페이지 대신 까닭과 할 일을 우리 말로</summary>
         void NetError(CoreWebView2WebErrorStatus st)
@@ -97,14 +106,14 @@ namespace ConNet
             }
             if (cert) { CertNotice(u, CertError.Length > 0 ? CertError : st.ToString()); return; }
             var b = new List<(string, Action, bool)> { (I18n.T("다시 시도"), () => { Notice = null; Go(u); }, true) }; if (CanBack || Past.Count > 0) b.Add((I18n.T("돌아가기"), () => Leave(), false)); if (name) b.Add((I18n.F("“{0}” 검색", h), () => { Notice = null; Go(Search.UrlFor(h)); }, false));
-            Notice = new Notice { Kind = "error", Icon = off ? Ic.Globe : Ic.Warn, Title = I18n.T(t), Text = (h.Length > 0 ? h + "\n" : "") + I18n.T(x) + "\n(" + st + ")", Buttons = b.ToArray() }; Offline = off && !Urls.IsLocal(h); SetUrl(u); Touch("notice");
+            Notice = new Notice { Kind = "error", Icon = off ? Ic.Globe : Ic.Warn, Title = I18n.T(t), Text = (h.Length > 0 ? h + "\n" : "") + I18n.T(x) + "\n(" + st + ")", Buttons = b.ToArray() }; Offline = off && !Urls.IsLocal(h); _errNav = _navId; SetUrl(u); Touch("notice");
         }
         // 내려받기가 된 이동은 끊긴 것처럼 끝나고, 받기 시작 소식이 조금 늦게 올 수 있음
         /// <summary>글은 다 왔는데 끝나지 않는 그림 · 틀 · 실시간 연결이 남은 페이지: 10초 뒤에는 여는 중 표시만 끝냄 (받는 일은 그대로 이어짐)</summary>
         async void Usable(ulong nav) { await System.Threading.Tasks.Task.Delay(10000); if (C != null && nav == _navId && Loading) { Loading = false; Touch("load"); } }
-        async void Later0(CoreWebView2WebErrorStatus st, ulong nav) { await System.Threading.Tasks.Task.Delay(500); if (C != null && nav == _navId && !_noErr && Notice == null && !Loading) NetError(st); }
+        async void Later0(CoreWebView2WebErrorStatus st, ulong nav) { await System.Threading.Tasks.Task.Delay(900); if (C != null && nav == _navId && !_noErr && _answered != nav && Notice == null && !Loading) NetError(st); }
         public void Reload0() { string u = _navUrl; Offline = false; Notice = null; Go(u); }
-        bool _noErr;   // 내려받기로 끝난 이동 · 사용자가 멈춘 이동은 오류가 아님
+        ulong _errNav, _answered; /* 서버가 대답한 이동: 페이지가 안 열렸으면 내려받기나 빈 답이지 오류가 아님 */ bool _noErr;   // 내려받기로 끝난 이동 · 사용자가 멈춘 이동은 오류가 아님
         public bool Offline;
         async void OnIcon(object o, object e)
         {
@@ -116,7 +125,7 @@ namespace ConNet
         bool _opened;
         async void OnNewWindow(object o, CoreWebView2NewWindowRequestedEventArgs e)
         {
-            e.Handled = true; string u = e.Uri; var win = Win; if (win == null) return; if (Urls.Host(u) == Host || u.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return;
+            e.Handled = true; string u = e.Uri; var win = Win; if (win == null) return; if (!Inside && Own.Inner(u)) { OwnAsk(u); return; } if (Urls.Host(u) == Host || u.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return;
             if (Inside) { if (Urls.IsWeb(u)) win.Open(u, this, true); return; }
             if (e.IsUserInitiated && (Control.ModifierKeys & (Keys.Shift | Keys.Control)) == Keys.Shift && Urls.IsWeb(u)) { win.BeginInvoke((Action)(() => win.PeekV.Open(u, this))); return; }
             string site = Site; bool allow = Profile.Sites.Get(site, "popup") == "allow";
@@ -156,16 +165,20 @@ namespace ConNet
             if (k == CoreWebView2PermissionKind.Autoplay) { var a = Profile.Sites.Get(Urls.Site(e.Uri), "autoplay"); e.State = a == "allow" || (a == null && Opts.Str("autoplay") == "allow") ? CoreWebView2PermissionState.Allow : a == "block" ? CoreWebView2PermissionState.Deny : CoreWebView2PermissionState.Default; e.SavesInProfile = false; return; }
             if (Opts.Str("perm.default") == "block" || (!e.IsUserInitiated && k == CoreWebView2PermissionKind.Notifications && Opts.Str("shield.ads") == "strict")) { e.State = CoreWebView2PermissionState.Deny; e.SavesInProfile = false; return; }
             var d = e.GetDeferral(); bool done = false; string id = "perm" + (int)k + origin; void End(CoreWebView2PermissionState st, bool save) { if (done) return; done = true; try { e.State = st; e.SavesInProfile = save && !Private; d.Complete(); } catch { } DropBar(id); }
-            Bars.RemoveAll(b => b.Id == id); Bars.Add(new Bar { Id = id, Icon = Perms.TryGetValue(k, out var p) ? p.icon : Ic.Info, Text = I18n.F("{0} 의 요청: {1}", host, PermName(k)), Closed = () => End(CoreWebView2PermissionState.Deny, false), Buttons = new (string, Action, bool)[] { (I18n.T("이번만"), () => End(CoreWebView2PermissionState.Allow, false), false), (I18n.T("허용"), () => End(CoreWebView2PermissionState.Allow, true), true), (I18n.T("차단"), () => End(CoreWebView2PermissionState.Deny, true), false) } }); Touch("bars");
+            DropBar(id);   // 같은 것을 또 물으면 앞의 물음에는 아니라고 답함 (답을 못 받은 페이지가 멈춰 기다리지 않게)
+            Bars.Add(new Bar { Id = id, Icon = Perms.TryGetValue(k, out var p) ? p.icon : Ic.Info, Text = I18n.F("{0} 의 요청: {1}", host, PermName(k)), Closed = () => End(CoreWebView2PermissionState.Deny, false), Buttons = new (string, Action, bool)[] { (I18n.T("이번만"), () => End(CoreWebView2PermissionState.Allow, false), false), (I18n.T("허용"), () => End(CoreWebView2PermissionState.Allow, true), true), (I18n.T("차단"), () => End(CoreWebView2PermissionState.Deny, true), false) } }); Touch("bars");
         }
         // 새 방식(화면 합성)에서 한글 조합이 시작되지 않는 PC: 예전 방식으로 바꿀지 한 줄로 물음
         static bool _imeAsked; void ImeTrouble()
         {
             if (_imeAsked || Pane == null || !Pane.Composed) return; _imeAsked = true; Kit.Log("한글 조합이 시작되지 않음"); Bars.Add(new Bar { Id = "keep-ime", Icon = Ic.Keyb, Text = I18n.T("이 페이지에 한글이 입력되지 않나요? 페이지를 띄우는 방식을 바꾸면 됩니다."), Buttons = new (string, Action, bool)[] { (I18n.T("방식 바꾸기"), () => { DropBar("keep-ime"); Opts.Set("engine.host", "window"); foreach (var t in App.Tabs.ToList()) t.Discard(); foreach (var w in App.Windows) w.WakeShown(); }, true), (I18n.T("입력됩니다"), () => { DropBar("keep-ime"); Opts.Set("ime.watch", false); }, false) } }); Touch("bars");
         }
+        /// <summary>개발 화면에서 고른 엔진의 진단 화면만 (주소 칸에는 우리 이름으로 보임)</summary>
+        string _diag = ""; public bool OpenDiag(string name) { if (!Inside || C == null || !Own.Diag.Contains(name)) return false; _diag = "edge://" + name; W.Navigate(_diag); return true; }
+        void OwnAsk(string u) { string n = Own.Of(u); if (n == null || Bars.Any(b => b.Id == "own")) return; Bars.Add(new Bar { Id = "own", Icon = Ic.Gear, Text = I18n.F("이 페이지가 {0} 화면을 열려고 했습니다", Pages.Title(n)), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("own"); Win?.Open(n, this, true); }, false), (I18n.T("닫기"), () => DropBar("own"), false) } }); Touch("bars"); }
         void OnExternal(object o, CoreWebView2LaunchingExternalUriSchemeEventArgs e)
         {
-            e.Cancel = true; string u = e.Uri, from = Urls.Host(e.InitiatingOrigin ?? ""); int c = u.IndexOf(':'); if (c <= 0) return; string sc = u.Substring(0, c).ToLowerInvariant();
+            e.Cancel = true; string u = e.Uri, from = Urls.Host(e.InitiatingOrigin ?? ""); int c = u.IndexOf(':'); if (c <= 0) return; string sc = u.Substring(0, c).ToLowerInvariant(); if (sc == "now" || sc == "connet") return; if (sc == "microsoft-edge") { string to = Own.Of(u); if (to == null) return; if (to.StartsWith("now://")) { OwnAsk(u); return; } Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Globe, Text = I18n.F("다른 주소를 열려고 합니다: {0}", Short(to)), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("ext"); Win?.Open(to, this, true); }, true), (I18n.T("열지 않기"), () => DropBar("ext"), false) } }); Touch("bars"); return; }
             if (new[] { "javascript", "file", "data", "vbscript", "ms-msdt", "search-ms", "ms-officecmd", "ms-appinstaller", "shell", "res" }.Contains(sc)) { Bars.Add(new Bar { Id = "ext", Icon = Ic.Warn, Text = I18n.F("위험할 수 있는 연결({0}:)을 막았습니다", sc) }); Touch("bars"); return; }
             string app = Shell.AppFor(sc); if (app == null) { Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Info, Text = I18n.F("{0}: 주소를 여는 프로그램이 없습니다", sc) }); Touch("bars"); return; }
             Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Window, Text = I18n.F("{0} 에서 {1} 을(를) 열려고 합니다", from.Length > 0 ? from : I18n.T("이 페이지"), app), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("ext"); Kit.Open(u); }, true), (I18n.T("열지 않기"), () => DropBar("ext"), false) } }); Touch("bars");
@@ -181,9 +194,11 @@ namespace ConNet
             Kit.Log("프로세스 문제: " + e.ProcessFailedKind + " " + e.Reason + " exit=" + e.ExitCode);
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) { App.EngineDied(); return; }
             if (e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) return;
-            bool hung = e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive; if (hung) { if (Bars.Any(b => b.Id == "hung")) return; Bars.Add(new Bar { Id = "hung", Icon = Ic.Clock, Text = I18n.T("페이지가 대답하지 않습니다"), Buttons = new (string, Action, bool)[] { (I18n.T("기다리기"), () => DropBar("hung"), false), (I18n.T("다시 읽기"), () => { Bars.Clear(); Bank(); Drop(); _ = Ensure(); }, true) } }); Touch("bars"); return; }
+            bool hung = e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive; if (hung) { if (Bars.Any(b => b.Id == "hung")) return; Bars.Add(new Bar { Id = "hung", Icon = Ic.Clock, Text = I18n.T("페이지가 대답하지 않습니다"), Buttons = new (string, Action, bool)[] { (I18n.T("기다리기"), () => DropBar("hung"), false), (I18n.T("다시 읽기"), () => { Bars.Clear(); Bank(); Drop(); _ = Ensure(); }, true) } }); Touch("bars"); Awake(); return; }
             bool oom = e.Reason == CoreWebView2ProcessFailedReason.OutOfMemory; Win.BeginInvoke((Action)(() => { if (_closed) return; Bank(); Drop(); if ((DateTime.UtcNow - _lastCrash).TotalSeconds > 60) _crashes = 0; _lastCrash = DateTime.UtcNow; Notice = new Notice { Kind = "crash", Icon = Ic.Warn, Title = I18n.T(oom ? "메모리가 모자라 페이지가 멈췄습니다" : "페이지가 멈췄습니다"), Text = I18n.T(oom ? "메모리 상한을 올리거나 다른 탭을 닫은 뒤 다시 읽어 보세요." : "다른 탭에는 영향이 없습니다."), Buttons = new (string, Action, bool)[] { (I18n.T("다시 읽기"), () => { Notice = null; _ = Ensure(); Touch("notice"); }, true), (I18n.T("탭 닫기"), () => Win.CloseTab(this), false) } }; Touch("notice"); }));
         }
+        /// <summary>대답하지 않던 페이지가 다시 대답하면 알림을 거둠</summary>
+        async void Awake() { var c = C; if (await Eval("1") != null && C == c) DropBar("hung"); }
         void OnKey(object o, CoreWebView2AcceleratorKeyPressedEventArgs e)
         {
             if (e.KeyEventKind != CoreWebView2KeyEventKind.KeyDown && e.KeyEventKind != CoreWebView2KeyEventKind.SystemKeyDown) return; var k = (Keys)e.VirtualKey | (Control.ModifierKeys & Keys.Modifiers); if (Win != null && Win.HandleKey(k, true, e.PhysicalKeyStatus.WasKeyDown != 0)) e.Handled = true;

@@ -117,7 +117,7 @@ namespace ConNet.Filter
         public static string FromInput(string s)
         {
             s = (s ?? "").Trim(); if (s.Length == 0) return null;
-            string l = s.ToLowerInvariant();
+            string l = s.ToLowerInvariant(); if (l.StartsWith("connet://")) return "now://" + s.Substring(9); if (Own.Of(s) is string own) return own;
             if (l.StartsWith("now://") || l.StartsWith("view-source:") || l.StartsWith("about:blank") || l.StartsWith("data:text/") || l.StartsWith("chrome-extension://")) return s;
             if (l.StartsWith("file:///")) return s;
             if (l.StartsWith("javascript:")) return null;   // 붙여넣기 속임수 막기: 검색으로 보냄
@@ -156,7 +156,7 @@ namespace ConNet.Filter
         /// <summary>표시용: https:// 와 끝 / 를 감추고 한글 도메인 · 경로를 읽기 쉽게 (섞인 글자 도메인은 퓨니코드 그대로)</summary>
         public static string Pretty(string url, bool full = false)
         {
-            if (string.IsNullOrEmpty(url)) return "";
+            if (string.IsNullOrEmpty(url)) return ""; if (url.StartsWith("now://", StringComparison.Ordinal)) return Own.Show(url);
             string s = url;
             if (HostSpan(url, out int a, out int b))
             {

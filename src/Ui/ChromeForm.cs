@@ -30,10 +30,14 @@ namespace ConNet
             for (int i = 0; i < 3; i++) { var r = CapRect(i); r.Offset(-off.X, -off.Y); Color fg = Skin.Cur.Text; if (Cap == i) { G.Fill(g, i == 2 ? Color.FromArgb(196, 43, 28) : _capDown == i ? Skin.Cur.Press : Skin.Cur.HoverW, r, 0); if (i == 2) fg = Color.White; } G.Icon(g, ic[i], 10 * K, r, ActiveForm == this || Cap == i ? fg : Skin.Cur.Sub); }
         }
         void CapHover(int i) { if (Cap == i) return; Cap = i; for (int k = 0; k < 3; k++) Invalidate(CapRect(k), true); }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RC r); [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h); bool _big, _restoring;
+        /// <summary>최대화 · 최소화에서 돌아올 때 WinForms 가 제목 표시줄 높이(31점)를 더해 다시 놓는 것을 막음: Windows 가 이미 되돌린 자리를 그대로 씀</summary>
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) { if (_restoring && GetWindowRect(Handle, out var r)) { x = r.L; y = r.T; width = r.R - r.L; height = r.B - r.T; } base.SetBoundsCore(x, y, width, height, specified); }
         protected override void WndProc(ref Message m)
         {
             switch (m.Msg)
             {
+                case 0x47: { bool big = IsZoomed(m.HWnd) || IsIconic(m.HWnd); _restoring = _big && !big; _big = big; try { base.WndProc(ref m); } finally { _restoring = false; } return; }
                 case 0x83 when m.WParam != IntPtr.Zero:
                 {
                     var r = (RC)Marshal.PtrToStructure(m.LParam, typeof(RC)); int top = r.T; if (FullView) { m.Result = IntPtr.Zero; return; } DefWindowProc(m.HWnd, m.Msg, m.WParam, m.LParam); var n = (RC)Marshal.PtrToStructure(m.LParam, typeof(RC)); uint dpi = (uint)ThemedForm.WindowDpi(Handle);

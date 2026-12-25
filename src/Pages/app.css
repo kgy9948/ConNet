@@ -173,3 +173,6 @@ body.side main{padding:10px 12px 20px}body.over main{outline:2px dashed var(--ac
 .pairs tr[tabindex]{cursor:pointer}.pairs tr[tabindex]:hover{background:var(--hover)}.pairs.txt2{table-layout:fixed}.pairs.txt2 td{width:50%}.pairs td.only{box-shadow:inset 3px 0 0 var(--accent)}.pairs tr.dif td{background:none}.lb{display:flex;align-items:center;gap:8px;color:var(--sub);white-space:nowrap}
 /* 소리 */
 .st{padding:12px 14px;margin-bottom:10px}.st.aud{border-color:var(--accent)}.sh2{display:flex;align-items:center;gap:8px}.sh2 .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--text);text-decoration:none}.sl{display:grid;grid-template-columns:62px 1fr 74px;align-items:center;gap:10px;margin-top:8px;max-width:560px}.sl output{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.92em}.sl input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}body.side .sl{grid-template-columns:52px 1fr 56px;gap:8px}.sl .sw{justify-self:start}.st .er{color:var(--danger)}
+.spot{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r)}
+main:focus-visible{outline:none}
+.bar select{min-width:0;max-width:100%}main .code,main textarea{max-width:100%}

@@ -47,7 +47,11 @@
   const end = () => { g = null; if (trail) { trail.remove(); trail = null; } };
   addEventListener('mousedown', e => { if (!e.isTrusted) return; if (e.button === 2) { eat = false; if (cfg.rocker && (e.buttons & 1)) { eat = true; send('do', { a: 'rockR' }); e.preventDefault(); e.stopImmediatePropagation(); return; } if (cfg.gesture) g = { x: e.clientX, y: e.clientY, d: '', p: [[e.clientX, e.clientY]] }; } else if (e.button === 0 && cfg.rocker && (e.buttons & 2)) { eat = true; end(); send('do', { a: 'rockL' }); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   addEventListener('mousemove', e => { if (!g || !e.isTrusted) return; if (!(e.buttons & 2)) { end(); return; } const dx = e.clientX - g.x, dy = e.clientY - g.y; if (Math.abs(dx) + Math.abs(dy) < 24) return; const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'); if (g.d.slice(-1) !== k && g.d.length < 8) { g.d += k; send('gs', { d: g.d }); } g.x = e.clientX; g.y = e.clientY; g.p.push([e.clientX, e.clientY]); if (g.p.length > 400) g.p.shift(); draw(); }, true);
-  addEventListener('mouseup', e => { if (e.button !== 2 || !e.isTrusted) return; if (g && g.d) { eat = true; send('ge', { d: g.d }); } end(); }, true);
+  let pend = ''; const drop = () => { if (pend) { pend = ''; send('gs', { d: '' }); } };
+  // 오른쪽 단추를 스스로 쓰는 페이지(지도 · 그림판)의 끌기는 제스처가 아님: 누름이나 메뉴를 페이지가 막았으면 아무 일도 하지 않음
+  addEventListener('mousedown', e => { if (g && e.button === 2 && e.defaultPrevented) end(); });
+  addEventListener('mouseup', e => { if (e.button !== 2 || !e.isTrusted) return; if (g && g.d) { pend = g.d; setTimeout(drop, 250); } end(); }, true);
+  addEventListener('contextmenu', e => { if (!pend) return; if (e.defaultPrevented) { drop(); return; } const d = pend; pend = ''; e.preventDefault(); send('ge', { d }); });
   addEventListener('contextmenu', e => { if (eat) { eat = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   addEventListener('wheel', e => { if (cfg.wheel && (e.buttons & 2) && e.isTrusted) { eat = true; end(); e.preventDefault(); e.stopImmediatePropagation(); send('do', { a: e.deltaY > 0 ? 'wheelD' : 'wheelU' }); } }, { capture: true, passive: false });
   // ── 갈 것 같은 링크의 호스트: 페이지 시작 전 코드를 앱이 미리 준비하게 ──
@@ -61,6 +65,8 @@
   const find0 = t => t.type === 'search' || /^(searchbox|combobox)$/.test(t.getAttribute('role') || '') || /^(q|query|search|keyword|kw|wd)$/i.test(t.name || '') || !!t.closest('[role=search]'), rich = t => t.isContentEditable || t.localName === 'textarea';
   addEventListener('input', e => { if (!e.isTrusted) return; const t = e.composedPath()[0]; if (!t || !t.localName || !(rich(t) || /^(input|select)$/.test(t.localName)) || t.type === 'password' || find0(t)) return; if (typed.size < 300) typed.add(t); if (!dirty) { dirty = true; send('dirty', {}); } }, true);
   addEventListener('submit', e => { for (const t of typed) if (t.form === e.target || e.target.contains && e.target.contains(t)) typed.delete(t); if (dirty && !typed.size) { dirty = false; send('clean', {}); } }, true);
+  // 글을 쓰는 칸에 있는지: 그동안은 Ctrl+G 같은 글쇠를 페이지에 양보함
+  let ed = false; const edit = () => { let a = D.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; const v = !!a && (a.isContentEditable || a.localName === 'textarea' || a.localName === 'input' && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/.test(a.type)); if (v !== ed) { ed = v; send('ed', { v }); } }; addEventListener('focusin', edit, true); addEventListener('focusout', () => setTimeout(edit), true);
   const unsaved = () => { let n = 0; for (const t of typed) { if (!t.isConnected || !t.getClientRects().length) continue; const v = String(t.isContentEditable ? t.innerText : t.value || '').trim(); if (!v || v === String(t.defaultValue || '').trim()) continue; if (rich(t)) return true; if (!(t.form && t.form.querySelector('input[type=password]'))) n++; } return n > 1; };
   // ── JSON 보기 ──
   const json = () => {

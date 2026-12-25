@@ -11,6 +11,7 @@ namespace ConNet
 {
     public sealed partial class BrowserForm
     {
+        public static Notes PrivateNotes;
         static readonly HashSet<Tab> _asking = new HashSet<Tab>(); bool _leaveOk;
         /// <summary>이 탭들을 없애도 되는지 페이지에 물어보고, 괜찮으면 go. whole: 창이나 앱 전체 (하나뿐이어도 창으로 물음)</summary>
         public static async void Leaving(BrowserForm w, List<Tab> l, Action go, bool whole = false, string yes = "닫기", Action no = null)
@@ -30,7 +31,7 @@ namespace ConNet
 
     public sealed partial class Tab
     {
-        public bool Touched;   // Touched: 이 문서를 누르거나 글쇠를 친 적이 있음 (없으면 잃을 것도 없음)
+        public bool Touched, Editing;   // Touched: 이 문서를 누르거나 글쇠를 친 적이 있음 (없으면 잃을 것도 없음)
         /// <summary>물어볼 필요가 있을 수 있는가 (바로 답함)</summary>
         public bool MayAsk => C != null && !Inside && !Closed && State == TabState.Live && (Touched || Dirty);
         // 페이지가 스스로 막는지(beforeunload) 살피고, 없으면 도우미가 본 쓰다 만 글. 진짜로 떠나는 것이 아니므로 창은 뜨지 않음

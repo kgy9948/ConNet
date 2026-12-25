@@ -29,6 +29,9 @@ namespace ConNet
     {
         public static readonly List<Dl> All = new List<Dl>(); public static event Action<Dl> Changed; static bool _dirty; static string F => Path.Combine(Paths.Data, "downloads.json"); static Timer _tick;
         public static void Load() { foreach (var o in Paths.ReadJson(F).Objs("d").Take(500)) All.Add(new Dl { Id = o.S("id"), Url = o.S("u"), From = o.S("from"), Path = o.S("path"), State = o.S("st") == "run" || o.S("st") == "pause" ? "fail" : o.S("st"), Error = o.S("st") == "run" || o.S("st") == "pause" ? I18n.T("브라우저가 꺼져 끊김") : o.S("err"), Got = (long)o.N("got"), Total = (long)o.N("total"), Time = o.N("t") }); }
+        /// <summary>업데이트하려고 끌 때: 받던 것을 적어 두었다가 다시 켜지면 처음부터 다시 받음</summary>
+        public static void KeepIds() => Kit.Set("dl.again", string.Join(" ", All.Where(d => d.Running && !d.Private && Urls.IsWeb(d.Url)).Take(20).Select(d => d.Id)));
+        public static void Again() { string s = Kit.Get("dl.again", ""); if (s.Length == 0) return; Kit.Set("dl.again", null); foreach (var id in s.Split(' ')) { var d = Get(id); if (d != null && d.State != "done") { d.State = "fail"; Retry(d); } } }
         public static void Save() { if (_dirty && Paths.Write(F, MiniJson.Write(MiniJson.O("d", J.List(All.Where(d => !d.Private).Take(500).Select(d => (object)d.Json())))))) _dirty = false; }
         public static int Active => All.Count(d => d.Running); public static double Progress { get { var r = All.Where(d => d.Running && d.Total > 0).ToList(); return r.Count == 0 ? 0 : (double)r.Sum(d => d.Got) / r.Sum(d => d.Total); } }
         static readonly HashSet<string> Exe = new HashSet<string>(".exe .msi .msix .appx .bat .cmd .com .scr .pif .ps1 .psm1 .vbs .vbe .js .jse .wsf .wsh .hta .cpl .reg .lnk .url .jar .msc .inf .gadget .application .appref-ms .iso .img .vhd .vhdx .dll .sys .chm .xll .settingcontent-ms .library-ms .search-ms .one .apk".Split(' '));
@@ -43,11 +46,15 @@ namespace ConNet
         {
             e.Handled = true; var op = e.DownloadOperation; string name = Paths.SafeName(Path.GetFileName(e.ResultFilePath), "download"); string url = op.Uri; string path = Free(Path.Combine(Paths.Downloads, name));
             // 연결이 끊기면 엔진이 스스로 이어 받으며 새 작업으로 다시 알림: 같은 줄에 이어 붙임
-            if (op.BytesReceived > 0) { var old = All.FirstOrDefault(x => x.Url == url && x.Op != null && x.Op != op && x.Op.InterruptReason != CoreWebView2DownloadInterruptReason.None); if (old != null) { e.ResultFilePath = old.Path; old.Host = t.C; old.State = "run"; Wire(old, op); return; } }
+            // (이어 받기를 못 하는 서버면 0 부터 다시 받으므로 받은 크기로 가리지 않음)
+            { var old = All.FirstOrDefault(x => x.Url == url && x.Op != null && x.Op != op && (x.Running || x.Paused) && Broken(x.Op)); if (old != null) { e.ResultFilePath = old.Path; old.Host = t.C; old.State = "run"; Wire(old, op); return; } }
             if (_to.TryGetValue(url, out var want)) { _to.Remove(url); path = want; Start(t, e, op, path); return; }
             if (!Opts.On("dl.ask")) { Start(t, e, op, path); return; }
             var d = e.GetDeferral(); t.Win.BeginInvoke((Action)(() => { try { using (var f = new SaveFileDialog { InitialDirectory = Paths.Downloads, FileName = name, Filter = I18n.T("모든 파일") + "|*.*", OverwritePrompt = true }) if (f.ShowDialog(t.Win) == DialogResult.OK) Start(t, e, op, f.FileName); else e.Cancel = true; } catch (Exception ex) { Kit.Log("저장 창: " + ex.Message); e.Cancel = true; } finally { d.Complete(); } }));
         }
+        static bool Broken(CoreWebView2DownloadOperation op) { try { return op.InterruptReason != CoreWebView2DownloadInterruptReason.None && op.InterruptReason != CoreWebView2DownloadInterruptReason.UserPaused; } catch { return true; } }
+        /// <summary>엔진 본체가 죽음: 받던 것은 모두 끊긴 것으로 (다시 받기는 남음)</summary>
+        public static void EngineGone() { _park.Clear(); foreach (var d in All.Where(x => x.Op != null || x.Running || x.Paused).ToList()) { d.Op = null; d.Host = null; d.Speed = 0; if (d.Running || d.Paused) { d.State = "fail"; d.Error = I18n.T("웹 엔진이 멈춰 끊겼습니다"); } Mark(d); } Save(); }
         /// <summary>지금 받고 있는 파일과도 겹치지 않는 이름</summary>
         static string Free(string p) { string d = Path.GetDirectoryName(p), n = Path.GetFileNameWithoutExtension(p), x = Path.GetExtension(p); for (int i = 0; ; i++) { string q = i == 0 ? p : Path.Combine(d, n + " (" + i + ")" + x); if (Paths.Unique(q) == q && !All.Any(o => (o.Running || o.Paused) && string.Equals(o.Path, q, StringComparison.OrdinalIgnoreCase))) return q; } }
         static void Start(Tab t, CoreWebView2DownloadStartingEventArgs e, CoreWebView2DownloadOperation op, string path)

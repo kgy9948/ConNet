@@ -33,7 +33,7 @@ namespace ConNet
         }
         public Node One(string id) => HasTrail ? _db.All("SELECT " + Cols + " FROM n WHERE id=?", id).Select(N).FirstOrDefault() : null;
         /// <summary>그 자리에서 이어진 모든 곳 (자신 먼저, 앞에서 뒤로)</summary>
-        public List<Node> Branch(string id, int max = 3000) { var r = One(id); var l = new List<Node>(); if (r == null) return l; l.Add(r); var seen = new HashSet<string> { id }; for (int i = 0; i < l.Count && l.Count < max; i++) foreach (var k in _db.All("SELECT " + Cols + " FROM n WHERE p=? ORDER BY at", l[i].Id).Select(N)) if (seen.Add(k.Id)) l.Add(k); return l; }
+        public List<Node> Branch(string id, int max = 3000) { var r = One(id); var l = new List<Node>(); if (r == null) return l; l.Add(r); var seen = new HashSet<string> { id }; for (int i = 0; i < l.Count && l.Count < max; i++) foreach (var k in _db.All("SELECT " + Cols + " FROM n WHERE p=? ORDER BY at,rowid", l[i].Id).Select(N)) if (seen.Add(k.Id)) l.Add(k); return l; }
         public string Root(string id) { var n = One(id); for (int i = 0; i < 5000 && n != null && n.P.Length > 0; i++) { var p = One(n.P); if (p == null) break; n = p; } return n?.Id; }
         public void StepName(string id, string name) { if (HasTrail) _db.Exec("UPDATE n SET name=? WHERE id=?", name.Length > 80 ? name.Substring(0, 80) : name, id); }
         /// <summary>자리를 지우고, 거기서 이어진 곳은 그 앞자리에 붙임</summary>

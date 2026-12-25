@@ -20,7 +20,7 @@ namespace ConNet
 
         // ── 자리 잡기 ──
         List<Tab> Shown() => _w.VisibleTabs();
-        public void Relayout() { if (_w.Compact) { _w.Deck?.Relayout(); if (_w.Views != null && _w.Views.Visible) _w.Views.Invalidate(); return; } Build(); Invalidate(); if (_cells.Any(c => c.Kind == K2.Tab && c.T.Loading)) _spin.Start(); }
+        public void Relayout() { _w.Side?.Refresh2("tabs"); if (_w.Compact) { _w.Deck?.Relayout(); if (_w.Views != null && _w.Views.Visible) _w.Views.Invalidate(); return; } Build(); Invalidate(); if (_cells.Any(c => c.Kind == K2.Tab && c.T.Loading)) _spin.Start(); }
         protected override void OnResize(EventArgs e) { base.OnResize(e); Build(); }
         int RowH => D(S.Density == "compact" ? 28 : S.Density == "roomy" ? 42 : S.Claude ? 36 : 34);
         void Build()
@@ -56,7 +56,7 @@ namespace ConNet
         public Rectangle RectOf(Tab t) => _cells.FirstOrDefault(c => c.T == t)?.R ?? Rectangle.Empty;
         public Rectangle NewRect => _cells.FirstOrDefault(c => c.Kind == K2.New)?.R ?? Rectangle.Empty;
         /// <summary>끌면 창이 움직이는 빈 곳인가</summary>
-        public bool Empty(Point p) => !_cells.Any(c => c.R.Contains(p)) && !(Vertical && Grip(p));
+        public bool Empty(Point p0) => Empty1(Top(p0)); bool Empty1(Point p) => !_cells.Any(c => c.R.Contains(p)) && !(Vertical && Grip(p));
         bool Grip(Point p) => Vertical && (_w.TabsPos == "left" ? p.X >= Width - D(4) : p.X < D(4));
 
         // ── 그리기 ──
@@ -94,6 +94,7 @@ namespace ConNet
             if (sel) G.Box(g, on && s.Claude ? s.OnAccent : s.Accent, RectangleF.Inflate(Inset(c), -K, -K), D(Math.Min(7, s.Radius)), 2 * K);   // 고른 탭: 지금 탭도 테두리로
             var ir = Ico(c); bool dim = t0.State == TabState.Off || t0.State == TabState.Asleep; if (t0.Loading) { if (!_spin.Enabled) _spin.Start(); var ln = Line(c); if (_dirty.IntersectsWith(ln)) { if (_dirty.Width <= ln.Width + D(4)) Lines++; else Wide++; } if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, true); else G.Icon(g, Glyph(t0), 14 * K, ir, s.Sub); float w = ln.Width, k = _ang / 360f, a = Math.Max(0, k * 1.3f - .3f), b1 = Math.Min(1, k * 1.3f); G.Fill(g, on && s.Claude ? s.OnAccent : s.Accent, new RectangleF(ln.X + w * a, ln.Y, w * (b1 - a), ln.Height), 0); }
             else if (t0.Notice != null && t0.Notice.Danger) G.Icon(g, Ic.Warn, 14 * K, ir, on ? fgc : s.Danger); else if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, dim && !on); else G.Icon(g, Glyph(t0), 14 * K, ir, on ? fgc : s.Sub);
+            if (t0.Ask != null && !_w.IsShown(t0)) { var q = new Rectangle(ir.Right - D(7), ir.Y - D(4), D(11), D(11)); G.Fill(g, s.Accent, q, D(6)); G.Text(g, "!", F(9, true), q, s.OnAccent, G.Mid); }   // 뒤에서 말을 걸고 기다리는 페이지
             if (dim && !on && !Narrow && !t0.Pinned && t0.State == TabState.Asleep) G.Icon(g, Ic.Sleep, 8 * K, new Rectangle(ir.Right - D(5), ir.Bottom - D(6), D(10), D(10)), s.Accent2);
             if (Narrow && s.Claude) G.Text(g, t0.BarTitle, F(10), new Rectangle(c.R.X + D(2), ir.Bottom + D(4), c.R.Width - D(4), D(16)), fgc, G.Mid); if (t0.Audible || t0.Muted) { var sr = SndR(c); if (hot && _hotPart == 2) G.Fill(g, Skin.Mix(bg, fgc, 0.12), sr, D(4)); G.Icon(g, t0.Muted ? Ic.Mute : Ic.Sound, (t0.Pinned || Narrow ? 9 : 12) * K, sr, t0.Muted ? s.Danger : fgc); }
             if (t0.Pinned || Narrow) return; int right = ShowClose(c) ? CloseR(c).X : c.R.Right - D(8); if (t0.Audible || t0.Muted) right = Math.Min(right, SndR(c).X); var tr = new Rectangle(ir.Right + D(8), c.R.Y, right - ir.Right - D(10), c.R.Height); if (c.Kids > 0) { var kr = KidR(c); if (hot && _hotPart == 3) G.Fill(g, Skin.Mix(bg, fgc, 0.12), kr, D(4)); tr.Width -= kr.Width + D(2); G.Icon(g, t0.Folded ? Ic.ChRight : Ic.ChDown, 8 * K, kr, fgc); }
@@ -105,7 +106,9 @@ namespace ConNet
         public static void DrawIcon(Graphics g, Bitmap b, Rectangle r, bool dim) { if (!dim) { g.DrawImage(b, r); return; } using (var a = new System.Drawing.Imaging.ImageAttributes()) { a.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix(new[] { new[] { .45f, .2f, .2f, 0, 0 }, new[] { .35f, .6f, .35f, 0, 0 }, new[] { .2f, .2f, .45f, 0, 0 }, new[] { 0, 0, 0, .5f, 0 }, new[] { 0, 0, 0, 0, 1f } })); g.DrawImage(b, r, 0, 0, b.Width, b.Height, GraphicsUnit.Pixel, a); } }
 
         // ── 마우스 ──
-        Cell At(Point p, out int part) { part = 0; if (!Vertical && p.X > Width - (_w.FullView ? 0 : _w.CapW * 3)) return null; var c = _cells.FirstOrDefault(x => x.Kind == K2.New && x.R.Contains(p)) ?? _cells.FirstOrDefault(x => x.R.Contains(p)); if (c != null && c.Kind != K2.New && !Vertical && p.X >= TabsEnd) return null; if (c?.Kind == K2.Tab) { if (ShowClose(c) && CloseR(c).Contains(p)) part = 1; else if (SndR(c).Contains(p)) part = 2; else if (c.Kids > 0 && KidR(c).Contains(p)) part = 3; } return c; }
+        /// <summary>최대화한 창에서는 화면 맨 위까지가 탭 (모서리로 밀어 올린 마우스도 탭을 누름)</summary>
+        Point Top(Point p) => !Vertical && _w.WindowState == FormWindowState.Maximized && p.Y < D(7) ? new Point(p.X, D(7)) : p;
+        Cell At(Point p, out int part) { p = Top(p); part = 0; if (!Vertical && p.X > Width - (_w.FullView ? 0 : _w.CapW * 3)) return null; var c = _cells.FirstOrDefault(x => x.Kind == K2.New && x.R.Contains(p)) ?? _cells.FirstOrDefault(x => x.R.Contains(p)); if (c != null && c.Kind != K2.New && !Vertical && p.X >= TabsEnd) return null; if (c?.Kind == K2.Tab) { if (ShowClose(c) && CloseR(c).Contains(p)) part = 1; else if (SndR(c).Contains(p)) part = 2; else if (c.Kids > 0 && KidR(c).Contains(p)) part = 3; } return c; }
         protected override void WndProc(ref Message m) { if (m.Msg == 0x84 && !DesignMode) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); if (!Vertical && !_w.FullView && (p.X >= Width - _w.CapW * 3 || (p.Y < D(4) && _w.WindowState == FormWindowState.Normal) || Empty(p)) && !_dragging) { m.Result = (IntPtr)(-1); return; } } base.WndProc(ref m); }
         protected override void OnMouseMove(MouseEventArgs e)
         {

@@ -177,7 +177,7 @@ namespace ConNet
                     var e = ListStore.Current; if (e == null) return; if (_ctxOrigin.TryGetValue(ctx, out var og) && !Yt.Hides(Profile, Urls.Host(og))) e = null; _exc.TryGetValue(ctx, out var ex); var l = new List<string>(); var keys = m.Strs("k"); e?.Generic(keys, ex, l); if (ListStore.Mine != null) { ListStore.Mine.Generic(keys, ex, l); }
                     if (m.B("first")) { e?.GenericComplex(ex, l); ListStore.Mine?.GenericComplex(ex, l); } if (l.Count > 0) _ = Eval("__hn.hide(" + MiniJson.Write(J.List(l)) + ")", false, false, ctx); break;
                 }
-                case "sc": ScrollY = (int)Math.Max(0, Math.Min(1e7, m.N("y"))); break; case "yt": Yt.Take(this, m.S("d")); break; case "ln": if (Urls.IsWeb(m.S("u"))) _ = Prime(Urls.Host(m.S("u"))); break; case "dirty": Dirty = Touched = true; break; case "act": Touched = true; break; case "clean": Dirty = false; break;
+                case "sc": ScrollY = (int)Math.Max(0, Math.Min(1e7, m.N("y"))); break; case "yt": Yt.Take(this, m.S("d")); break; case "ln": if (Urls.IsWeb(m.S("u"))) _ = Prime(Urls.Host(m.S("u"))); break; case "dirty": Dirty = Touched = true; break; case "act": Touched = true; break; case "ed": Editing = m.B("v"); break; case "clean": Dirty = false; break;
                 case "ime": ImeTrouble(); break; case "fx": FixMsg(m); break; case "pip": Win?.FloatTab(this); break; case "pipf": PipAsk(); break; case "row": RowAt = DateTime.UtcNow; break; case "dr": DragMsg(); break; case "cmp": Compare.Of(this)?.Follow(this, m); break;
                 case "lf": case "lx": case "lu": case "lt": case "lg": LoginMsg(m, ctx); break;
                 case "gs": Win?.GestureHint(this, Safe(m.S("d")), false); break; case "ge": Win?.GestureHint(this, Safe(m.S("d")), true); break;
@@ -194,7 +194,7 @@ namespace ConNet
                 _exc[ctx] = ex; css = sb.ToString();
             }
             var us = top ? Profile.Scripts.Css(url) : null; if (us != null) css = (css ?? "") + us;
-            var cfg = MiniJson.O("gesture", Opts.On("gesture.on"), "rocker", Opts.On("gesture.rocker"), "wheel", Opts.On("tab.wheel"), "color", Skin.Hex(Skin.Cur.Accent), "en", I18n.En, "pip", Opts.On("pip.button"), "yt", top && Yt.On && Yt.Is(host) ? Yt.Ev : "", "lg", LoginsOn, "ime", Pane != null && Pane.Composed && Opts.On("ime.watch"), "cos", cos && (_page & 2) == 0, "proc", J.List(proc));
+            bool hands = Profile.Sites.Get(Site, "gesture") != "off"; var cfg = MiniJson.O("gesture", Opts.On("gesture.on") && hands, "rocker", Opts.On("gesture.rocker") && hands, "wheel", Opts.On("tab.wheel") && hands, "color", Skin.Hex(Skin.Cur.Accent), "en", I18n.En, "pip", Opts.On("pip.button"), "yt", top && Yt.On && Yt.Is(host) ? Yt.Ev : "", "lg", LoginsOn, "ime", Pane != null && Pane.Composed && Opts.On("ime.watch"), "cos", cos && (_page & 2) == 0, "proc", J.List(proc));
             await Eval((back || string.IsNullOrEmpty(css) ? "" : "__hn.css(" + MiniJson.Write(css) + ");") + (back ? "__hn.back(" : "__hn.cfg(") + MiniJson.Write(cfg) + ")", false, false, ctx);
         }
         static string Important(string css) => string.Join(";", css.Split(';').Where(x => x.Trim().Length > 0).Select(x => x.IndexOf("!important", StringComparison.OrdinalIgnoreCase) >= 0 ? x : x + "!important"));

@@ -92,6 +92,12 @@ namespace ConNet
         public static bool Clipped;
         public static void Text(Graphics g, string s, Font f, Rectangle r, Color c, TextFormatFlags fl = L) => TextRenderer.DrawText(g, s, f, r, c, fl | (Clipped ? TextFormatFlags.PreserveGraphicsClipping : 0));
         public static int W(string s, Font f) => string.IsNullOrEmpty(s) ? 0 : TextRenderer.MeasureText(s, f, new Size(99999, 999), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
+        static readonly Graphics _mg = Graphics.FromImage(new Bitmap(1, 1));
+        /// <summary>이어 그릴 글의 진짜 너비 (W 는 앞뒤 여백이 조금 들어 있어, 조각을 이으면 사이가 벌어짐)</summary>
+        public static int W0(string s, Font f) => string.IsNullOrEmpty(s) ? 0 : TextRenderer.MeasureText(_mg, s, f, new Size(99999, 999), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int SetWindowTheme(IntPtr h, string app, string id);
+        /// <summary>Windows 가 그리는 부분(스크롤 막대 · 고르는 칸의 화살표)도 어두운 모양으로</summary>
+        public static T Native<T>(T c) where T : Control { void Do() { try { SetWindowTheme(c.Handle, Skin.Cur.Dark ? c is ComboBox ? "DarkMode_CFD" : "DarkMode_Explorer" : null, null); } catch { } } c.HandleCreated += (s, e) => Do(); Skin.Changed += () => { if (c.IsHandleCreated && !c.IsDisposed) Do(); }; if (c.IsHandleCreated) Do(); return c; }
         public static void Icon(Graphics g, string glyph, float px, Rectangle r, Color c) => TextRenderer.DrawText(g, glyph, Fonts.Icon(px), r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | (Clipped ? TextFormatFlags.PreserveGraphicsClipping : 0));
     }
 

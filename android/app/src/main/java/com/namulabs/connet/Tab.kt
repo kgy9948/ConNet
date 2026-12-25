@@ -49,6 +49,8 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     /** 페이지 안의 소리 · 동영상 (틀마다 하나) */ val media = LinkedHashMap<String, Playing>()
     fun lead(): Playing? = media.values.filter { it.on }.maxByOrNull { it.at } ?: media.values.maxByOrNull { it.at }
     val start get() = url.isEmpty() && error == null
+    /** 가려고 했지만 아직 열리지 않은 주소: 사이트가 대답할 때까지, 멈춰도 보여 줌 */
+    var aim by mutableStateOf(""); val addr get() = if (aim.isEmpty() || error != null) url else aim
     val host get() = Urls.host(url); val site get() = Psl.site(host); val hidden get() = mode != Mode.NORMAL
     val name: String get() = title.ifBlank { if (url.isEmpty()) T("새 탭", "New tab") else Urls.pretty(url) }
     /** 저장 공간 이름. 임시 탭이 연 새 창은 같은 공간을 씀 */
@@ -72,14 +74,16 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     fun blockedPage(u: String, rule: String) = App.main.post { error = PageError("blocked", u, rule, go = { passHost = Urls.host(u); error = null; web?.go(u) }) }
 
     fun load(raw: String, typed: Boolean = false, how: String = "typed") {
-        var u = Shield.clean(raw); this.typed = typed; this.how = how; error = null; reader = false
+        halted = false; var u = Shield.clean(raw); this.typed = typed; this.how = how; error = null; reader = false
         if (Urls.isWeb(u)) { val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (u.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !plain(u, c.https)) { u = "https://" + u.substring(7); upgraded = u } }
-        val v = web ?: Browser.makeWeb(this); if (url.isEmpty()) url = u; progress = 5; v.go(u)
+        val v = web ?: Browser.makeWeb(this); aim = if (url.isNotEmpty() && u != url && Urls.isWeb(u)) u else ""; if (url.isEmpty()) url = u; progress = 5; v.go(u)
     }
     fun back(): Boolean { error?.let { if (it.back != null) { it.back.invoke(); return true }; error = null; if (web?.url == null) { url = ""; return true }; return true }; val v = web ?: return false; if (!v.canGoBack()) return false; Ui.probe?.invoke("go"); Ui.stage?.hop(this, -1); stepping = true; v.step(-1); return true }
     fun forward() { web?.takeIf { it.canGoForward() }?.let { Ui.stage?.hop(this, 1); stepping = true; it.step(1) } }
-    fun reload() { val e = error; error = null; if (e != null && e.kind != "crash") { load(e.url); return }; if (web == null) wake() else web?.reload() }
-    fun stop() { web?.stopLoading(); progress = 100 }
+    fun reload() { halted = false; val e = error; error = null; if (e != null && e.kind != "crash") { load(e.url); return }; if (aim.isNotEmpty()) { load(aim); return }; if (web != null && url.isNotEmpty() && web?.url.let { it.isNullOrEmpty() || it == "about:blank" }) { load(url); return }; if (web == null) wake() else web?.reload() }
+    /** 멈춘 뒤에 늦게 오는 진행 소식이 다시 여는 중으로 되돌리지 않게 */
+    var halted = false
+    fun stop() { halted = true; web?.stopLoading(); progress = 100 }
     fun saveState() { val v = web ?: return; val b = Bundle(); runCatching { v.saveState(b) }; for (k in b.keySet()) { val x = b.getByteArray(k) ?: continue; if (x.size < 2_000_000) state = k.toByteArray().let { n -> byteArrayOf(n.size.toByte()) + n + x } }; savedY = v.scrollY }
     /** 다시 살리기: 저장해 둔 앞뒤 기록까지 */
     fun wake() {

@@ -1814,3 +1814,40 @@ CSV 로 저장	Save as CSV
 그 밖에 {0}개	and {0} more
 쓰던 내용이 저장되지 않았을 수 있습니다. 이 탭을 닫을까요?	What you entered may not be saved. Close this tab?
 저장하지 않은 내용이 있는 탭이 {0}개 있습니다. 닫으면 쓰던 내용이 사라집니다.	{0} tabs have unsaved input. It will be lost if you close them.
+화면	Pages
+찾는 것이 없습니다. 짧은 낱말로 찾아 보세요. 예: 다크, 확장, 카메라, 캐시	Nothing found. Try one short word, for example dark, extension, camera or cache
+웹 엔진이 멈춰 끊겼습니다	Interrupted because the web engine stopped
+비공개 창의 쪽지 · 저장하지 않음	Private window note · not saved
+이 사이트에서 마우스 제스처 쓰기	Use mouse gestures on this site
+브라우저 화면	Browser page
+이 페이지가 {0} 화면을 열려고 했습니다	This page tried to open {0}
+다른 주소를 열려고 합니다: {0}	It wants to open another address: {0}
+영상은 바로 재생	Play videos right away
+사이트에 알려 줄 언어	Languages for websites
+여러 언어로 된 사이트가 이 차례로 골라 보여 줍니다. 비워 두면 앱의 언어를 씁니다.	Sites in several languages choose in this order. Leave empty to use the language of the app.
+인쇄는 Ctrl+P 로 합니다. 프린터를 넣고 빼는 것은 Windows 에서 합니다.	Print with Ctrl+P. Printers are added and removed in Windows.
+Windows 설정에서 열기	Open in Windows Settings
+엔진 진단	Engine diagnostics
+고장을 살필 때만 씁니다. 엔진이 만든 화면이라 영어이고, 여기서 바꾼 것은 보장하지 않습니다.	Only for finding faults. These pages belong to the engine, and changes made there are not supported.
+인쇄 미리 보기	Print preview
+페이지를 연 채로 Ctrl+P 를 누르면 ConNet 의 인쇄 창이 나오고, 거기서 PDF 로 미리 볼 수 있습니다. 프린터를 넣고 빼는 것은 Windows 설정에서 합니다.	Press Ctrl+P on a page for ConNet's print window, where you can preview it as a PDF. Printers are added and removed in Windows Settings.
+Edge 지갑	Edge Wallet
+카드를 저장하는 기능은 없습니다. 비밀번호는 ConNet 의 비밀번호 화면에 있습니다.	ConNet does not store cards. Passwords are on ConNet's Passwords page.
+설치한 웹 앱	Installed web apps
+사이트를 앱으로 설치하는 기능은 없습니다. 자주 쓰는 사이트는 새 탭에 고정하거나 옆 칸에 넣을 수 있습니다.	ConNet cannot install sites as apps. You can pin a site to the new tab page or put it in the side panel.
+Edge 의 게임	Edge games
+ConNet 에는 게임이 들어 있지 않습니다.	ConNet has no built-in game.
+자녀 보호	Family safety
+ConNet 에는 자녀 보호가 없습니다. Windows 의 Microsoft Family Safety 는 다른 브라우저를 살피지 못합니다.	ConNet has no family safety. Microsoft Family Safety in Windows cannot watch other browsers.
+Copilot	Copilot
+ConNet 에는 AI 도우미가 들어 있지 않습니다. 쓰는 서비스의 사이트를 옆 칸에 넣어 둘 수 있습니다.	ConNet has no AI assistant. You can keep the site of the service you use in the side panel.
+설정 되돌리기	Reset settings
+한 번에 모두 되돌리는 단추는 없습니다. 쿠키 · 캐시 · 기록은 사용 기록 지우기에서, 사이트마다 바꾼 것은 사이트 설정에서 되돌립니다.	There is no button that resets everything. Clear cookies, cache and history on Clear browsing data, and undo changes per site on Site settings.
+{0} 은(는) 엔진의 진단 화면입니다. 고장을 살필 때만 씁니다.	{0} is a diagnostic page of the engine, only for finding faults.
+{0} 은(는) Edge 안쪽의 화면으로, ConNet 에서는 쓰지 않습니다.	{0} is an inner page of Edge that ConNet does not use.
+꼭 필요하면 개발 화면 맨 아래의 엔진 진단에서 직접 열 수 있습니다.	If you really need it, open it yourself under Engine diagnostics at the bottom of the Developer page.
+설정은 모두 ConNet 의 설정에 있습니다. 왼쪽 위의 설정 찾기에 낱말을 쳐 보세요.	All settings are in ConNet's own settings. Try a word in the settings search at the top left.
+Edge 에서 쓰는 주소입니다. ConNet 에는 이 화면이 없습니다.	This address belongs to Edge. ConNet has no such page.
+주소 모양이 아닙니다. https://example.com 처럼 적으세요	That is not an address. Write it like https://example.com
+주소는 바꾸지 않았습니다. 북마크로 쓸 수 없는 주소입니다	The address was not changed. It cannot be used as a bookmark
+엔진에 든 것	Part of the engine
