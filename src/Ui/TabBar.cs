@@ -13,7 +13,7 @@ namespace ConNet
     {
         enum K2 { Tab, Group, New }
         sealed class Cell { public K2 Kind; public Tab T; public Group G; public Rectangle R; public int Depth, Kids; public bool Last; }
-        readonly BrowserForm _w; readonly List<Cell> _cells = new List<Cell>(); int _scroll, _max; Cell _hot; int _hotPart; Tab _drag; Point _down; bool _dragging; int _dropAt = -1; readonly Timer _spin = new Timer { Interval = 80 }; int _ang; readonly TabTip _tip; public readonly HashSet<Tab> Sel = new HashSet<Tab>(); Tab _anchor; bool _grip; int _w0;
+        readonly BrowserForm _w; readonly List<Cell> _cells = new List<Cell>(); int _scroll, _max; Cell _hot; int _hotPart; Tab _drag; Point _down; bool _dragging; int _dropAt = -1; readonly Timer _spin = new Timer { Interval = 80 }; int _ang; readonly TabTip _tip; public readonly HashSet<Tab> Sel = new HashSet<Tab>(); bool _grip; int _w0;
         public bool Vertical => _w.TabsPos != "top"; public bool Narrow => Vertical && Opts.On("tabs.narrow");
         public TabBar(BrowserForm w) { _w = w; _spin.Tick += (s, e) => { _ang = (_ang + 40) % 360; bool any = false; foreach (var c in _cells) if (c.Kind == K2.Tab && c.T.Loading) { any = true; Invalidate(Rectangle.Inflate(Line(c), 1, 1)); } if (!any) _spin.Stop(); }; _tip = new TabTip(w); AllowDrop = true; }
         protected override void Dispose(bool d) { if (d) { _spin.Dispose(); _tip.Dispose(); } base.Dispose(d); }
@@ -78,7 +78,7 @@ namespace ConNet
             var s = S; bool hot = c == _hot, v = Vertical;
             if (c.Kind == K2.New) { if (hot) G.Fill(g, s.HoverW, c.R, D(Math.Min(8, s.Radius))); if (v && !Narrow) { G.Icon(g, Ic.Add, 12 * K, new Rectangle(c.R.X, c.R.Y, D(34), c.R.Height), s.Sub); G.Text(g, Tr("새 탭"), F(12.5), new Rectangle(c.R.X + D(32), c.R.Y, c.R.Width - D(32), c.R.Height), s.Sub); } else G.Icon(g, Ic.Add, 12 * K, c.R, s.Text); return; }
             if (c.Kind == K2.Group) { var gc = c.G.Color; if (v) { if (hot) G.Fill(g, s.HoverW, c.R, D(6)); G.Icon(g, c.G.Folded ? Ic.ChRight : Ic.ChDown, 9 * K, new Rectangle(c.R.X, c.R.Y, D(20), c.R.Height), s.Sub); G.Fill(g, gc, new RectangleF(c.R.X + D(22), c.R.Y + c.R.Height / 2f - D(4), D(8), D(8)), D(4)); if (!Narrow) G.Text(g, (c.G.Name.Length > 0 ? c.G.Name : Tr("묶음")) + (c.G.Folded ? "  " + _w.Tabs.Count(t => t.Group == c.G) : ""), F(12, true), new Rectangle(c.R.X + D(36), c.R.Y, c.R.Width - D(38), c.R.Height), s.Text); } else { if (hot) G.Fill(g, s.HoverW, c.R, D(6)); G.Text(g, c.G.Name.Length > 0 ? c.G.Name : c.G.Folded ? _w.Tabs.Count(t => t.Group == c.G).ToString() : "·", F(12, true), c.R, Skin.Mix(gc, s.Text, .35), G.Mid); G.Fill(g, gc, new RectangleF(c.R.X, Height - D(2), c.R.Width + D(8), D(2)), D(1)); } return; }
-            var t0 = c.T; bool on = t0 == _w.Cur, sel = Sel.Contains(t0), pair = !on && _w.IsShown(t0); int rad = D(Math.Min(10, s.Radius)); Color fgc = on ? s.Text : Skin.Mix(s.Text, s.Window, 0.25), bg = s.Window;
+            var t0 = c.T; bool on = t0 == _w.Cur, sel = _w.IsPicked(t0), pair = !on && _w.IsShown(t0); int rad = D(Math.Min(10, s.Radius)); Color fgc = on ? s.Text : Skin.Mix(s.Text, s.Window, 0.25), bg = s.Window;
             if (on)
             {
                 bg = s.Surface; if (s.Claude) { bg = s.Accent; fgc = s.OnAccent; RectangleF r; if (v) { r = _w.TabsPos == "left" ? new RectangleF(c.R.X, c.R.Y, Width - c.R.X, c.R.Height) : new RectangleF(0, c.R.Y, c.R.Right, c.R.Height); using (var p = G.Round(r, rad, _w.TabsPos == "left", _w.TabsPos != "left", _w.TabsPos != "left", _w.TabsPos == "left")) using (var b = new SolidBrush(bg)) g.FillPath(b, p); } else { r = new RectangleF(c.R.X + D(1), c.R.Y + D(6), c.R.Width - D(2), c.R.Height - D(6)); using (var p = G.Round(r, rad, true, true, false, false)) using (var b = new SolidBrush(bg)) g.FillPath(b, p); } }   // 책갈피
@@ -89,6 +89,7 @@ namespace ConNet
             else if (pair) { }
             if (t0.Group != null && !v) G.Fill(g, t0.Group.Color, new RectangleF(c.R.X + D(8), Height - D(2), c.R.Width - D(16), D(2)), D(1)); if (t0.Group != null && v && !Narrow) G.Fill(g, t0.Group.Color, new RectangleF(D(9), c.R.Y, D(2), c.R.Height), D(1));
             if (t0.Box.Length > 0) { var b = t0.Profile.BoxOf(t0.Box); if (b != null) G.Fill(g, b.Color, v ? new RectangleF(c.R.X + D(2), c.R.Y + D(8), D(3), c.R.Height - D(16)) : new RectangleF(c.R.X + D(10), c.R.Y + D(1), c.R.Width - D(20), D(3)), D(1.5)); }
+            if (sel) G.Box(g, on && s.Claude ? s.OnAccent : s.Accent, RectangleF.Inflate(Inset(c), -K, -K), D(Math.Min(7, s.Radius)), 2 * K);   // 고른 탭: 지금 탭도 테두리로
             var ir = Ico(c); bool dim = t0.State == TabState.Off || t0.State == TabState.Asleep; if (t0.Loading) { if (!_spin.Enabled) _spin.Start(); var ln = Line(c); if (_dirty.IntersectsWith(ln)) { if (_dirty.Width <= ln.Width + D(4)) Lines++; else Wide++; } if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, true); else G.Icon(g, Glyph(t0), 14 * K, ir, s.Sub); float w = ln.Width, k = _ang / 360f, a = Math.Max(0, k * 1.3f - .3f), b1 = Math.Min(1, k * 1.3f); G.Fill(g, on && s.Claude ? s.OnAccent : s.Accent, new RectangleF(ln.X + w * a, ln.Y, w * (b1 - a), ln.Height), 0); }
             else if (t0.Notice != null && t0.Notice.Danger) G.Icon(g, Ic.Warn, 14 * K, ir, on ? fgc : s.Danger); else if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, dim && !on); else G.Icon(g, Glyph(t0), 14 * K, ir, on ? fgc : s.Sub);
             if (dim && !on && !Narrow && !t0.Pinned && t0.State == TabState.Asleep) G.Icon(g, Ic.Sleep, 8 * K, new Rectangle(ir.Right - D(5), ir.Bottom - D(6), D(10), D(10)), s.Accent2);
@@ -117,9 +118,8 @@ namespace ConNet
             base.OnMouseDown(e); _tip.Drop(); if (Grip(e.Location) && e.Button == MouseButtons.Left) { _grip = true; _down = Cursor.Position; _w0 = Width; return; }
             var c = At(e.Location, out int part); _down = e.Location; if (c == null) return; if (c.Kind == K2.Tab && e.Button == MouseButtons.Left && part == 0)
             {
-                var keys = ModifierKeys; if (keys.HasFlag(Keys.Control)) { if (Sel.Count == 0 && _w.Cur != null) Sel.Add(_w.Cur); if (!Sel.Remove(c.T)) Sel.Add(c.T); _anchor = c.T; Invalidate(); return; }
-                if (keys.HasFlag(Keys.Shift)) { var l = Shown(); int a = l.IndexOf(_anchor ?? _w.Cur), b = l.IndexOf(c.T); Sel.Clear(); if (a >= 0 && b >= 0) for (int i = Math.Min(a, b); i <= Math.Max(a, b); i++) Sel.Add(l[i]); Invalidate(); return; }
-                if (!Sel.Contains(c.T)) Sel.Clear(); _anchor = c.T; _drag = c.T; _w.Select(c.T);
+                if (_w.PickClick(c.T, Shown())) { Focus(); return; }
+                if (!Sel.Contains(c.T)) _w.Unpick(); _w.PickFrom(c.T); _drag = c.T; _w.Select(c.T);
             }
         }
         protected override void OnMouseUp(MouseEventArgs e)
@@ -130,7 +130,7 @@ namespace ConNet
             {
                 case K2.New: if (e.Button == MouseButtons.Left) _w.NewTab(); else if (e.Button == MouseButtons.Right) _w.NewMenu(this, e.Location); else if (e.Button == MouseButtons.Middle) _w.PasteOpen(); break;
                 case K2.Group: if (e.Button == MouseButtons.Left) { c.G.Folded = !c.G.Folded; App.Touch(); Relayout(); } else if (e.Button == MouseButtons.Right) _w.GroupMenu(c.G, this, e.Location); else if (e.Button == MouseButtons.Middle) _w.CloseMany(_w.Tabs.Where(t => t.Group == c.G).ToList()); break;
-                default: if (e.Button == MouseButtons.Middle) { _w.CloseTab(c.T); break; } if (e.Button == MouseButtons.Right) { if (!Sel.Contains(c.T)) Sel.Clear(); _w.TabMenu(c.T, this, e.Location); break; } if (part == 1) _w.CloseTab(c.T); else if (part == 2) c.T.SetMute(!c.T.Muted); else if (part == 3) { c.T.Folded = !c.T.Folded; Relayout(); } else if (Sel.Count > 1 && ModifierKeys == Keys.None) { Sel.Clear(); Invalidate(); } break;
+                default: if (e.Button == MouseButtons.Middle) { _w.ClosePicked(c.T); break; } if (e.Button == MouseButtons.Right) { if (!Sel.Contains(c.T)) _w.Unpick(); _w.TabMenu(c.T, this, e.Location); break; } if (part == 1) _w.ClosePicked(c.T); else if (part == 2) c.T.SetMute(!c.T.Muted); else if (part == 3) { c.T.Folded = !c.T.Folded; Relayout(); } else if (Sel.Count > 1 && BrowserForm.Mods == Keys.None) _w.Unpick(); break;
             }
         }
         protected override void OnMouseDoubleClick(MouseEventArgs e) { base.OnMouseDoubleClick(e); var c = At(e.Location, out int part); if (c == null && e.Button == MouseButtons.Left && Vertical) _w.Open(Tab.Start, null, true); else if (c?.Kind == K2.Tab && part == 0 && Vertical) _w.RenameHint(c.T); }

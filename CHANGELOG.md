@@ -1,4 +1,20 @@
 # 바뀐 점
+## 0.9.13 (2026-12-25)
+- PC: 고른 탭을 한꺼번에 닫습니다. 탭을 Ctrl 이나 Shift 를 누른 채 눌러 고르면 "탭 3개 선택 · 닫기" 가 나오고, Ctrl+W, Delete, 고른 탭의 ×, 가운데 단추, 오른쪽 단추 메뉴로도 모두 닫힙니다. Esc 를 누르거나 다른 탭을 누르면 풀립니다
+- PC: 고른 탭은 테두리로 또렷이 보입니다. 세로 탭, ConNet 모양의 탭 줄, 한눈에 보기에서도 같습니다. 고정한 탭은 오른쪽 단추 메뉴로만 함께 닫힙니다
+- PC: 한꺼번에 닫은 탭은 "되돌리기" 나 Ctrl+Shift+T 한 번으로 모두, 차례와 묶음 그대로 돌아옵니다
+- PC: 주소 칸, 페이지에서 찾기, 옆 칸 찾기, 명령 찾기는 늘 반각으로 시작합니다. 한글 입력기의 전자(전각) 상태가 켜져 있으면 글자가 ｅｓｐ 처럼 넓게 쳐지던 문제입니다 (켜고 끄기: Alt+=)
+- PC: 주소 칸에 넓은 글자로 친 주소와 검색어도 보통 글자로 알아듣습니다
+- 휴대폰은 바뀐 것이 없고 버전 번호만 맞췄습니다
+
+---
+- PC: close several tabs at once. Hold Ctrl or Shift and click tabs to select them; "3 tabs selected · Close" appears, and Ctrl+W, Delete, the × or middle click on a selected tab and the right-click menu close them all. Esc or a click on another tab clears the selection
+- PC: selected tabs have a clear outline, also with vertical tabs, in the ConNet style bar and in the overview. Pinned tabs in a selection are closed only from the right-click menu
+- PC: tabs closed together come back together, in their order and groups, with Undo or one Ctrl+Shift+T
+- PC: the address field, find in page, side panel search and command search always start in half width. With the Korean IME's full-width mode on, letters came out wide like ｅｓｐ (that mode is switched with Alt+=)
+- PC: addresses and searches typed in wide letters in the address field are understood as normal ones
+- Nothing changed on the phone except the version number
+
 ## 0.9.12 (2026-12-25)
 - PC: 유튜브 같은 영상 위에서 마우스를 움직이는데도 커서가 사라진 채 나타나지 않던 것을 고쳤습니다. 플레이어가 잠시 숨긴 커서를 다시 켤 때 엔진이 그 소식을 빠뜨려서 생긴 일로, 이제 ConNet 이 페이지에 직접 확인해 바로 보여 줍니다
 - PC: 소리가 나는 영상이나 전체 화면에서 마우스를 가만히 두면 커서가 제때 숨습니다

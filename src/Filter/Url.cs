@@ -109,6 +109,11 @@ namespace ConNet.Filter
 
         // ── 주소 표시줄 ──
         /// <summary>입력이 주소면 완전한 주소를, 검색어면 null</summary>
+        /// <summary>전각 영문 · 숫자 · 기호와 전각 빈칸을 보통 글자로 (주소 칸에 친 글에만 씀)</summary>
+        public static string Half(string s)
+        {
+            if (s == null || !s.Any(c => c == 0x3000 || c >= 0xFF01 && c <= 0xFF5E)) return s; var a = s.ToCharArray(); for (int i = 0; i < a.Length; i++) if (a[i] == 0x3000) a[i] = ' '; else if (a[i] >= 0xFF01 && a[i] <= 0xFF5E) a[i] = (char)(a[i] - 0xFEE0); return new string(a);
+        }
         public static string FromInput(string s)
         {
             s = (s ?? "").Trim(); if (s.Length == 0) return null;

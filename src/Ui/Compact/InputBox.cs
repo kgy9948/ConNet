@@ -15,7 +15,7 @@ namespace ConNet
         readonly BrowserForm _w; public readonly TypeBox Box = new TypeBox { BorderStyle = BorderStyle.None }; List<It> _l = new List<It>(); int _at; bool _set, _picked; bool _hotX; Point _m;
         public InputBox(BrowserForm w)
         {
-            _w = w; Visible = false; Controls.Add(Box); Box.AccessibleName = Tr("주소, 검색, 명령"); Box.Ask = s => Suggest.Best(_w, s); Box.TextChanged += (s, e) => { if (!_set) { _picked = false; Fill(); } }; Box.KeyDown += Key; Box.LostFocus += (s, e) => { if (Visible && !_down) BeginInvoke((Action)(() => { if (Visible && !Box.Focused && !_down) Shut(false); })); };
+            _w = w; Visible = false; Controls.Add(Half.Start(Box)); Box.AccessibleName = Tr("주소, 검색, 명령"); Box.Ask = s => Suggest.Best(_w, s); Box.TextChanged += (s, e) => { if (!_set) { _picked = false; Fill(); } }; Box.KeyDown += Key; Box.LostFocus += (s, e) => { if (Visible && !_down) BeginInvoke((Action)(() => { if (Visible && !Box.Focused && !_down) Shut(false); })); };
         }
         public bool Editing => Visible; bool _down; bool Up => !_w.Deck.AtTop && !_w.Deck.Vert; int RowH => D(S.Density == "roomy" ? 44 : S.Density == "compact" ? 32 : 37); int InH => D(50); int FootH => D(26);
         /// <summary>null = 지금 주소를 고른 채로, "" = 빈 칸, 그 밖 = 그 글로 시작</summary>
@@ -37,7 +37,7 @@ namespace ConNet
         bool Has(string q, string s) => q.Split(' ').All(w => w.Length == 0 || s.IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0);
         void Fill(bool fresh = false)
         {
-            _fresh = fresh; string raw = Box.Typed, q = raw.Trim(); var got = fresh ? null : Box.Take; var l = new List<It>(); _at = 0; bool cmd = q.StartsWith(">"), open = q.StartsWith("@"), all = q == ">"; if (cmd || open) q = q.Substring(1).Trim(); Tab c = _w.Cur; bool idle = fresh || q.Length == 0 && !cmd && !open;
+            _fresh = fresh; string raw = Urls.Half(Box.Typed), q = raw.Trim(); var got = fresh ? null : Box.Take; var l = new List<It>(); _at = 0; bool cmd = q.StartsWith(">"), open = q.StartsWith("@"), all = q == ">"; if (cmd || open) q = q.Substring(1).Trim(); Tab c = _w.Cur; bool idle = fresh || q.Length == 0 && !cmd && !open;
             It Go(string url, string text, string sub, string grp, string icon, Bitmap img = null) => new It { Group = grp, Icon = icon, Text = text, Sub = sub, Img = img, Url = url, Does = I18n.F("가기: {0}", Urls.Pretty(url)), Run = m => Send(url, m) };
             It Of(Habit h) { var x = Go(Suggest.UrlOf(h), Suggest.TextOf(h), Suggest.SubOf(h), h.Kind == 'w' ? Tr("찾던 말") : h.Kind == 'b' ? Tr("북마크") : h.Kind == 'p' ? Tr("기록") : Tr("자주 가는 곳"), Suggest.IconOf(h), Suggest.ImgOf(_w, h)); x.H = h; if (h.Kind == 'w') x.Does = I18n.F("검색: {0}", h.Key); return x; }
             Bitmap Ico(string u) => _w.Profile.Icons.Get(Urls.Host(u)); var seen = new HashSet<string>();
@@ -72,9 +72,9 @@ namespace ConNet
             e.Handled = e.SuppressKeyPress = true;
         }
         void Step(int d) { if (_l.Count == 0) return; _picked = true; _at += d; if (_at >= _l.Count) _at = _l.Count - 1; if (_at < -1) _at = -1; Invalidate(); }
-        void Go(int i, int how) { string q = Box.Text.Trim(); if (i < 0 || i >= _l.Count) { q = Box.Typed.Trim(); if (q.Length == 0) { Shut(true); return; } string u = _w.Bar.Addr.Resolve(q); Shut(true); Send(u, how); return; } var x = _l[i]; if (x.Text == Tr("모든 기능") && x.Group == "") { x.Run(0); return; } Shut(true); x.Run(how); }
+        void Go(int i, int how) { string q = Box.Text.Trim(); if (i < 0 || i >= _l.Count) { q = Urls.Half(Box.Typed).Trim(); if (q.Length == 0) { Shut(true); return; } string u = _w.Bar.Addr.Resolve(q); Shut(true); Send(u, how); return; } var x = _l[i]; if (x.Text == Tr("모든 기능") && x.Group == "") { x.Run(0); return; } Shut(true); x.Run(how); }
         /// <summary>Enter 가 할 일 (늘 글로)</summary>
-        public string Does() { if (_at >= 0 && _at < _l.Count) return _l[_at].Does; string q = Box.Typed.Trim(); if (q.Length == 0) return Tr("닫기"); string u = _w.Bar.Addr.Resolve(q); return u == Search.UrlFor(q) ? I18n.F("검색: {0}", q) : I18n.F("가기: {0}", Urls.Pretty(u)); }
+        public string Does() { if (_at >= 0 && _at < _l.Count) return _l[_at].Does; string q = Urls.Half(Box.Typed).Trim(); if (q.Length == 0) return Tr("닫기"); string u = _w.Bar.Addr.Resolve(q); return u == Search.UrlFor(q) ? I18n.F("검색: {0}", q) : I18n.F("가기: {0}", Urls.Pretty(u)); }
 
         // ── 그리기 ──
         protected override void OnPaint(PaintEventArgs e)

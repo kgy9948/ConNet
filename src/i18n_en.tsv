@@ -1801,3 +1801,8 @@ CSV 로 저장	Save as CSV
 인증서 지문	Certificate fingerprint
 경고 화면에서 "이 페이지에서 보안 위험 띄우지 않기" 를 고른 주소입니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.	Addresses where you chose "Don't warn about this page again". It covers only the certificate and problem of that moment; you are warned again when they change.
 이 PC 에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 비공개 탭에서 고른 것은 여기에 남지 않습니다.	Kept on this PC only. Clearing cookies and site data removes them too, and choices made in private tabs are never listed here.
+선택한 탭 {0}개 닫기	Close {0} selected tabs
+선택한 탭 {0}개 닫기 (고정한 탭 {1}개 포함)	Close {0} selected tabs ({1} pinned)
+탭 {0}개 선택	{0} tabs selected
+고정한 탭은 오른쪽 단추 메뉴에서 닫을 수 있습니다	Close pinned tabs from the right-click menu
+고정한 탭 {0}개는 남겨 두었습니다	{0} pinned tabs were kept

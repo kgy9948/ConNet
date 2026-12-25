@@ -19,6 +19,8 @@ namespace ConNet.Unit
         {
             foreach (var t in new[] { "naver.com|https://naver.com", "example.com/a b|", "hello world|", "localhost:3000|http://localhost:3000", "127.0.0.1:8080/x|http://127.0.0.1:8080/x", "3.14|", "file.txt|", "readme.md|https://readme.md", "https://a.com/x|https://a.com/x", "javascript:alert(1)|", "me@site.com|", "now://settings|now://settings", "한글.한국|https://한글.한국", "a..b.com|", "1.2.3.999|", "myserver:8080|http://myserver:8080", "foo|", "what is c++?|", "github.com/x?y=1#z|https://github.com/x?y=1#z", "user:pw@evil.com|" })
             { var p = t.Split('|'); Eq(Urls.FromInput(p[0]) ?? "", p[1], p[0]); }
+            foreach (var t in new[] { "ｅｓｐ８２６６|esp8266", "ｎａｖｅｒ．ｃｏｍ／ａ？ｂ＝１|naver.com/a?b=1", "ｅｓｐ　８２６６|esp 8266", "한글 그대로|한글 그대로", "abc|abc", "￦１，０００|￦1,000", "|" }) { var p = t.Split('|'); Eq(Urls.Half(p[0]), p[1], "반각 " + p[0]); }
+            Eq(Urls.Half(null) == null, true, "null"); Eq(ConNet.Half.Clear(8), 0, "영어 전각"); Eq(ConNet.Half.Clear(9), 1, "한글 전각: 한글은 그대로"); Eq(ConNet.Half.Clear(0x101), 0x101, "끌 것이 없음");
         }
         public static void Clean()
         {

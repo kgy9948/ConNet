@@ -59,7 +59,7 @@ namespace ConNet
         public bool Editing => Box.Visible;
         public AddressBox(BrowserForm w)
         {
-            _w = w; Controls.Add(Box); _sug = new SuggestList(w, this); Box.Ask = s => Suggest.Best(_w, s); Box.TextChanged += (s, e) => { if (_set) return; _typed = Box.Typed; _sug.Local(_typed, Box.Take); _t.Stop(); _t.Start(); }; _t.Tick += (s, e) => { _t.Stop(); if (Opts.On("search.suggest") && !Suggest.Hidden(_w)) _ = Remote2(_typed); };
+            _w = w; Controls.Add(Half.Start(Box)); _sug = new SuggestList(w, this); Box.Ask = s => Suggest.Best(_w, s); Box.TextChanged += (s, e) => { if (_set) return; _typed = Box.Typed; _sug.Local(Urls.Half(_typed), Box.Take); _t.Stop(); _t.Start(); }; _t.Tick += (s, e) => { _t.Stop(); if (Opts.On("search.suggest") && !Suggest.Hidden(_w)) _ = Remote2(Urls.Half(_typed)); };
             Box.LostFocus += (s, e) => { if (!_sug.Pressing) End(false); }; Box.KeyDown += Key; Box.AccessibleName = Tr("주소와 검색"); Cursor = Cursors.IBeam;
         }
         public SuggestList Rows => _sug;
@@ -77,10 +77,10 @@ namespace ConNet
             {
                 case Keys.Down: _sug.Step(1); e.Handled = e.SuppressKeyPress = true; break; case Keys.Up: _sug.Step(-1); e.Handled = e.SuppressKeyPress = true; break; case Keys.Tab when _sug.Visible: _sug.Step(e.Shift ? -1 : 1); e.Handled = e.SuppressKeyPress = true; break;
                 case Keys.Escape: e.Handled = e.SuppressKeyPress = true; if (_sug.Visible && _sug.At >= 0) { _sug.Hide(); Put(_typed); } else End(true); break; case Keys.Delete when e.Shift && (_sug.At >= 0 && Box.SelectionLength == 0 || Box.Take != null): _sug.Forget(_sug.At >= 0 ? _sug.At : 0); e.Handled = e.SuppressKeyPress = true; break; case Keys.Apps when _sug.At >= 0: _sug.Menu(_sug.At); e.Handled = e.SuppressKeyPress = true; break;
-                case Keys.Enter: { e.Handled = e.SuppressKeyPress = true; if (_sug.At >= 0) { _sug.Accept(e.Alt, e.Shift); break; } if (Box.Take is Habit h && !e.Control) { Send(Suggest.UrlOf(h), e.Alt, e.Shift); break; } string s = Box.Typed.Trim(); if (s.Length == 0) { End(true); break; } if (e.Control && s.IndexOf('.') < 0 && s.IndexOf(' ') < 0) s = "www." + s + ".com"; Send(Resolve(s), e.Alt, e.Shift); break; }
+                case Keys.Enter: { e.Handled = e.SuppressKeyPress = true; if (_sug.At >= 0) { _sug.Accept(e.Alt, e.Shift); break; } if (Box.Take is Habit h && !e.Control) { Send(Suggest.UrlOf(h), e.Alt, e.Shift); break; } string s = Urls.Half(Box.Typed).Trim(); if (s.Length == 0) { End(true); break; } if (e.Control && s.IndexOf('.') < 0 && s.IndexOf(' ') < 0) s = "www." + s + ".com"; Send(Resolve(s), e.Alt, e.Shift); break; }
             }
         }
-        public string Resolve(string s) { var m = _w.Profile.Marks.All.FirstOrDefault(x => x.Word.Length > 0 && x.Url != null && (x.Word == s || (x.Url.Contains("%s") && s.StartsWith(x.Word + " ")))); if (m != null) return m.Url.Contains("%s") ? m.Url.Replace("%s", Uri.EscapeDataString(s.Length > m.Word.Length ? s.Substring(m.Word.Length + 1) : "")) : m.Url; if (Search.ByWord(s, out _) != null) return Search.UrlFor(s); return Urls.FromInput(s) ?? Search.UrlFor(s); }
+        public string Resolve(string s) { s = Urls.Half(s); var m = _w.Profile.Marks.All.FirstOrDefault(x => x.Word.Length > 0 && x.Url != null && (x.Word == s || (x.Url.Contains("%s") && s.StartsWith(x.Word + " ")))); if (m != null) return m.Url.Contains("%s") ? m.Url.Replace("%s", Uri.EscapeDataString(s.Length > m.Word.Length ? s.Substring(m.Word.Length + 1) : "")) : m.Url; if (Search.ByWord(s, out _) != null) return Search.UrlFor(s); return Urls.FromInput(s) ?? Search.UrlFor(s); }
         public void Send(string url, bool newTab, bool newWin) { End(false); if (newWin) { var w = App.NewWindow(_w.Profile, _w.Private); w.Open(url, null, true); } else if (newTab) _w.Open(url, null, true); else { _w.Cur.Go(url, true); } _w.FocusPage(); }
         public void Put(string s) { _set = true; Box.Text = s; Box.SelectionStart = s.Length; _set = false; }
         static HttpClient _http;

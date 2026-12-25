@@ -19,7 +19,7 @@ namespace ConNet
         /// <summary>Windows 가 실제로 합친 화면 (페이지를 밀거나 줄인 모습까지)</summary>
         public static void Real(Form f, string path) { using (var b = new Bitmap(f.Width, f.Height)) { using (var g = Graphics.FromImage(b)) { var h = g.GetHdc(); PrintWindow(f.Handle, h, 2); g.ReleaseHdc(h); } b.Save(path); } }
         public static void Print(IntPtr h, IntPtr dc) => PrintWindow(h, dc, 2); [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowLongW(IntPtr h, int i); public static int Ex(IntPtr h) => GetWindowLongW(h, -20);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetFocus(); [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder s, int n);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] internal static extern IntPtr GetFocus(); [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder s, int n);
         /// <summary>지금 글자를 받는 창에 글자를 보냄 (페이지에 초점이 가 있는지 확인). 그 창의 종류를 돌려줌</summary>
         public static string Type(string s) { var h = GetFocus(); var n = new System.Text.StringBuilder(80); if (h != IntPtr.Zero) GetClassNameW(h, n, 80); foreach (char c in s) PostMessageW(h, 0x102, (IntPtr)c, (IntPtr)1); return n.ToString(); }
         public static void Send(IntPtr h, int m) => SendMessageW(h, m, IntPtr.Zero, IntPtr.Zero);
@@ -103,6 +103,9 @@ namespace ConNet
                     if (q.S("add").Length > 0) ok["ok2"] = NowWeb.AddOwn("", q.S("add")); ok["match"] = J.List(NowWeb.Match(q.S("q", "now")).Select(x => (object)SuggestList.NowLine(x))); return ok;
                 case "t.real": Win32.Real(w, q.S("path")); return ok;
                 case "t.spin": if (q.B("zero")) w.Strip.Lines = w.Strip.Wide = 0; ok["lines"] = (double)w.Strip.Lines; ok["wide"] = (double)w.Strip.Wide; ok["on"] = w.Strip.Spinning; return ok;
+                case "t.conv": { var h = Win32.GetFocus(); ok["conv"] = (double)Half.Test(h, (int)q.N("set", -1)); return ok; }
+                case "t.mods": BrowserForm.FakeMods = q.S("k") == "ctrl" ? Keys.Control : q.S("k") == "shift" ? Keys.Shift : q.S("k") == "none" ? Keys.None : (Keys?)null; return ok;
+                case "t.picks": { var c = q.S("c") == "deck" ? (Control)w.Deck : q.S("c") == "over" ? w.Views : w.Strip; ok["n"] = (double)w.Picked; ok["toast"] = w.LastToast; ok["groups"] = J.List(w.Tabs.Select(x => (object)(x.Group?.Name ?? ""))); if (q.B("do")) w.ToastDo(); if (q.B("focus")) w.Strip.Focus(); if (q.S("id").Length > 0) { var t1 = w.Tabs.First(x => x.Id == q.S("id")); var r = w.Strip.RectOf(t1); ok["r"] = J.List(new[] { r.X, r.Y, r.Width, r.Height }.Select(z => (object)(double)z)); } return ok; }
                 case "t.move": {   // 진짜처럼 WM_SETCURSOR 다음에 WM_MOUSEMOVE. 답: 그때그때 [ms, 포인터]
                     var pn = t.Pane; PagePointer.Fake = true; var l = new List<object>(); int t0 = Environment.TickCount; long last = -1; void See() { long a = (long)PagePointer.GetCursor(); if (a != last) l.Add(J.List(new object[] { (double)(Environment.TickCount - t0), (double)(last = a) })); }
                     for (int i = 0; i < (int)q.N("n"); i++) { int k = i % 40 < 20 ? i % 20 : 20 - i % 20, x = (int)(q.N("x") + q.N("dx") * k), y = (int)(q.N("y") + q.N("dy") * k); Win32.SendMessageW(pn.Handle, 0x20, pn.Handle, (IntPtr)0x2000001); See(); Win32.SendMessageW(pn.Handle, 0x200, (IntPtr)q.N("b"), (IntPtr)(y << 16 | x & 0xFFFF)); await Task.Delay((int)q.N("ms")); See(); }
