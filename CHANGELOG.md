@@ -1,4 +1,28 @@
 # 바뀐 점
+## 0.9.11 (2026-12-25)
+- 보안 위험 화면에 **이 페이지에서 보안 위험 띄우지 않기**가 생겼습니다. 공유기 · NAS 처럼 스스로 만든 인증서를 쓰는 기기를 열 때마다 묻지 않습니다
+- 그 주소(포트까지) · 그때의 인증서 · 그때의 문제에만 적용됩니다. 인증서가 바뀌거나 다른 문제가 생기면 까닭과 함께 다시 알리고, 페이지 안에 든 다른 주소는 함께 열리지 않습니다
+- 인증서 문제와, 암호화 연결을 "안 되면 묻기" 로 두었을 때의 http 에서 고를 수 있습니다. 가짜 사이트 · 악성 코드 경고와 취소된 인증서에는 없고, 늘 안전한 연결만 쓰기로 정한 사이트(HSTS)는 PC 의 엔진이 받아 주지 않아 그렇다고 알려 드립니다
+- 허용한 페이지는 주소 칸에 계속 "안전하지 않음" 으로 보입니다. 누르면 언제부터 무엇을 허용했는지 나오고, **다시 경고하기**로 되돌립니다
+- 허용한 사이트를 보고, 찾고, 하나 · 여러 개 · 모두 지우기: PC 는 설정 › 개인 정보 › 보안 위험을 허용한 사이트, 휴대폰은 설정 › 차단과 보안. 쿠키와 사이트 자료를 지우면 함께 지워집니다. 이 기기에만 있습니다
+- 비공개 창 · 개인 탭 · 사라지는 탭 · 임시 탭에서는 그 탭을 닫을 때까지만 기억하고 저장하지 않습니다
+- PC: 허용한 페이지에서는 저장한 비밀번호를 넣기 전에 한 번 더 묻습니다. 휴대폰은 그런 페이지에서 비밀번호를 자동으로 채우지 않습니다
+- PC: 인증서에 문제가 있는 인터넷 사이트도 두 번 확인한 뒤 열 수 있습니다. 전에는 내 네트워크의 기기만 되었습니다
+- PC: 안내 화면의 단추를 글쇠(Tab · 화살표 · Enter)로 누르고, Alt+Shift+I 로 사이트 정보를 엽니다. 낮고 좁은 창에서 안내 화면의 단추가 잘리면 굴려서 볼 수 있습니다
+- PC: 암호화 연결이 안 되는 옛 사이트가 http 로 열리지 않고 "페이지를 열지 못했습니다" 로 끝나던 것을 고쳤습니다
+
+---
+- The security risk page has a new choice: **Don't warn about this page again**. Devices with a certificate of their own, such as a router or NAS, no longer ask every time
+- It covers only that address (including the port), that certificate and that problem. If the certificate changes or something else goes wrong you are warned again and told why, and other addresses inside the page are not opened along with it
+- Available for certificate problems, and for http when encrypted connections are set to "Ask if it fails". Not for phishing and malware warnings or revoked certificates. On the PC, sites that insist on a secure connection (HSTS) can't be allowed because the engine refuses; ConNet tells you so
+- An allowed page keeps showing "Not secure" in the address field. Click it to see what you allowed and since when, and **Warn me again** takes it back
+- See, search and remove allowed sites, one, several or all: Settings › Privacy › Sites allowed despite a security risk on the PC, Settings › Blocking and security on the phone. Clearing cookies and site data removes them too. The list stays on this device
+- In private windows and tabs, disappearing tabs and temporary tabs it is remembered only until that tab closes and never stored
+- PC: before filling a saved password into an allowed page ConNet asks once more. The phone does not fill in passwords automatically on such pages
+- PC: internet sites with a certificate problem can now be opened too, after confirming twice. Before, only devices on your own network could
+- PC: buttons on notice pages work with the keyboard (Tab, arrows, Enter), Alt+Shift+I opens the site information, and notice pages scroll when a small window cuts them off
+- PC: old sites without an encrypted connection ended in "The page couldn't be opened" instead of opening over http. Fixed
+
 ## 0.9.10 (2026-12-25)
 - 누구나 받을 수 있는 첫 버전입니다. 설정 · 탭 · 즐겨찾기는 그대로 이어집니다
 - 휴대폰: 주소 칸에서 지우기 키를 누르면 이어 채운 부분만 사라지고, 직접 친 글은 남습니다

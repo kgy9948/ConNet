@@ -102,10 +102,10 @@ namespace ConNet
         public static string Trusted(string key) { string s = Trust0().S(key); return s.Length == 64 ? s : null; } public static void Trust(string key, string print) { var d = Trust0(); if (print == null) d.Remove(key); else d[key] = print; while (d.Count > 100) d.Remove(d.Keys.First()); Opts.Set("now.trust", MiniJson.Write(d)); }
         public static string PrintOf(byte[] raw) { using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(raw)).Replace("-", ""); } public static string Short(string p) => p == null || p.Length < 16 ? "?" : string.Join(" ", Enumerable.Range(0, 4).Select(i => p.Substring(i * 4, 4))) + " …";
         /// <summary>직접 만든 인증서를 쓰는 주소. ok 그대로 엶 · new 처음 봄 · changed 지난번과 다름 · none 우리 목록에 없음</summary>
-        public static string Judge(string key, string print)
+        public static string Judge(string key, string print, bool save = true)
         {
-            string old = Trusted(key); if (old != null) return old == print ? "ok" : "changed"; var s = Find(key); if (s == null) return "none"; if (s.Print.Length == 64) { if (s.Print != print) return "changed"; Trust(key, print); return "ok"; }
-            if (s.Here && s.Vouched && Alive(s)) { Trust(key, print); return "ok"; } return "new";   // 이 PC 의 우리 프로그램이 정말 그 포트를 열고 있으면 처음 한 번은 믿고 기억함
+            string old = Trusted(key); if (old != null) return old == print ? "ok" : "changed"; var s = Find(key); if (s == null) return "none"; if (s.Print.Length == 64) { if (s.Print != print) return "changed"; if (save) Trust(key, print); return "ok"; }
+            if (s.Here && s.Vouched && Alive(s)) { if (save) Trust(key, print); return "ok"; } return "new";   // 이 PC 의 우리 프로그램이 정말 그 포트를 열고 있으면 처음 한 번은 믿고 기억함
         }
         static bool Alive(NowSite s) { try { return PortFile.OwnedPorts().Any(k => { var q = k.Split(':'); return q[0] == "tcp" && q[1] == s.Port.ToString() && string.Equals(PortFile.ExeOf(int.Parse(q[2])), s.Exe, StringComparison.OrdinalIgnoreCase); }) && PortFile.IsOurs(s.Exe); } catch { return false; } }
         /// <summary>주소 칸: "now" 나 앱 이름의 앞부분</summary>

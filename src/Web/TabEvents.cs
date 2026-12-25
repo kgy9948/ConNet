@@ -14,7 +14,7 @@ namespace ConNet
     public sealed partial class Tab
     {
         string _ours = "", _navUrl = "", _upFrom = ""; bool _redirecting; Timer _upTimer; ulong _navId;
-        static readonly HashSet<string> HttpOk = new HashSet<string>();   // 이번 실행 동안 http 로 열기로 한 호스트
+        static readonly HashSet<string> HttpOk = new HashSet<string>();   // 이번 실행에서 https 가 안 되는 것을 확인한 호스트
         static readonly HashSet<string> BlockOk = new HashSet<string>();   // '그래도 열기' 를 누른 호스트
 
         void Hook()
@@ -25,7 +25,7 @@ namespace ConNet
             try { w.Profile.PreferredColorScheme = Scheme(); w.Profile.DefaultDownloadFolderPath = Paths.Downloads; if (!Inside) { w.Profile.IsPasswordAutosaveEnabled = false; w.Profile.IsGeneralAutofillEnabled = Opts.On("autofill"); w.Profile.PreferredTrackingPreventionLevel = Opts.Str("cookies") == "all" ? CoreWebView2TrackingPreventionLevel.Basic : CoreWebView2TrackingPreventionLevel.Balanced; } } catch { }
             w.IsMuted = Muted; C.AcceleratorKeyPressed += OnKey; C.GotFocus += (o, e) => Win?.PageFocused(this); C.ZoomFactorChanged += (o, e) => { if (C != null && Math.Abs(C.ZoomFactor - Zoom) > 0.004) SetZoom(C.ZoomFactor); };
             w.NavigationStarting += (o, e) => { if (C == my) OnStarting(o, e); }; w.SourceChanged += (o, e) => { if (C != my) return; string u = Pages.Outer(W.Source); if (u.Length == 0 || u == "about:blank" && Url != u && _navUrl != u) return; SetUrl(u); };
-            w.DOMContentLoaded += (o, e) => { if (C == my) Frames(); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; if (!e.IsErrorPage) Attach(); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
+            w.DOMContentLoaded += (o, e) => { if (C == my) Frames(); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
             w.NavigationCompleted += (o, e) => { if (C == my) OnDone(o, e); }; w.FaviconChanged += (o, e) => { if (C == my) OnIcon(o, e); }; w.StatusBarTextChanged += (o, e) => { if (C != my) return; Status = C == null ? "" : W.StatusBarText; Touch("status"); };
             w.IsDocumentPlayingAudioChanged += (o, e) => { if (C != my) return; Audible = C != null && W.IsDocumentPlayingAudio; Sound.Changed(this); Touch("audio"); }; w.ContainsFullScreenElementChanged += (o, e) => { Full = C != null && W.ContainsFullScreenElement; Win?.PageFull(this, Full); };
             w.NewWindowRequested += OnNewWindow; w.WindowCloseRequested += (o, e) => { if (_opened) Win?.CloseTab(this); }; w.ProcessFailed += (o, e) => { if (C == my) OnFail(o, e); else if (_shelf?.C == my) Win?.BeginInvoke((Action)DropShelf); }; w.ContextMenuRequested += (o, e) => Win?.PageMenu(this, e);
@@ -48,12 +48,13 @@ namespace ConNet
             if (web && !post)
             {
                 string v = u, mode = Profile.Sites.Https(site);
-                if (mode != "off" && u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !Urls.IsLocal(host) && !HttpOk.Contains(host)) { v = Upgrade(u); _upFrom = u; }
+                if (mode != "off" && u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !Urls.IsLocal(host) && !(HttpOk.Contains(host) && (mode == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok"))) { v = Upgrade(u); _upFrom = u; }
                 if (Profile.Sites.Shield(site) && Opts.On("clean.url")) v = CleanUrl(v, site);
                 if (v != u) { if (e.NavigationKind == CoreWebView2NavigationKind.NewDocument) _way = _way ?? (e.IsUserInitiated ? "link" : "moved"); e.Cancel = true; _dead = u; string t = v; App.Post((Action)(() => { if (C != null) { _ours = t; try { W.Navigate(t); } catch { } StartUpTimer(); } })); return; }
                 if (Profile.Sites.Shield(site) && !BlockOk.Contains(host) && BlockedPage(u, out string rule)) { e.Cancel = true; _dead = u; Loading = false; ShowBlocked(u, host, rule); return; }
             }
-            WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; Offline = false; Hits.Clear(); Blocked = 0; Audible = false; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
+            if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; RiskStop(u); return; }
+            WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Audible = false; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
             if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
             _ready = BeforeLoad(u); Touch("load");
         }
@@ -65,16 +66,18 @@ namespace ConNet
         }
         void NoHttps()
         {
-            string u = _upFrom, h = Urls.Host(u); _upFrom = ""; _upTimer?.Stop(); if (u.Length == 0) return;
-            if (Profile.Sites.Https(Urls.Site(u)) == "try") { HttpOk.Add(h); _ours = u; W.Navigate(u); return; }
-            Loading = false; Notice = new Notice { Kind = "https", Icon = Ic.Unlock, Danger = true, Title = I18n.F("{0} 은(는) 암호화 연결을 지원하지 않습니다", h), Text = I18n.T("http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요."), Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("이번 실행 동안 http 로 열기"), () => { HttpOk.Add(h); Notice = null; _ours = u; W?.Navigate(u); }, false) } }; Touch("notice");
+            string u = _upFrom, h = Urls.Host(u); _upFrom = ""; _upTimer?.Stop(); if (u.Length == 0) return; HttpOk.Add(h);
+            if (Profile.Sites.Https(Urls.Site(u)) == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok") { _ours = u; W.Navigate(u); return; }
+            HttpNotice(u);
         }
-        void Leave() { Notice = null; if (CanBack) Back(); else Go(Start); }
+        bool Uncover() { string u = C == null ? "" : W.Source; if (!Urls.IsWeb(u)) return false; Notice = null; SetUrl(u); RiskCommit(false); Touch("notice"); return true; }
+        void Leave() { if (Notice?.Stay == true && Uncover()) return; Notice = null; if (CanBack) Back(); else Go(Start); }
         void ShowBlocked(string u, string host, string rule) { Notice = new Notice { Kind = "blocked", Icon = Ic.Shield, Danger = true, Title = I18n.F("{0} 을(를) 막았습니다", host), Text = I18n.T("켜 둔 필터 목록이 이 페이지를 위험하거나 원하지 않는 곳으로 봅니다.") + "\n" + rule, Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("그래도 열기"), () => { BlockOk.Add(host); Notice = null; Go(u); }, false) } }; Touch("notice"); }
 
         void OnDone(object o, CoreWebView2NavigationCompletedEventArgs e)
         {
-            if (C == null || e.NavigationId != _navId) return; var st = e.WebErrorStatus; Code = e.HttpStatusCode;
+            if (C == null || e.NavigationId != _navId) return; var st = e.WebErrorStatus; if (_dead.Length > 0 && !e.IsSuccess && st == CoreWebView2WebErrorStatus.OperationCanceled) return;   // 우리가 멈추고 다른 주소로 바꾼 이동의 끝: 이것을 실패로 치면 http 로 되돌아가는 길이 끊김
+            Code = e.HttpStatusCode;
             if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted) { NoHttps(); return; }
             if (st == CoreWebView2WebErrorStatus.OperationCanceled && !e.IsSuccess && Notice != null) return;
             if (!e.IsSuccess && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown) Later0(st, _navId); else NetError(st); }
@@ -86,20 +89,21 @@ namespace ConNet
         void NetError(CoreWebView2WebErrorStatus st)
         {
             string u = _navUrl, h = Urls.Host(u); bool name = st == CoreWebView2WebErrorStatus.HostNameNotResolved, off = st == CoreWebView2WebErrorStatus.Disconnected || !System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable(), cert = st == CoreWebView2WebErrorStatus.CertificateCommonNameIsIncorrect || st == CoreWebView2WebErrorStatus.CertificateExpired || st == CoreWebView2WebErrorStatus.CertificateIsInvalid || st == CoreWebView2WebErrorStatus.CertificateRevoked || st == CoreWebView2WebErrorStatus.ClientCertificateContainsErrors || CertError.Length > 0;
-            string t, x; if (off && !Urls.IsLocal(h)) { t = "인터넷에 연결되어 있지 않습니다"; x = "Wi-Fi 나 랜선을 확인하세요. 연결되면 저절로 다시 엽니다."; } else if (cert) { t = "이 연결은 안전하지 않습니다"; x = st == CoreWebView2WebErrorStatus.CertificateExpired ? "사이트의 보안 인증서가 만료되었습니다. 이 PC 의 날짜가 틀려도 이렇게 보일 수 있습니다." : "사이트가 자신을 증명하지 못했습니다. 누군가 연결을 가로채고 있을 수도 있어 열지 않았습니다."; } else if (name) { t = "이 주소를 찾을 수 없습니다"; x = "주소를 잘못 적었거나 사이트가 없어졌을 수 있습니다."; } else if (st == CoreWebView2WebErrorStatus.Timeout) { t = "사이트가 대답하지 않습니다"; x = "사이트가 바쁘거나 연결이 느립니다."; } else if (st == CoreWebView2WebErrorStatus.CannotConnect || st == CoreWebView2WebErrorStatus.ServerUnreachable || st == CoreWebView2WebErrorStatus.ConnectionReset || st == CoreWebView2WebErrorStatus.Unknown && Urls.IsLocal(h)) { t = "사이트에 연결하지 못했습니다"; x = Urls.IsLocal(h) ? "이 주소에서 돌고 있는 서버가 없습니다." : "사이트가 꺼져 있거나 방화벽 · 프록시가 막고 있을 수 있습니다."; } else { t = "페이지를 열지 못했습니다"; x = "잠시 뒤에 다시 시도하세요."; }
+            string t, x; if (off && !Urls.IsLocal(h)) { t = "인터넷에 연결되어 있지 않습니다"; x = "Wi-Fi 나 랜선을 확인하세요. 연결되면 저절로 다시 엽니다."; } else if (name) { t = "이 주소를 찾을 수 없습니다"; x = "주소를 잘못 적었거나 사이트가 없어졌을 수 있습니다."; } else if (st == CoreWebView2WebErrorStatus.Timeout) { t = "사이트가 대답하지 않습니다"; x = "사이트가 바쁘거나 연결이 느립니다."; } else if (st == CoreWebView2WebErrorStatus.CannotConnect || st == CoreWebView2WebErrorStatus.ServerUnreachable || st == CoreWebView2WebErrorStatus.ConnectionReset || st == CoreWebView2WebErrorStatus.Unknown && Urls.IsLocal(h)) { t = "사이트에 연결하지 못했습니다"; x = Urls.IsLocal(h) ? "이 주소에서 돌고 있는 서버가 없습니다." : "사이트가 꺼져 있거나 방화벽 · 프록시가 막고 있을 수 있습니다."; } else { t = "페이지를 열지 못했습니다"; x = "잠시 뒤에 다시 시도하세요."; }
             string key = NowWeb.KeyOf(u), sha = _certSha; if (cert && Urls.IsLocal(h) && (_cert == "new" || _cert == "changed"))
             {
                 bool ch = _cert == "changed"; string old = NowWeb.Trusted(key) ?? NowWeb.Find(key)?.Print; Notice = new Notice { Kind = "error", Icon = ch ? Ic.Warn : Ic.Unlock, Danger = ch, Title = I18n.T(ch ? "이 기기의 인증서가 달라졌습니다" : "처음 여는 기기입니다"), Text = h + "\n" + (ch ? I18n.F("앱을 다시 설치했거나 인증서를 새로 만들었다면 정상입니다. 그런 적이 없다면 다른 기기가 그 주소를 쓰고 있을 수 있으니 열지 마세요.\n기억한 지문  {0}\n지금 지문  {1}", NowWeb.Short(old), NowWeb.Short(sha)) : I18n.F("이 앱은 스스로 만든 인증서를 씁니다. 그 기기의 앱에 보이는 인증서 지문이 아래와 같으면 여세요. 다음부터는 묻지 않고, 달라지면 알립니다.\n지문  {0}", NowWeb.Short(sha))),
-                    Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), ch), (I18n.T(ch ? "새 인증서로 기억하고 열기" : "이 기기가 맞으니 열기"), () => { NowWeb.Trust(key, sha); Notice = null; Go(u); }, !ch) } }; Offline = false; SetUrl(u); Touch("notice"); return;
+                    Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), ch), (I18n.T(ch ? "새 인증서로 기억하고 열기" : "이 기기가 맞으니 열기"), () => { if (Private && _bad != null) Allowed.Allow(_bad.Key, _bad.Print, _bad.Kind, J.Now); else NowWeb.Trust(key, sha); Notice = null; Go(u); }, !ch) } }; Offline = false; SetUrl(u); Touch("notice"); return;
             }
-            var b = new List<(string, Action, bool)> { (I18n.T("다시 시도"), () => { Notice = null; Go(u); }, true) }; if (CanBack || Past.Count > 0) b.Add((I18n.T("돌아가기"), () => Leave(), false)); if (name) b.Add((I18n.F("“{0}” 검색", h), () => { Notice = null; Go(Search.UrlFor(h)); }, false)); if (cert && Urls.IsLocal(h)) b.Add((I18n.T("내 네트워크의 기기이니 열기"), () => { CertOk.Add(h); Notice = null; Go(u); }, false));
-            Notice = new Notice { Kind = "error", Icon = cert ? Ic.Unlock : off ? Ic.Globe : Ic.Warn, Danger = cert, Title = I18n.T(t), Text = (h.Length > 0 ? h + "\n" : "") + I18n.T(x) + "\n(" + (CertError.Length > 0 && cert ? CertError : st.ToString()) + ")", Buttons = b.ToArray() }; Offline = off && !Urls.IsLocal(h); SetUrl(u); Touch("notice");
+            if (cert) { CertNotice(u, CertError.Length > 0 ? CertError : st.ToString()); return; }
+            var b = new List<(string, Action, bool)> { (I18n.T("다시 시도"), () => { Notice = null; Go(u); }, true) }; if (CanBack || Past.Count > 0) b.Add((I18n.T("돌아가기"), () => Leave(), false)); if (name) b.Add((I18n.F("“{0}” 검색", h), () => { Notice = null; Go(Search.UrlFor(h)); }, false));
+            Notice = new Notice { Kind = "error", Icon = off ? Ic.Globe : Ic.Warn, Title = I18n.T(t), Text = (h.Length > 0 ? h + "\n" : "") + I18n.T(x) + "\n(" + st + ")", Buttons = b.ToArray() }; Offline = off && !Urls.IsLocal(h); SetUrl(u); Touch("notice");
         }
         // 내려받기가 된 이동은 끊긴 것처럼 끝나고, 받기 시작 소식이 조금 늦게 올 수 있음
         async void Later0(CoreWebView2WebErrorStatus st, ulong nav) { await System.Threading.Tasks.Task.Delay(500); if (C != null && nav == _navId && !_noErr && Notice == null && !Loading) NetError(st); }
         public void Reload0() { string u = _navUrl; Offline = false; Notice = null; Go(u); }
         bool _noErr;   // 내려받기로 끝난 이동 · 사용자가 멈춘 이동은 오류가 아님
-        public bool Offline; static readonly HashSet<string> CertOk = new HashSet<string>();
+        public bool Offline;
         async void OnIcon(object o, object e)
         {
             if (C == null || Inside) return; string host = Urls.Host(Url); if (string.IsNullOrEmpty(W.FaviconUri)) return;
@@ -164,14 +168,10 @@ namespace ConNet
             string app = Shell.AppFor(sc); if (app == null) { Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Info, Text = I18n.F("{0}: 주소를 여는 프로그램이 없습니다", sc) }); Touch("bars"); return; }
             Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Window, Text = I18n.F("{0} 에서 {1} 을(를) 열려고 합니다", from.Length > 0 ? from : I18n.T("이 페이지"), app), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("ext"); Kit.Open(u); }, true), (I18n.T("열지 않기"), () => DropBar("ext"), false) } }); Touch("bars");
         }
-        void OnCert(object o, CoreWebView2ServerCertificateErrorDetectedEventArgs e) {
-            // 인증서가 잘못되면 언제나 열지 않음. 내 네트워크 안의 기기(공유기 · NAS)만 사용자가 직접 골라 이번 실행 동안 열 수 있음
-            string h = Urls.Host(e.RequestUri), key = NowWeb.KeyOf(e.RequestUri), sha = ""; try { sha = NowWeb.PrintOf(e.ServerCertificate.ToX509Certificate2().RawData); } catch { } if (Urls.IsLocal(h) && sha.Length == 64) { string j = NowWeb.Judge(key, sha); if (j == "ok") { e.Action = CoreWebView2ServerCertificateErrorAction.AlwaysAllow; return; } if (h == Urls.Host(_navUrl)) { _cert = j; _certSha = sha; } if (j == "changed") { if (h == Urls.Host(_navUrl)) CertError = e.ErrorStatus.ToString(); e.Action = CoreWebView2ServerCertificateErrorAction.Cancel; return; } } if (Urls.IsLocal(h) && CertOk.Contains(h)) { e.Action = CoreWebView2ServerCertificateErrorAction.AlwaysAllow; return; } if (h == Urls.Host(_navUrl)) CertError = e.ErrorStatus.ToString(); e.Action = CoreWebView2ServerCertificateErrorAction.Cancel;
-        }
         string _cert = "", _certSha = ""; public string CertError = "";
         void OnAuth(object o, CoreWebView2BasicAuthenticationRequestedEventArgs e)
         {
-            if (Silent || Win == null) { e.Cancel = true; return; } var d = e.GetDeferral(); string h = Urls.Host(e.Uri); Win.BeginInvoke((Action)(() => { try { if (!Win.AskLogin(h, e.Uri.StartsWith("https"), out var user, out var pw)) e.Cancel = true; else { e.Response.UserName = user; e.Response.Password = pw; } } catch { e.Cancel = true; } finally { d.Complete(); } }));
+            if (Silent || Win == null) { e.Cancel = true; return; } var d = e.GetDeferral(); string h = Urls.Host(e.Uri); Win.BeginInvoke((Action)(() => { try { if (!Win.AskLogin(h, e.Uri.StartsWith("https") && !_seenBad.ContainsKey(Risks.KeyOf(e.Uri)), out var user, out var pw)) e.Cancel = true; else { e.Response.UserName = user; e.Response.Password = pw; } } catch { e.Cancel = true; } finally { d.Complete(); } }));
         }
         int _crashes; DateTime _lastCrash;
         void OnFail(object o, CoreWebView2ProcessFailedEventArgs e)

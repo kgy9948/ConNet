@@ -27,7 +27,7 @@ import com.namulabs.theme.*
 import kotlinx.coroutines.*
 
 @Composable
-fun Pages(p: String, a: MainActivity) { when (p) { "settings" -> Settings(a); "history" -> History(); "path" -> PathPage(); "follows" -> FollowsPage(); "learned" -> LearnedPage(); "fixes" -> FixesPage(); "marks" -> Collection(); "downloads" -> DownPage(); "practice" -> Practice(); "ring" -> RingEdit(); "lists" -> ListsPage(); "sites" -> SitesPage(); "scripts" -> ScriptsPage(); "engines" -> EnginesPage(); "theme" -> Frame(T("테마", "Theme")) { item { ThemeSettings(Modifier.padding(horizontal = 6.dp)) } }; "devlog" -> DevLog(); "boxes" -> Boxes(); "youtube" -> Youtube(); "about" -> About(a); else -> if (p.startsWith("follow:")) FollowPage(p.substring(7)) else Ui.page = null } }
+fun Pages(p: String, a: MainActivity) { when (p) { "settings" -> Settings(a); "history" -> History(); "path" -> PathPage(); "follows" -> FollowsPage(); "learned" -> LearnedPage(); "fixes" -> FixesPage(); "marks" -> Collection(); "downloads" -> DownPage(); "practice" -> Practice(); "ring" -> RingEdit(); "lists" -> ListsPage(); "sites" -> SitesPage(); "risks" -> RisksPage(); "scripts" -> ScriptsPage(); "engines" -> EnginesPage(); "theme" -> Frame(T("테마", "Theme")) { item { ThemeSettings(Modifier.padding(horizontal = 6.dp)) } }; "devlog" -> DevLog(); "boxes" -> Boxes(); "youtube" -> Youtube(); "about" -> About(a); else -> if (p.startsWith("follow:")) FollowPage(p.substring(7)) else Ui.page = null } }
 
 /** 화면 틀: 제목과 찾기가 아래(엄지 자리)에 있고 내용은 그 위로 */
 @Composable

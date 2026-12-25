@@ -41,6 +41,7 @@ namespace ConNet
             if (Inside) { Pages.Serve(this, e); return; }
             long t0 = Stopwatch.GetTimestamp(); var rq = e.Request; string u = rq.Uri; if (u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) { e.Response = Deny(); return; } if (u.StartsWith("https://" + Yt.Host + "/")) { var pg = e.ResourceContext == CoreWebView2WebResourceContext.Document && Same(u, _navUrl) ? Yt.SmallPage(u) : null; e.Response = pg == null ? Deny() : Web.Env.CreateWebResourceResponse(new MemoryStream(pg), 200, "OK", "Content-Type: text/html; charset=utf-8\nCache-Control: no-store\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com\nReferrer-Policy: strict-origin-when-cross-origin"); return; } if (u.StartsWith("data:") || u.StartsWith("blob:")) return;
             if (_dead.Length > 0 && e.ResourceContext == CoreWebView2WebResourceContext.Document && Same(u, _dead)) { Refuse(e); return; }   // 이동을 취소해도 엔진이 요청을 먼저 내보내므로 여기서도 끊음
+            if (_seenBad.Count > 0 && RiskHeld(u)) { Refuse(e); return; }
             Shields(); var ty = TypeOf(e.ResourceContext); bool main = ty == RType.Frame && Same(u, _navUrl); if (main) ty = RType.Document; var h = rq.Headers; string src = _shHost;
             // 요청을 낸 문서: Referer 의 호스트 (iframe 안의 요청이면 iframe 의 호스트), 없으면 탭의 호스트
             if (!main) try { if (h.Contains("Referer")) { string r = Urls.Host(h.GetHeader("Referer")); if (r.Length > 0) src = r; } } catch { }

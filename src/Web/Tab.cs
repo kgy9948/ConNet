@@ -16,7 +16,7 @@ namespace ConNet
     public sealed class Hop { public string Url, Title; }
     public sealed class Group { public string Id = Guid.NewGuid().ToString("N").Substring(0, 8), Name = ""; public Color Color; public bool Folded; }
     /// <summary>페이지 위에 덮는 안내 (막은 페이지 · HTTPS 없음 · 페이지 멈춤)</summary>
-    public sealed class Notice { public string Kind, Icon, Title, Text; public bool Danger; public (string text, Action act, bool primary)[] Buttons; }
+    public sealed class Notice { public string Kind, Icon, Title, Text; public bool Danger, Stay; public (string text, Action act, bool primary)[] Buttons; }   // Stay: 보던 페이지는 그대로 있고 새 이동만 막음
     /// <summary>도구 막대 아래 한 줄 안내 (권한 · 팝업 · 바깥 프로그램)</summary>
     public sealed class Bar { public string Id, Icon, Text; public (string text, Action act, bool primary)[] Buttons; public Action Closed; }
 
@@ -57,7 +57,7 @@ namespace ConNet
         public bool CanBack => EngBack || Past.Count > 0; public bool CanNext => EngNext || Next.Count > 0;
         // 엔진이 막 죽은 뒤에는 물어보기만 해도 예외가 나므로 '없음' 으로 침
         bool EngBack { get { try { return C != null && W.CanGoBack; } catch { return false; } } } bool EngNext { get { try { return C != null && W.CanGoForward; } catch { return false; } } }
-        public void Back() { Notice = null; if (EngBack) { W.GoBack(); return; } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
+        public void Back() { if (Notice?.Stay == true && Uncover()) return; Notice = null; if (EngBack) { W.GoBack(); return; } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
         public void Forward() { Notice = null; if (EngNext) { W.GoForward(); return; } if (Next.Count == 0) return; if (Unshelve(Next[0], false)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Next[0]; Next.RemoveAt(0); Past.Add(new Hop { Url = Url, Title = Title }); Jump(h); }
         /// <summary>기록에서 여러 칸 한 번에 (메뉴에서 고른 곳)</summary>
         public async Task Jump(int delta, Hop h) { int k = _at + delta; if (C != null && k >= 0 && k < _live.Count) { var r = await Cdp("Page.getNavigationHistory"); var e = r?.Objs("entries").ToList(); int cur = (int)(r?.N("currentIndex") ?? -1) + delta; if (e != null && cur >= 0 && cur < e.Count) { await Cdp("Page.navigateToHistoryEntry", MiniJson.O("entryId", e[cur].N("id"))); return; } } Go(h.Url); }

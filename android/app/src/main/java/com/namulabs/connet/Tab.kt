@@ -20,7 +20,7 @@ class Tally(@Volatile var begun: Boolean = false) {
 }
 enum class Mode { NORMAL, PRIVATE, TEMP }
 /** 화면에 보일 오류. kind: net · dns · offline · ssl · http(암호화 안 됨) · danger · blocked · crash */
-class PageError(val kind: String, val url: String, val detail: String = "", val go: (() -> Unit)? = null, val back: (() -> Unit)? = null)
+class PageError(val kind: String, val url: String, val detail: String = "", val go: (() -> Unit)? = null, val back: (() -> Unit)? = null, /** 다시 알리지 않고 열기 */ val keep: (() -> Unit)? = null, val title: String? = null)
 
 class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "").take(12), val mode: Mode = Mode.NORMAL, val box: String = "", private val jar: String = "") {
     var url by mutableStateOf(""); var title by mutableStateOf(""); var icon by mutableStateOf<Bitmap?>(null); var progress by mutableIntStateOf(100); var group by mutableStateOf(""); var pinned by mutableStateOf(false)
@@ -28,6 +28,8 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     var web by mutableStateOf<PageView?>(null); var resting by mutableStateOf(false); var tint by mutableIntStateOf(0); var picVer by mutableIntStateOf(0); var reader by mutableStateOf(false)
     var state: ByteArray? = null; var parent: String? = null; var used = System.currentTimeMillis(); var dirty = false; var keep = false; var mem = 0; var memRes = 0; var memHeap = 0; var loadedAt = 0L; var fromApp = false; var savedY = 0
     /** 고친 모습 대신 원래 모습 보기 (페이지를 떠날 때까지) */ var fixOff by mutableStateOf(false); var newDoc = false; /** 열린 뒤 표시할 바뀐 줄 */ var marks: List<String>? = null
+    // 보안 위험: 이번만 연 것 · 이 탭에서만 기억하는 것(개인 · 임시 탭) · 지금 보이는 페이지를 연 허용
+    @Volatile var once: Risk? = null; val allowed: Risks by lazy { if (hidden) Risks() else Risks.kept }; var unsafe by mutableStateOf<Risk?>(null); @Volatile var going = ""
     // 방문 경로
     val way = Way(); var how = "link"; private var stepping = false; private var sizeWas = 0; private var atWas = 0
     fun stepping() { stepping = true }
@@ -71,7 +73,7 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
 
     fun load(raw: String, typed: Boolean = false, how: String = "typed") {
         var u = Shield.clean(raw); this.typed = typed; this.how = how; error = null; reader = false
-        if (Urls.isWeb(u)) { val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (u.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && h !in Browser.plainOk) { u = "https://" + u.substring(7); upgraded = u } }
+        if (Urls.isWeb(u)) { val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (u.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !plain(u, c.https)) { u = "https://" + u.substring(7); upgraded = u } }
         val v = web ?: Browser.makeWeb(this); if (url.isEmpty()) url = u; progress = 5; v.go(u)
     }
     fun back(): Boolean { error?.let { if (it.back != null) { it.back.invoke(); return true }; error = null; if (web?.url == null) { url = ""; return true }; return true }; val v = web ?: return false; if (!v.canGoBack()) return false; Ui.probe?.invoke("go"); Ui.stage?.hop(this, -1); stepping = true; v.step(-1); return true }

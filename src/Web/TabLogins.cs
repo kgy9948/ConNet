@@ -18,7 +18,7 @@ namespace ConNet
             string k = m.S("t"); if (k.Length != 2 || k[0] != 'l' || k == "ln") return false; if (!LoginsOn || !_ctxOrigin.TryGetValue(ctx, out var o) || !Logins.Ok(o) || o != Urls.Origin(Url)) return true;
             switch (k)
             {
-                case "lf": { var l = Profile.Logins.For(o); bool nw = m.B("nw"); var r = m.L("r").OfType<double>().ToList(); if (r.Count != 4 || l.Count == 0 && !nw || Win == null) { Win?.FillB.Off(); return true; } Win.FillB.Show(this, ctx, o, r, l, nw); return true; }
+                case "lf": { var l = Profile.Logins.For(o); if (Unsafe != null) l = l.Where(x => x.Origin == o).ToList(); bool nw = m.B("nw"); var r = m.L("r").OfType<double>().ToList(); if (r.Count != 4 || l.Count == 0 && !nw || Win == null) { Win?.FillB.Off(); return true; } Win.FillB.Show(this, ctx, o, r, l, nw); return true; }
                 case "lx": Win?.FillB.Off(this); return true;
                 case "lu": _stepUser = Cap(m.S("u"), 300); _stepOrigin = o; _stepAt = J.Now; return true;
                 case "lt":
@@ -45,7 +45,7 @@ namespace ConNet
             Bars.Add(new Bar { Id = "keep-login", Icon = Ic.Lock, Text = I18n.F(c == 1 ? "{0} 의 비밀번호를 새것으로 바꿀까요? ({1})" : "{0} 의 비밀번호를 저장할까요? ({1})", h, who), Buttons = btn.ToArray() }); Touch("bars");
         }
         /// <summary>고른 계정을 칸에 넣음. 그 사이 다른 곳으로 갔으면 넣지 않음</summary>
-        public async void FillLogin(int ctx, string origin, string user, string pw, bool both) { if (!LoginsOn || Urls.Origin(Url) != origin || !_ctxOrigin.TryGetValue(ctx, out var o) || o != origin || pw == null) return; await Eval("location.origin===" + MiniJson.Write(origin) + "&&__hn.fill(" + MiniJson.Write(MiniJson.O("u", user, "p", pw, "both", both)) + ")", false, false, ctx); Focus(); }
+        public async void FillLogin(int ctx, string origin, string user, string pw, bool both) { if (!LoginsOn || Urls.Origin(Url) != origin || !_ctxOrigin.TryGetValue(ctx, out var o) || o != origin || pw == null) return; if (UnsafeAsk is string ask) { int n = _gen; if (Win == null || !Win.AskPlain(ask, "넣기") || C == null || n != _gen || Urls.Origin(Url) != origin) return; } await Eval("location.origin===" + MiniJson.Write(origin) + "&&__hn.fill(" + MiniJson.Write(MiniJson.O("u", user, "p", pw, "both", both)) + ")", false, false, ctx); Focus(); }
         /// <summary>페이지 안 자리(CSS px) → 창의 칸 안 자리</summary>
         public Rectangle PageRect(List<double> r) { double z = (C?.ZoomFactor ?? 1) * (Pane?.K ?? 1); return new Rectangle((int)(r[0] * z), (int)(r[1] * z), (int)(r[2] * z), (int)(r[3] * z)); }
     }

@@ -81,3 +81,17 @@ PAGES.learned = async (b, sub, g) => {
   };
   b.append(...sets('learned').filter(Boolean), h('div.bar', tabs), bar, box, h('p.d', T('방문 기록과 함께 이 PC 에만 있고, 방문 기록을 지우면 같은 기간에 기억한 것도 지워집니다. 비공개 창과 사라지는 탭에서 한 일, 비밀번호 · 카드 번호 · 인증 번호처럼 보이는 글은 기억하지 않습니다.'))); await load();
 };
+
+// ── 보안 위험을 허용한 사이트 ──
+PAGES.risks = async (b, sub, g) => {
+  let l = [], tm; const bar = h('div.bar'), box = h('div'), q = h('input', { type: 'search', placeholder: T('사이트 찾기'), oninput: () => { clearTimeout(tm); tm = setTimeout(load, 120); } }), pk = picker(x => x.key, () => draw());
+  const load = async () => { const r = await call('risks', q.value); if (!alive(g)) return; l = r; for (const x of [...pk.sel]) if (!l.some(y => y.key === x)) pk.sel.delete(x); draw(); };
+  const del = async keys => { const n = await call('risks.del', keys); pk.sel.clear(); await load(); toast(T('{0}곳을 지웠습니다. 다음에 열 때 다시 경고합니다', n), '되돌리기', async () => { await call('risks.undo'); load(); }); };
+  const all = async () => { if (await ask('허용한 사이트를 모두 지울까요?', T('다음에 열 때 다시 경고합니다.'), '모두 지우기')) del(null); };
+  const draw = () => {
+    const n = pk.sel.size; bar.replaceChildren(...(n ? [h('b', T('{0}개 고름', n)), btn('지우기', () => del([...pk.sel]), 'no'), btn('고르기 풀기', () => pk.clear())] : [q, l.length && !q.value ? btn('모두 지우기…', all) : null].filter(Boolean)));
+    if (!l.length) { box.replaceChildren(card(empty(q.value ? '찾는 것이 없습니다' : '허용한 사이트가 없습니다'))); return; }
+    box.replaceChildren(h('div.card.list', l.map((x, i) => h('div.it', { cls: pk.sel.has(x.key) ? 'sel' : '', onclick: e => pk.click(e, i, l) }, h('input', { type: 'checkbox', checked: pk.sel.has(x.key), 'aria-label': T('고르기') + ': ' + x.t }), fav(x.h), h('div.g', h('div.t', x.t), h('div.d', x.why), h('div.d', [when(x.d), x.p ? T('인증서 지문') + ' ' + x.p : ''].filter(Boolean).join(' · '))), h('div.acts', ib(G.del, '지우고 다시 경고하기', () => del([x.key])))))));
+  };
+  b.append(lead('경고 화면에서 "이 페이지에서 보안 위험 띄우지 않기" 를 고른 주소입니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.'), bar, box, h('p.d', T('이 PC 에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 비공개 탭에서 고른 것은 여기에 남지 않습니다.'))); await load();
+};

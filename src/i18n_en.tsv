@@ -1273,15 +1273,12 @@ Microsoft 페이지 열기	Open Microsoft's page
 웹 엔진을 시작하지 못했습니다	The web engine couldn't start
 {0} 은(는) 암호화 연결을 지원하지 않습니다	{0} doesn't support encrypted connections
 http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요.	Over http, others on the same network can see or change the contents. Don't enter passwords or card numbers.
-이번 실행 동안 http 로 열기	Open with http until ConNet closes
 {0} 을(를) 막았습니다	{0} was blocked
 켜 둔 필터 목록이 이 페이지를 위험하거나 원하지 않는 곳으로 봅니다.	A filter list you use marks this page as dangerous or unwanted.
 그래도 열기	Open anyway
 인터넷에 연결되어 있지 않습니다	You are not connected to the internet
 Wi-Fi 나 랜선을 확인하세요. 연결되면 저절로 다시 엽니다.	Check Wi-Fi or the cable. The page reopens by itself once connected.
 이 연결은 안전하지 않습니다	This connection isn't safe
-사이트의 보안 인증서가 만료되었습니다. 이 PC 의 날짜가 틀려도 이렇게 보일 수 있습니다.	The site's security certificate has expired. A wrong date on this PC can also cause this.
-사이트가 자신을 증명하지 못했습니다. 누군가 연결을 가로채고 있을 수도 있어 열지 않았습니다.	The site couldn't prove its identity. Someone may be intercepting the connection, so it wasn't opened.
 이 주소를 찾을 수 없습니다	This address can't be found
 주소를 잘못 적었거나 사이트가 없어졌을 수 있습니다.	It may be mistyped, or the site may be gone.
 사이트가 대답하지 않습니다	The site isn't answering
@@ -1292,7 +1289,6 @@ Wi-Fi 나 랜선을 확인하세요. 연결되면 저절로 다시 엽니다.	Ch
 페이지를 열지 못했습니다	The page couldn't be opened
 잠시 뒤에 다시 시도하세요.	Try again in a moment.
 “{0}” 검색	Search for “{0}”
-내 네트워크의 기기이니 열기	It's a device on my network, open it
 팝업을 막았습니다: {0}	Pop-up blocked: {0}
 한 번 열기	Open once
 {0} 은(는) 항상 허용	Always allow {0}
@@ -1764,3 +1760,44 @@ CSV 로 저장	Save as CSV
 이 단어 다시 추천하지 않기	Never suggest this word
 이 사이트 다시 추천하지 않기	Never suggest this site
 자주 쓰는 말과 사이트 정리	Manage words and sites
+안전하지 않음	Not secure
+이 페이지에서 보안 위험 띄우지 않기	Don't warn about this page again
+위험을 알고 열기	I understand, open
+위험을 알고 열고, 다시 띄우지 않기	I understand, open and don't warn again
+전에 허용한 인증서와 다릅니다	Not the certificate you allowed before
+허용한 뒤에 다른 문제가 생겼습니다	A new problem since you allowed this page
+사이트가 자신을 증명하지 못했습니다.	The site could not prove its identity.
+이 사이트는 안전한 연결로만 열도록 정해져 있어, 엔진이 예외를 받아 주지 않습니다.	This site must always be opened over a secure connection, so the engine accepts no exception.
+허용한 인증서  {0}  ({1})\n지금 인증서  {2}\n기기를 초기화했거나 인증서를 새로 만들었다면 정상입니다. 그런 적이 없다면 누군가 연결을 가로채고 있을 수 있으니 열지 마세요.	Allowed certificate  {0}  ({1})\nCertificate now  {2}\nThis is normal if the device was reset or got a new certificate. If not, someone may be intercepting the connection: don't open it.
+공유기나 NAS 처럼 내 네트워크에 있는 기기는 스스로 만든 인증서를 써서 이렇게 보이곤 합니다. 내 기기가 맞을 때만 여세요.	Devices on your own network, such as a router or NAS, often use a certificate they made themselves. Open it only if this is your device.
+누군가 연결을 가로채고 있을 수 있습니다. 비밀번호나 카드 번호를 넣지 마세요.	Someone may be intercepting the connection. Don't enter passwords or card numbers.
+인증서 지문  {0}	Certificate fingerprint  {0}
+위험을 알고 있고, 이 사이트가 맞는지 직접 확인할 수 있을 때만 여세요.	Continue only if you understand the risk and can verify this site yourself.
+비공개 탭이라, 띄우지 않기를 골라도 이 탭을 닫을 때까지만 기억합니다.	This is a private tab: "Don't warn" is remembered only until you close it.
+띄우지 않기는 이 주소의 지금 문제에만 적용됩니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.	"Don't warn" covers only this address and this problem. You are warned again if the certificate changes or something else goes wrong.
+띄우지 않기는 이 주소에만 적용됩니다.	"Don't warn" covers only this address.
+{0} 은(는) 안전한지 확인되지 않은 연결입니다. 비밀번호를 넣으면 다른 사람이 볼 수 있습니다.\n그래도 넣을까요?	The connection to {0} is not verified. Others may be able to see a password you enter.\nFill it in anyway?
+믿을 수 있는 곳이 발급한 인증서가 아닙니다.	The certificate was not issued by a trusted authority.
+다른 주소의 인증서입니다.	The certificate belongs to another address.
+인증서의 기간이 끝났습니다.	The certificate has expired.
+인증서의 기간이 아직 시작되지 않았습니다. 이 PC 의 날짜를 확인하세요.	The certificate is not valid yet. Check the date of this PC.
+발급한 곳이 취소한 인증서입니다.	The certificate was revoked by its issuer.
+암호화하지 않는 연결입니다.	The connection is not encrypted.
+인증서가 올바르지 않거나 취소되어 열 수 없습니다.	The certificate is invalid or was revoked, so this page can't be opened.
+이 사이트에 있는 동안만 열어 둠	Open only while you stay on this site
+{0} 부터 띄우지 않음	No warning since {0}
+{0} 부터 띄우지 않음 (이 탭을 닫을 때까지)	No warning since {0} (until this tab closes)
+다시 경고하기	Warn me again
+허용한 사이트 모두 보기	See all allowed sites
+확인되지 않은 인증서 보기	View the unverified certificate
+사이트 정보 (자물쇠)	Site information (padlock)
+보안 위험을 허용한 사이트	Sites allowed despite a security risk
+인증서 문제나 암호화 없음을 다시 알리지 않기로 한 주소입니다. 보고 지울 수 있습니다.	Addresses that no longer warn about certificate problems or missing encryption. View and remove them.
+{0}곳을 지웠습니다. 다음에 열 때 다시 경고합니다	Removed {0}. You will be warned again next time
+허용한 사이트를 모두 지울까요?	Remove all allowed sites?
+다음에 열 때 다시 경고합니다.	You will be warned again the next time you open them.
+허용한 사이트가 없습니다	No sites allowed
+지우고 다시 경고하기	Remove and warn again
+인증서 지문	Certificate fingerprint
+경고 화면에서 "이 페이지에서 보안 위험 띄우지 않기" 를 고른 주소입니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.	Addresses where you chose "Don't warn about this page again". It covers only the certificate and problem of that moment; you are warned again when they change.
+이 PC 에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 비공개 탭에서 고른 것은 여기에 남지 않습니다.	Kept on this PC only. Clearing cookies and site data removes them too, and choices made in private tabs are never listed here.

@@ -21,6 +21,8 @@ namespace ConNet
         public Notes Notes => _n ?? (_n = new Notes(Path.Combine(Dir, "notes.json")));
         public Scripts Scripts => _sc ?? (_sc = new Scripts(Path.Combine(Dir, "scripts")));
         Logins _lg; public Logins Logins => _lg ?? (_lg = new Logins(Path.Combine(Dir, "logins.dat")));
+        Risks _rk; /// <summary>보안 위험을 알고 열기로 한 주소</summary>
+        public Risks Risks => _rk ?? (_rk = new Risks(Path.Combine(Dir, "risks.dat")));
         Fixes _fx; bool? _hasX; string FxF => Path.Combine(Dir, "fixes.json"); public Fixes Fixes { get { if (_fx == null) { _fx = new Fixes(FxF); _fx.Changed += () => { foreach (var t in App.Tabs.Where(t => t.Profile == this && t.C != null).ToList()) if (t.Inside) { if (t.Url.StartsWith("now://fixes")) Bridge.Push(t, "fixes", true); } else _ = t.FixSend(); }; } return _fx; } }
         public bool HasFixes => _fx != null ? _fx.All.Count > 0 || _fx.UndoCount > 0 : (_hasX ?? (_hasX = File.Exists(FxF))).Value && Fixes.All.Count > 0;
         Follows _fo; bool? _hasF; string FoF => Path.Combine(Dir, "follow.json"); public Follows Follows => _fo ?? (_fo = new Follows(FoF) { Profile0 = this }); /// <summary>따라가는 페이지가 없으면 파일도 읽지 않음</summary>

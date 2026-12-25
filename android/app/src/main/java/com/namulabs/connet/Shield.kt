@@ -36,6 +36,8 @@ object Shield {
         if (dot > sl && e - dot in 2..6) when (url.substring(dot + 1, e).lowercase()) { "js", "mjs" -> return RType.SCRIPT; "css" -> return RType.STYLE; "woff", "woff2", "ttf", "otf" -> return RType.FONT; "mp4", "webm", "m3u8", "ts", "mp3", "m4a", "ogg", "m4s", "mpd" -> return RType.MEDIA or RType.XHR; "png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "ico" -> return RType.IMAGE; "json", "xml" -> return RType.XHR }
         return if (a.isEmpty() || a == "*/*") RType.SCRIPT or RType.XHR or RType.PING or RType.OTHER else RType.XHR or RType.OTHER
     }
+    /** 허용하지 않은 위험한 연결: 빈 답 */
+    fun no(): WebResourceResponse = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), java.io.ByteArrayInputStream(NONE))
     private fun refuse(type: Int): WebResourceResponse = when {
         type and RType.FRAME != 0 -> resp("text/html", "<!DOCTYPE html><html><body></body></html>".toByteArray())
         else -> WebResourceResponse("text/plain", "utf-8", null)          // 내용 없는 답 = 진짜 실패로 보임 (net::ERR_FAILED)

@@ -15,13 +15,13 @@ class Undo(val label: String, val run: () -> Unit)
 object Browser {
     val tabs = mutableStateListOf<Tab>(); var cur by mutableStateOf<Tab?>(null); private set; var split by mutableStateOf<Tab?>(null); val groups = mutableStateListOf<Group>()
     var act: MainActivity? = null; private var ctx: PageCtx? = null; val undos = ArrayDeque<Undo>(); var changed by mutableIntStateOf(0)
-    val plainOk = HashSet<String>(); val certOk = HashMap<String, String>()     // 이번 실행 동안만
+    val plainOk = HashSet<String>()     // 이번 실행에서 암호화 연결이 안 되는 것을 확인한 곳
     private var loaded = false; val live get() = tabs.count { it.web != null }; val resting get() = tabs.count { it.web == null || it.resting }
 
     fun tab(id: String?) = if (id == null) null else tabs.find { it.id == id }
     fun byHost(h: String): Tab? { val c = cur; if (c != null && c.pageHost == h) return c; return tabs.toList().find { it.web != null && it.pageHost == h } }
     fun attach(a: MainActivity) {
-        act = a; ctx = PageCtx(a); if (loaded) { cur?.wake(); return }; loaded = true; Sites.load(); Marks.load(); UserScripts.load(); Rules.load(); Fast.load(); Yt.load(); Profiles.sweep(); Profiles.service("")
+        act = a; ctx = PageCtx(a); if (loaded) { cur?.wake(); return }; loaded = true; Sites.load(); Risks.open(); Marks.load(); UserScripts.load(); Rules.load(); Fast.load(); Yt.load(); Profiles.sweep(); Profiles.service("")
         Sites.changed = { s -> if (s == "youtube.com") Yt.changed(); for (t in tabs) if (t.site == s) { t.cfg = Shield.cfg(s); t.web?.apply(t.host) }; tabs.forEach { it.web?.let(Shield::early) } }; UserScripts.changed = { tabs.forEach { it.web?.let(Shield::early) } }
         Lists.ready = { tabs.forEach { t -> t.web?.let { it.primed.values.forEach { p -> p.second.forEach { s -> runCatching { s.remove() } } }; it.primed.clear(); Shield.prime(it, t.url) } } }
         Opts.watch { k -> Fast.load(); if (k == "pip.leave") act?.pipReady(); if (k == "follow.wifi") Watch.plan(); if (k == "path.words" && !Opts.on(k)) Trail.forgetWords(); if (k == "fix.on") tabs.forEach { it.web?.fixes() }; if (k.startsWith("yt.") || k == "shield.on") Yt.changed(); when { k == "dev.rules" -> Rules.load(); k == "filters.mine" -> App.bg.execute { Lists.compileMine() }; k.startsWith("shield") || k in setOf("cookies", "fp", "gpc", "https", "js.on", "ua", "desktop", "zoom.def", "dark.pages", "autoplay", "safebrowsing", "bfcache", "autofill") -> { tabs.forEach { t -> t.cfg = Shield.cfg(t.site); t.web?.let { it.apply(t.host); if (k == "fp" || k == "gpc" || k == "shield.on" || k == "desktop") Shield.early(it) } } } } }

@@ -1,0 +1,26 @@
+# 보안 위험의 규칙: Windows 판 Risks.cs 와 Android 판 Risks.kt 가 함께 통과해야 함
+# key 주소 → 기억하는 이름 (웹 주소가 아니면 -)
+key	https://192.168.0.1/	https://192.168.0.1:443
+key	https://192.168.0.1:443/a?b#c	https://192.168.0.1:443
+key	https://NAS.example:5001/x	https://nas.example:5001
+key	http://nas.example	http://nas.example:80
+key	wss://nas.example:5001/s	https://nas.example:5001
+key	ws://nas.example/s	http://nas.example:80
+key	https://[fe80::1]:8443/	https://[fe80::1]:8443
+key	ftp://nas.example/	-
+key	about:blank	-
+key		-
+# judge 허용한 지문 · 허용한 문제 (- 없음) · 지금 지문 · 지금 문제 → ok new cert kind
+judge	-	-	A	invalid	new
+judge	A	invalid	A	invalid	ok
+judge	A	invalid	B	invalid	cert
+judge	A	invalid	A	expired invalid	kind
+judge	A	expired invalid	A	invalid	ok
+judge	A	expired	A	name	kind
+judge	A	invalid	B	expired invalid	cert
+judge	A	invalid	A	invalid revoked	new
+judge	-	-	A	revoked	new
+judge	A	other	A	other	new
+judge	A	name	A	name	ok
+judge	-	http	-	http	ok
+judge	-	http	A	invalid	cert

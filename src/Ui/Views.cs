@@ -80,15 +80,33 @@ namespace ConNet
     /// <summary>페이지를 덮는 안내</summary>
     public sealed class NoticeView : Ctl
     {
-        public Tab Tab; readonly List<(Rectangle r, Action a)> _b = new List<(Rectangle, Action)>(); int _hot = -1;
+        Tab _tab; Notice _n; public Tab Tab { get => _tab; set { _tab = value; var n = value?.Card; if (n == _n) return; _n = n; _sc = 0; _at = -1; _key = false; AccessibleName = n == null ? "" : n.Title + "\n" + n.Text; } }
+        readonly List<(Rectangle r, Action a)> _b = new List<(Rectangle, Action)>(); int _hot = -1, _at = -1, _sc, _max; bool _key;
+        public NoticeView() { SetStyle(ControlStyles.Selectable, true); TabStop = true; AccessibleRole = AccessibleRole.Alert; }
         protected override void OnPaint(PaintEventArgs e)
         {
-            var g = e.Graphics; var s = S; G.Hq(g); g.Clear(s.Claude ? s.Window : s.Surface); _b.Clear(); var n = Tab?.Card; if (n == null) return; int cw = Math.Min(Width - D(48), D(560)), x = (Width - cw) / 2, y = Math.Max(D(40), Height / 5); if (!s.Claude) { G.Icon(g, n.Icon, 40 * K, new Rectangle(x - D(6), y, D(60), D(52)), n.Danger ? s.Danger : s.Sub); y += D(68); }
-            y += Para(g, n.Title, Hd(24), new Rectangle(x, y, cw, D(200)), s.Text) + D(12); y += Para(g, n.Text, F(14), new Rectangle(x, y, cw, D(300)), s.Sub) + D(26); int bx = x; foreach (var b in n.Buttons ?? new (string, Action, bool)[0]) { int w = G.W(b.text, F(13.5, true)) + D(36); if (bx + w > x + cw && bx > x) { bx = x; y += D(46); } var r = new Rectangle(bx, y, w, D(38)); bool hot = _hot == _b.Count; int rad = D(Math.Min(12, s.Radius)); if (b.primary) G.Fill(g, hot ? Skin.Mix(s.Accent, s.Text, 0.12) : s.Accent, r, rad); else { if (hot) G.Fill(g, s.Hover, r, rad); G.Box(g, s.Ctl, r, rad); } G.Text(g, b.text, F(13.5, true), r, b.primary ? s.OnAccent : s.Text, G.Mid); _b.Add((r, b.act)); bx += w + D(10); }
+            var g = e.Graphics; var s = S; G.Hq(g); g.Clear(s.Claude ? s.Window : s.Surface); _b.Clear(); var n = Tab?.Card; if (n == null) return; int cw = Math.Min(Width - D(48), D(560)), x = (Width - cw) / 2, bh = D(38), step = D(46), ih = s.Claude ? 0 : D(68); var btn = n.Buttons ?? new (string, Action, bool)[0];
+            // 먼저 재어 보고, 낮은 창에서는 위로 올리고 그래도 넘치면 굴림
+            int ht = Tall(g, n.Title, Hd(24), cw) + D(12), hx = Tall(g, n.Text, F(14), cw) + D(26); var at = new List<Rectangle>(); int bx = 0, by = 0; foreach (var b in btn) { int w = Math.Min(cw, G.W(b.text, F(13.5, true)) + D(36)); if (bx + w > cw && bx > 0) { bx = 0; by += step; } at.Add(new Rectangle(bx, by, w, bh)); bx += w + D(10); }
+            int all = ih + ht + hx + by + bh, y = Math.Max(D(16), Math.Min(Math.Max(D(40), Height / 5), Height - all - D(20))); _max = Math.Max(0, y + all + D(16) - Height); _sc = Math.Min(_sc, _max); y -= _sc;
+            if (!s.Claude) { G.Icon(g, n.Icon, 40 * K, new Rectangle(x - D(6), y, D(60), D(52)), n.Danger ? s.Danger : s.Sub); y += ih; } Para(g, n.Title, Hd(24), new Rectangle(x, y, cw, D(200)), s.Text); y += ht; Para(g, n.Text, F(14), new Rectangle(x, y, cw, D(300)), s.Sub); y += hx;
+            for (int i = 0; i < btn.Length; i++) { var b = btn[i]; var r = at[i]; r.Offset(x, y); bool hot = _hot == i; int rad = D(Math.Min(12, s.Radius)); if (b.primary) G.Fill(g, hot ? Skin.Mix(s.Accent, s.Text, 0.12) : s.Accent, r, rad); else { if (hot) G.Fill(g, s.Hover, r, rad); G.Box(g, s.Ctl, r, rad); } if (_key && Focused && _at == i) G.Box(g, s.Text, Rectangle.Inflate(r, D(3), D(3)), rad + D(3), D(2)); G.Text(g, b.text, F(13.5, true), r, b.primary ? s.OnAccent : s.Text, G.Mid); _b.Add((r, b.act)); }
         }
+        const TextFormatFlags Wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding; static int Tall(Graphics g, string t, Font f, int w) => TextRenderer.MeasureText(g, t, f, new Size(w, 9999), Wrap).Height;
+        // 글쇠: Tab · 화살표로 단추를 고르고 Enter · 빈칸으로 누름
+        protected override bool IsInputKey(Keys k) { switch (k & Keys.KeyCode) { case Keys.Tab: case Keys.Left: case Keys.Right: case Keys.Up: case Keys.Down: case Keys.Enter: return (k & (Keys.Control | Keys.Alt)) == 0; } return base.IsInputKey(k); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e); int n = Tab?.Card?.Buttons?.Length ?? 0; if (n == 0 || e.Control || e.Alt) return; int d = e.KeyCode == Keys.Tab ? (e.Shift ? -1 : 1) : e.KeyCode == Keys.Right || e.KeyCode == Keys.Down ? 1 : e.KeyCode == Keys.Left || e.KeyCode == Keys.Up ? -1 : 0;
+            if (d != 0) { _key = true; _at = _at < 0 ? (d > 0 ? 0 : n - 1) : (_at + d + n) % n; AccessibleDescription = Tab.Card.Buttons[_at].text; AccessibilityNotifyClients(AccessibleEvents.DescriptionChange, -1); if (_at < _b.Count) { var r = _b[_at].r; if (r.Bottom > Height) _sc += r.Bottom - Height + D(12); else if (r.Top < 0) _sc = Math.Max(0, _sc + r.Top - D(12)); } }
+            else if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) && _at >= 0 && _at < _b.Count) { var a = _b[_at].a; BeginInvoke((Action)(() => a?.Invoke())); } else return; e.Handled = e.SuppressKeyPress = true; Invalidate();
+        }
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); } protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+        protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); _sc = Math.Max(0, Math.Min(_max, _sc - e.Delta * D(60) / 120)); Invalidate(); }
+        public string State => _at + " " + Focused + " " + _max;
         static int Para(Graphics g, string t, Font f, Rectangle r, Color c) { const TextFormatFlags fl = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding; int h = TextRenderer.MeasureText(g, t, f, new Size(r.Width, 9999), fl).Height; TextRenderer.DrawText(g, t, f, new Rectangle(r.X, r.Y, r.Width, h), c, fl); return h; }
         int At(Point p) { for (int i = 0; i < _b.Count; i++) if (_b[i].r.Contains(p)) return i; return -1; }
-        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int i = At(e.Location); if (i != _hot) { _hot = i; Cursor = i >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); } } protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); int i = At(e.Location); if (i >= 0) _b[i].a?.Invoke(); }
+        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int i = At(e.Location); if (i != _hot) { _hot = i; Cursor = i >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); } } protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); int i = At(e.Location); if (i >= 0 && e.Button == MouseButtons.Left) _b[i].a?.Invoke(); }
     }
 
     /// <summary>페이지에서 찾기</summary>

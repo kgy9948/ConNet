@@ -71,7 +71,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         put("cookies", Sites.eff(site, "cookies", "cookies") == "all") { cookies()?.setAcceptThirdPartyCookies(this, it) }
         val desk = Sites.eff(site, "desktop", "desktop") == "on"; 
         put("ua", uaFor(site)) { s.userAgentString = it }; put("meta", desk) { if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) runCatching { WebSettingsCompat.setUserAgentMetadata(s, Agent.meta(desk)) } }
-        importantForAutofill = if (Opts.on("autofill") && !tab.hidden) View.IMPORTANT_FOR_AUTOFILL_AUTO else View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        importantForAutofill = if (Opts.on("autofill") && !tab.hidden && tab.unsafe == null) View.IMPORTANT_FOR_AUTOFILL_AUTO else View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         val z = (Sites.get(site, "zoom")?.toIntOrNull() ?: Opts.int("zoom.def")).coerceIn(50, 300); if (s.textZoom != z) s.textZoom = z
         val dark = NowThemes.isDark(pc.baseContext); pc.dark = dark
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) put("dark", dark && (Sites.get(site, "dark") ?: if (Opts.on("dark.pages")) "on" else "off") == "on") { WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, it) }
@@ -80,7 +80,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE_SETTINGS_EXPERIMENTAL_V3)) put("pages", Browser.keepMax()) { n -> runCatching { WebSettingsCompat.getBackForwardCacheSettings(s).maxPagesInCache = n } }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) put("mute", tab.muted || preview) { WebViewCompat.setAudioMuted(this, it) }
     }
-    fun go(u: String) { if (u.startsWith("view-source:") || u == "about:blank") { loadUrl(u); return }; if (!Urls.isWeb(u)) return; tab.pageHost = Urls.host(u); tab.cfg = Shield.cfg(Psl.site(tab.pageHost)); apply(tab.pageHost); Shield.prime(this, u); loadUrl(u) }
+    fun go(u: String) { if (u.startsWith("view-source:") || u == "about:blank") { loadUrl(u); return }; if (!Urls.isWeb(u)) return; tab.left(u); tab.held(u)?.let { tab.riskPage(u, it); return }; tab.going = u; tab.pageHost = Urls.host(u); tab.cfg = Shield.cfg(Psl.site(tab.pageHost)); apply(tab.pageHost); Shield.prime(this, u); loadUrl(u) }
     fun end() { dead = true; (parent as? android.view.ViewGroup)?.removeView(this); stopLoading(); webChromeClient = null; destroy() }
     fun js(code: String, back: (String) -> Unit = {}) = evaluateJavascript(code) { back(it ?: "null") }
     /** 페이지가 원래 크기라 더 줄일 수 없는가 */
@@ -151,18 +151,18 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         if (u == "about:blank" || u.startsWith("about:srcdoc")) return false
         if (!Urls.isWeb(u)) { if (u.startsWith("javascript:") || u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("file:") || u.startsWith("content:")) return !u.startsWith("blob:"); if (!preview) Outside.ask(tab, u, gesture); return true }
         val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); var x = Shield.clean(u)
-        if (x.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && h !in Browser.plainOk) { x = "https://" + x.substring(7); tab.upgraded = x }
+        if (x.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !tab.plain(x, c.https)) { x = "https://" + x.substring(7); tab.upgraded = x }
         if (firstUrl) { firstUrl = false; if (Opts.on("popup.block") && c.on && Shield.popup(x, Browser.tab(tab.parent)?.pageHost ?: "")) { val t = tab; post { Browser.close(t, undo = false); Ui.toast(T("광고 창을 막았습니다", "Blocked an ad window")) }; return true } }
-        apply(h); if (x != u) { go(x); return true }; tab.pageHost = h; tab.cfg = c; Shield.prime(this, x); return false
+        tab.held(x)?.let { tab.riskPage(x, it); return true }; apply(h); if (x != u) { go(x); return true }; tab.going = x; tab.pageHost = h; tab.cfg = c; Shield.prime(this, x); return false
     }
 
     inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (!r.isForMainFrame) { val u = r.url.toString(); if (!Urls.isWeb(u) && !u.startsWith("about:") && !u.startsWith("blob:") && !u.startsWith("data:")) { if (r.hasGesture()) Outside.ask(tab, u, true); return true }; return false }; return steer(r.url.toString(), r.hasGesture(), r.isRedirect) }
-        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
+        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); if (r.isForMainFrame) tab.going = r.url.toString(); tab.held(r.url.toString())?.let { b -> if (r.isForMainFrame) App.main.post { if (!dead) { stopLoading(); tab.riskPage(r.url.toString(), b) } }; return Shield.no() }; return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
         override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
             Ui.probe?.invoke("start"); if (dead) return; val t = tab; val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
             setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
-            t.fresh(); t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { it.kind == "blocked" && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
+            risk(u); t.fresh(); t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
         }
         override fun doUpdateVisitedHistory(v: WebView, u: String, reload: Boolean) { Ui.probe?.invoke("hist"); if (dead) return; val t = tab; if (u != "about:blank") t.url = u; t.canBack = v.canGoBack(); t.canForward = v.canGoForward(); t.stepped(copyBackForwardList().currentIndex); Ui.moved(t, this@PageView); if (!t.hidden && !preview && t.error == null) { val s = v.title?.takeIf { it != u }.orEmpty(); if (!reload) Hist.add(u, s, t.typed); t.walked(this@PageView, u, s, reload) }; if (!preview && !t.newDoc) fixes(); t.typed = false; t.newDoc = false; Browser.touchSession() }
         override fun onPageCommitVisible(v: WebView, u: String) { Ui.probe?.invoke("seen"); Ui.drawn(tab) }
@@ -171,18 +171,27 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
             if (!r.isForMainFrame || dead) return; val t = tab; val u = r.url.toString(); val up = t.upgraded
             if (t.error?.kind == "blocked") return
             if (up != null && Urls.host(up) == Urls.host(u) && u.startsWith("https://")) { t.upgraded = null; val plain = "http://" + u.substring(8)
-                if (t.cfg.https == "try") { Browser.plainOk.add(Urls.host(u)); App.main.post { if (!dead) go(plain) } } else t.error = PageError("http", u, "", go = { Browser.plainOk.add(Urls.host(u)); t.error = null; go(plain) }); return }
+                Browser.plainOk.add(Urls.host(u)); if (t.plain(plain, t.cfg.https)) { App.main.post { if (!dead) go(plain) }; return }
+                fun pass(keep: Boolean) { val x = Risk(Risks.keyOf(plain), "", "http", System.currentTimeMillis()); if (keep) t.allowed.allow(x) else t.once = x; t.error = null; go(plain) }
+                t.unsafe = null; t.progress = 100; t.url = plain; t.error = PageError("http", u, "", go = { pass(false) }, keep = { pass(true) }); return }
+            t.held(u)?.let { if (t.error?.kind == "ssl") return }; if (e.errorCode == ERROR_FAILED_SSL_HANDSHAKE) { if (t.error?.kind == "ssl") return; Risks.seen[Risks.keyOf(u)]?.let { if (t.judge(it.key, it.print, it.kind) == "ok") { t.riskPage(u, it); return } } }
             val k = when (e.errorCode) { ERROR_HOST_LOOKUP -> if (Net.online()) "dns" else "offline"; ERROR_FAILED_SSL_HANDSHAKE -> "ssl"; ERROR_UNSUPPORTED_SCHEME -> return; else -> if (Net.online() || Urls.isLocal(Urls.host(u))) "net" else "offline" }
             if (e.description?.contains("ERR_ABORTED") == true || e.description?.contains("ERR_CACHE_MISS") == true && false) return
             t.progress = 100; t.url = u; t.error = PageError(k, u, e.description?.toString().orEmpty()); Ui.drawn(t)
         }
         override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, e: WebResourceResponse) { if (r.isForMainFrame) status = e.statusCode }
+        // 언제나 막는 것이 기본. 사용자가 허용한 바로 그 주소 · 그 인증서 · 그 문제일 때만 엶 (페이지 안의 틀 · 그림이 다른 주소면 그 주소로 따로 봄)
         override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) {
-            val u = e.url; val host = Urls.host(u); val t = tab; val sha = runCatching { if (android.os.Build.VERSION.SDK_INT >= 29) java.security.MessageDigest.getInstance("SHA-256").digest(e.certificate.x509Certificate!!.encoded).joinToString("") { "%02x".format(it) } else e.certificate.toString() }.getOrDefault("")
-            if (Browser.certOk[host] == sha && sha.isNotEmpty()) { h.proceed(); return }; h.cancel(); if (Urls.host(v.url.orEmpty().ifEmpty { t.pageHost }) != host && host != t.pageHost) return
-            val why = when (e.primaryError) { SslError.SSL_EXPIRED, SslError.SSL_DATE_INVALID -> T("인증서 기간이 끝났습니다.", "The certificate has expired."); SslError.SSL_NOTYETVALID -> T("인증서가 아직 쓸 수 없는 것입니다. 이 기기의 날짜를 확인하세요.", "The certificate is not valid yet. Check this device's date."); SslError.SSL_IDMISMATCH -> T("다른 사이트의 인증서입니다.", "The certificate belongs to another site."); SslError.SSL_UNTRUSTED -> T("믿을 수 있는 곳이 발급한 인증서가 아닙니다.", "The certificate issuer is not trusted."); else -> T("인증서가 올바르지 않습니다.", "The certificate is not valid.") }
-            t.progress = 100; t.url = u; t.error = PageError("ssl", u, why, go = { Browser.certOk[host] = sha; t.error = null; go(u) })
+            val u = e.url; val t = tab; val key = Risks.keyOf(u); val c = Risks.x509(e.certificate); val top = key.isNotEmpty() && key == Risks.keyOf(t.going.ifEmpty { v.url.orEmpty() })
+            if (c == null || key.isEmpty()) { h.cancel(); if (top) { t.progress = 100; t.url = u; t.unsafe = null; t.error = PageError("ssl", u, Risks.say("other")) }; return }
+            val b = Risks.Companion.Bad(key, Risks.printOf(c), Risks.kindOf(e.primaryError, c, Urls.host(u), System.currentTimeMillis()), Risks.seen[key]?.open ?: 0)
+            Risks.seen[key] = b; if (t.judge(key, b.print, b.kind) == "ok") { b.open = System.currentTimeMillis(); h.proceed(); post { if (!dead) clearSslPreferences() }; return }     // 엔진이 허락을 기억하지 않게 하고 매번 여기서 판단함
+            h.cancel(); if (top) t.riskPage(u, b)
         }
+        /** 새 문서가 자리 잡을 때: 허용으로 열린 것인지. 같은 연결을 다시 쓰면 엔진이 알려 주지 않으므로 보이는 인증서로도 견줌 */
+        private fun risk(u: String) { val t = tab; val key = Risks.keyOf(u); if (u != "about:blank") t.left(u); var r: Risk? = null
+            if (key.startsWith("http:")) { if (t.judge(key, "", "http") == "ok") r = t.riskOf(key) } else Risks.seen[key]?.let { b -> val now = Risks.x509(certificate)?.let(Risks::printOf); if (now != null && now != b.print) Risks.seen.remove(key) else if (t.judge(key, b.print, b.kind) == "ok") { b.open = System.currentTimeMillis(); r = t.riskOf(key) } }
+            if (t.unsafe != r) { t.unsafe = r; apply(Urls.host(u)) } }
         override fun onReceivedHttpAuthRequest(v: WebView, h: HttpAuthHandler, host: String, realm: String) { if (preview) { h.cancel(); return }; Ui.ask(Ask.Auth(tab, host, realm) { n, p -> if (n == null) h.cancel() else h.proceed(n, p.orEmpty()) }) }
         override fun onReceivedClientCertRequest(v: WebView, r: ClientCertRequest) { val a = Browser.act; if (a == null || preview) { r.ignore(); return }; runCatching { android.security.KeyChain.choosePrivateKeyAlias(a, { al -> if (al == null) r.ignore() else App.pool.execute { runCatching { val k = android.security.KeyChain.getPrivateKey(a, al); val c = android.security.KeyChain.getCertificateChain(a, al); r.proceed(k, c) }.onFailure { r.ignore() } } }, r.keyTypes, r.principals, r.host, r.port, null) }.onFailure { r.ignore() } }
         override fun onFormResubmission(v: WebView, no: Message, yes: Message) { Ui.stage?.hopStop(tab); Ui.ask(Ask.Yes(tab, T("쓴 내용을 다시 보낼까요?", "Send the form again?"), T("이 페이지는 보낸 내용으로 만들어진 것이라 새로 고치려면 다시 보내야 합니다.", "This page was made from a form you sent."), T("다시 보내기", "Send again")) { if (it) yes.sendToTarget() else no.sendToTarget() }) }
@@ -195,7 +204,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     }
 
     inner class Chrome : WebChromeClient() {
-        override fun onProgressChanged(v: WebView, p: Int) { if (!dead) tab.progress = if (p >= 100) 100 else maxOf(p, 5) }
+        override fun onProgressChanged(v: WebView, p: Int) { if (!dead) tab.progress = if (p >= 100 || tab.error?.kind == "ssl" || tab.error?.kind == "http") 100 else maxOf(p, 5) }
         override fun onReceivedTitle(v: WebView, s: String?) { if (dead) return; tab.title = if (s == null || s == v.url || s.startsWith("http") && s.length > 60) "" else s; if (!tab.hidden && !preview) { Hist.title(v.url.orEmpty(), tab.title); Trail.title(tab, v.url.orEmpty(), tab.title) }; Browser.touchSession() }
         private var iconOf: Bitmap? = null; private var iconSite = ""
         // 그림이 없는 사이트로 가면 엔진이 앞 사이트의 그림을 다시 알려 옴

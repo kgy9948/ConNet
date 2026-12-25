@@ -13,7 +13,7 @@ s2 = Site({'/': (H, 'x')}); dead = s2.port; s2.s.shutdown(); s2.s.server_close()
 k_ = os.path.join(TMP, 'k.pem'); subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', k_, '-out', k_ + '.crt', '-days', '2', '-subj', '/CN=other.test'], capture_output=True, env=dict(os.environ, MSYS_NO_PATHCONV='1'))
 if os.path.exists(k_ + '.crt'):
     s3 = Site({'/': (H, '<title>self</title>self')}); c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(k_ + '.crt', k_); s3.s.socket = c.wrap_socket(s3.s.socket, server_side=True); s3.s.handle_error = lambda *a: None; u3 = 'https://127.0.0.1:%d/' % s3.port
-    b.go(u3); ok(b.until(lambda: b.cur()['notice'] == 'error', 8) and b.cur()['cert'], '잘못된 인증서: 열지 않고 우리 화면', b.cur()['cert']); b.shot('s_cert.png'); ok(not s3.hits('/'), '인증서가 틀리면 요청도 가지 않음'); n = 2 if len(b.cur()['past']) else 1; b.cmd('t.notice', i=n); ok(b.until(lambda: b.cur()['t'] == 'self', 8), '내 네트워크 기기는 직접 골라 열 수 있음', b.cur()['notice'])
+    b.go(u3); ok(b.until(lambda: b.cur()['notice'] == 'risk', 8) and b.cur()['cert'], '잘못된 인증서: 열지 않고 우리 화면', b.cur()['cert']); b.shot('s_cert.png'); ok(not s3.hits('/'), '인증서가 틀리면 요청도 가지 않음'); b.cmd('t.notice', i=1); ok(b.until(lambda: b.cur()['t'] == 'self', 8), '내 네트워크 기기는 직접 골라 열 수 있음', b.cur()['notice'])
 else: print('openssl 이 없어 인증서는 확인하지 못함')
 b.go(s.a + '/p.pdf'); time.sleep(1.5); b.shot('s_pdf.png'); ok(b.cur()['u'].endswith('p.pdf') and not b.cur()['notice'], 'PDF 열기')
 print('exit', b.quit(), OK); sys.exit(OK[1])

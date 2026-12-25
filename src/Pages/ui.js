@@ -59,7 +59,7 @@ const loc = () => S.en ? 'en-US' : 'ko-KR', day = t => new Date(t).toLocaleDateS
 const mb = v => v >= 1024 ? (v / 1024).toFixed(1) + ' GB' : Math.round(v) + ' MB', size = b => b >= 1048576 ? mb(b / 1048576) : Math.ceil(b / 1024) + ' KB', nf = n => Number(n || 0).toLocaleString(loc());
 
 // ── 이동 ──
-const NAV = [['내 자료', ['bookmarks', 'history', 'path', 'downloads', 'follow', 'fixes', 'board', 'sessions', 'profiles', 'nowapps', 'sync']], ['설정', ['settings', 'shields', 'youtube', 'sites', 'privacy', 'passwords', 'search', 'learned', 'keys', 'look', 'about']], ['도구', ['tasks', 'sound', 'perf', 'extensions', 'scripts', 'dev', 'flags', 'labs']]];
+const NAV = [['내 자료', ['bookmarks', 'history', 'path', 'downloads', 'follow', 'fixes', 'board', 'sessions', 'profiles', 'nowapps', 'sync']], ['설정', ['settings', 'shields', 'youtube', 'sites', 'risks', 'privacy', 'passwords', 'search', 'learned', 'keys', 'look', 'about']], ['도구', ['tasks', 'sound', 'perf', 'extensions', 'scripts', 'dev', 'flags', 'labs']]];
 let cur = '', stopPage = null, gen = 0; const alive = g => g === gen;
 /** 화면을 떠날 때까지만 되풀이 */
 const every = (ms, f) => { const g = gen; const go = async () => { if (!alive(g)) return; if (!document.hidden) try { await f(); } catch (e) { } if (alive(g)) setTimeout(go, ms); }; setTimeout(go, ms); };

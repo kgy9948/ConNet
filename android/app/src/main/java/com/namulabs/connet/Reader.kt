@@ -10,6 +10,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.*
 import com.namulabs.connet.filter.Scriptlets
+import com.namulabs.connet.filter.Psl
 import com.namulabs.connet.filter.Urls
 import org.json.JSONArray
 import org.json.JSONObject
@@ -67,7 +68,7 @@ object PageDo {
     fun find(t: Tab) { if (t.web != null) Ui.find = Find(t) }
     fun source(t: Tab) { if (Urls.isWeb(t.url)) Browser.open("view-source:" + t.url, t) }
     fun clearSite(t: Tab, done: () -> Unit) {
-        val h = t.host; val c = Profiles.cookies(t.profile); if (c != null) for (u in listOf("https://$h/", "http://$h/")) c.getCookie(u)?.split(';')?.forEach { val n = it.substringBefore('=').trim(); val parts = h.split('.'); for (i in 0 until maxOf(1, parts.size - 1)) { val d = parts.drop(i).joinToString("."); c.setCookie(u, "$n=; Max-Age=0; Path=/; Domain=$d") }; c.setCookie(u, "$n=; Max-Age=0; Path=/") }
+        if (t.once != null && Psl.site(Urls.host(t.once!!.key + "/")) == t.site) t.once = null; t.allowed.clearSite(t.site); val h = t.host; val c = Profiles.cookies(t.profile); if (c != null) for (u in listOf("https://$h/", "http://$h/")) c.getCookie(u)?.split(';')?.forEach { val n = it.substringBefore('=').trim(); val parts = h.split('.'); for (i in 0 until maxOf(1, parts.size - 1)) { val d = parts.drop(i).joinToString("."); c.setCookie(u, "$n=; Max-Age=0; Path=/; Domain=$d") }; c.setCookie(u, "$n=; Max-Age=0; Path=/") }
         t.web?.js("(()=>{try{localStorage.clear();sessionStorage.clear();indexedDB.databases&&indexedDB.databases().then(l=>l.forEach(d=>indexedDB.deleteDatabase(d.name)));window.caches&&caches.keys().then(l=>l.forEach(k=>caches.delete(k)));navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(l=>l.forEach(r=>r.unregister()))}catch(e){}})()") { done() } ?: done()
     }
 }

@@ -11,6 +11,7 @@ State: **tested** = automatic test on Windows · **works** = written and seen wo
 | Edge drag for back / forward | page follows the finger | tested (simulated touch) | |
 | Pinch to overview, 2 / 3 finger tap | re-assignable | tested (simulated touch) | |
 | Back / forward without reloading | pages kept in memory (the last 1 to 3 of a tab by RAM and memory limit), also across the new tab page | tested | |
+| Security risk allowed per address | "Don't warn about this page again" on certificate and http warnings; scheme + host + port + certificate + kind of problem, warns again with the reason when one changes; `now://risks`, address field menu, Alt+Shift+I; `src/Store/Risks.cs`, `src/Web/TabRisk.cs`, `android/…/Risks.kt`, shared cases in `tests/risks.tsv` | tested | |
 | Frequent words and sites | completed in place while typing, list with delete / undo / never again, `now://learned`; rules in `src/Store/Habits.cs` and `android/…/Habits.kt`, shared cases in `tests/habits.tsv` | tested | |
 | Link preview | Shift+click, hold with the finger, menu | tested |
 | Own dialogs, error, certificate, print and PDF screens | nothing from the engine's interface | tested (print box: works) |
