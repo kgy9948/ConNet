@@ -1,4 +1,16 @@
 # 바뀐 점
+## 0.9.12 (2026-12-25)
+- PC: 유튜브 같은 영상 위에서 마우스를 움직이는데도 커서가 사라진 채 나타나지 않던 것을 고쳤습니다. 플레이어가 잠시 숨긴 커서를 다시 켤 때 엔진이 그 소식을 빠뜨려서 생긴 일로, 이제 ConNet 이 페이지에 직접 확인해 바로 보여 줍니다
+- PC: 소리가 나는 영상이나 전체 화면에서 마우스를 가만히 두면 커서가 제때 숨습니다
+- PC: 탭의 여는 중 표시가 마우스를 올렸다 내려야만 움직이던 것을 고쳤습니다. 글이 다 온 뒤에도 끝나지 않는 그림이나 연결이 남은 페이지에서는 10초 뒤에 표시가 끝납니다
+- 휴대폰은 바뀐 것이 없고 버전 번호만 맞췄습니다
+
+---
+- PC: the cursor no longer stays invisible while you move the mouse over a video, for example on YouTube. The engine failed to report it when a player showed the cursor again after hiding it. ConNet now checks with the page itself and shows it right away
+- PC: over a video with sound or in full screen, the cursor now hides in time when you leave the mouse still
+- PC: the loading sign on a tab only moved when you put the mouse on the tab and took it off again. Fixed. On pages that are ready but keep an image or a connection open, the sign now ends after 10 seconds
+- Nothing changed on the phone except the version number
+
 ## 0.9.11 (2026-12-25)
 - 보안 위험 화면에 **이 페이지에서 보안 위험 띄우지 않기**가 생겼습니다. 공유기 · NAS 처럼 스스로 만든 인증서를 쓰는 기기를 열 때마다 묻지 않습니다
 - 그 주소(포트까지) · 그때의 인증서 · 그때의 문제에만 적용됩니다. 인증서가 바뀌거나 다른 문제가 생기면 까닭과 함께 다시 알리고, 페이지 안에 든 다른 주소는 함께 열리지 않습니다

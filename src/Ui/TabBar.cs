@@ -15,7 +15,7 @@ namespace ConNet
         sealed class Cell { public K2 Kind; public Tab T; public Group G; public Rectangle R; public int Depth, Kids; public bool Last; }
         readonly BrowserForm _w; readonly List<Cell> _cells = new List<Cell>(); int _scroll, _max; Cell _hot; int _hotPart; Tab _drag; Point _down; bool _dragging; int _dropAt = -1; readonly Timer _spin = new Timer { Interval = 80 }; int _ang; readonly TabTip _tip; public readonly HashSet<Tab> Sel = new HashSet<Tab>(); Tab _anchor; bool _grip; int _w0;
         public bool Vertical => _w.TabsPos != "top"; public bool Narrow => Vertical && Opts.On("tabs.narrow");
-        public TabBar(BrowserForm w) { _w = w; _spin.Tick += (s, e) => { _ang = (_ang + 40) % 360; bool any = false; foreach (var c in _cells) if (c.Kind == K2.Tab && c.T.Loading) { any = true; Invalidate(Ico(c)); } if (!any) _spin.Stop(); }; _tip = new TabTip(w); AllowDrop = true; }
+        public TabBar(BrowserForm w) { _w = w; _spin.Tick += (s, e) => { _ang = (_ang + 40) % 360; bool any = false; foreach (var c in _cells) if (c.Kind == K2.Tab && c.T.Loading) { any = true; Invalidate(Rectangle.Inflate(Line(c), 1, 1)); } if (!any) _spin.Stop(); }; _tip = new TabTip(w); AllowDrop = true; }
         protected override void Dispose(bool d) { if (d) { _spin.Dispose(); _tip.Dispose(); } base.Dispose(d); }
 
         // ── 자리 잡기 ──
@@ -59,12 +59,15 @@ namespace ConNet
 
         // ── 그리기 ──
         Rectangle Ico(Cell c) { int s = D(16); if (c.T.Pinned || Narrow) return new Rectangle(c.R.X + (c.R.Width - s) / 2, S.Claude && Narrow ? c.R.Y + D(9) : c.R.Y + (c.R.Height - s) / 2, s, s); return new Rectangle(c.R.X + D(10), c.R.Y + (c.R.Height - s) / 2, s, s); }
+        /// <summary>여는 중 표시가 지나는 자리 (아이콘 바로 아래). 그리기와 다시 그릴 자리가 같은 값을 씀</summary>
+        Rectangle Line(Cell c) { var r = Ico(c); return new Rectangle(r.X, r.Bottom + D(1), r.Width, D(2)); }
+        Rectangle _dirty; public int Lines, Wide; public bool Spinning => _spin.Enabled;   // 시험: 표시만 다시 그린 횟수, 그보다 넓게 그린 횟수
         Rectangle CloseR(Cell c) { if (c.T.Pinned || Narrow) return Rectangle.Empty; int s = D(20); return new Rectangle(c.R.Right - s - D(6), c.R.Y + (c.R.Height - s) / 2, s, s); }
         Rectangle SndR(Cell c) { if (!(c.T.Audible || c.T.Muted)) return Rectangle.Empty; int s = D(20); if (c.T.Pinned || Narrow) return new Rectangle(c.R.Right - D(15), c.R.Y + D(2), D(14), D(14)); return new Rectangle(CloseR(c).X - s, c.R.Y + (c.R.Height - s) / 2, s, s); }
         bool ShowClose(Cell c) => c.T == _w.Cur || c == _hot || c.R.Width > D(120);
         protected override void OnPaint(PaintEventArgs e)
         {
-            var g = e.Graphics; var s = S; g.Clear(_w.Private ? Skin.Mix(s.Window, Color.FromArgb(110, 70, 170), s.Dark ? 0.22 : 0.16) : s.Window); G.Hq(g); bool v = Vertical; if (v && !s.Claude) { using (var pen = new Pen(s.Line)) { int x = _w.TabsPos == "left" ? Width - 1 : 0; g.DrawLine(pen, x, 0, x, Height); } }
+            _dirty = e.ClipRectangle; var g = e.Graphics; var s = S; g.Clear(_w.Private ? Skin.Mix(s.Window, Color.FromArgb(110, 70, 170), s.Dark ? 0.22 : 0.16) : s.Window); G.Hq(g); bool v = Vertical; if (v && !s.Claude) { using (var pen = new Pen(s.Line)) { int x = _w.TabsPos == "left" ? Width - 1 : 0; g.DrawLine(pen, x, 0, x, Height); } }
             int line = _w.TabsPos == "left" ? Width - D(8) : D(8); if (v && s.Claude) using (var pen = new Pen(s.Line)) g.DrawLine(pen, line, 0, line, Height);   // 공책의 여백 선
             if (!v && !_w.FullView) g.SetClip(new Rectangle(0, 0, Width - _w.CapW * 3 - D(4), Height)); foreach (var c in _cells) { if (c.R.Bottom < 0 || c.R.Top > Height || c.R.Right < 0 || c.R.Left > Width || c.T == _w.Cur) continue; Draw(g, c); } var cur = _cells.FirstOrDefault(c => c.T != null && c.T == _w.Cur); if (cur != null) Draw(g, cur); g.ResetClip();
             if (_dragging && _dropAt >= 0) { var l = _cells.Where(c => c.Kind == K2.Tab).ToList(); var a = _dropAt < l.Count ? l[_dropAt].R : l.Count > 0 ? (v ? new Rectangle(l[l.Count - 1].R.X, l[l.Count - 1].R.Bottom, l[l.Count - 1].R.Width, 1) : new Rectangle(l[l.Count - 1].R.Right, l[l.Count - 1].R.Y, 1, l[l.Count - 1].R.Height)) : Rectangle.Empty; G.Fill(g, s.Accent, v ? new RectangleF(a.X, a.Y - D(2), a.Width, D(3)) : new RectangleF(a.X - D(1), a.Y + D(4), D(3), a.Height - D(8)), D(1.5)); }
@@ -86,7 +89,7 @@ namespace ConNet
             else if (pair) { }
             if (t0.Group != null && !v) G.Fill(g, t0.Group.Color, new RectangleF(c.R.X + D(8), Height - D(2), c.R.Width - D(16), D(2)), D(1)); if (t0.Group != null && v && !Narrow) G.Fill(g, t0.Group.Color, new RectangleF(D(9), c.R.Y, D(2), c.R.Height), D(1));
             if (t0.Box.Length > 0) { var b = t0.Profile.BoxOf(t0.Box); if (b != null) G.Fill(g, b.Color, v ? new RectangleF(c.R.X + D(2), c.R.Y + D(8), D(3), c.R.Height - D(16)) : new RectangleF(c.R.X + D(10), c.R.Y + D(1), c.R.Width - D(20), D(3)), D(1.5)); }
-            var ir = Ico(c); bool dim = t0.State == TabState.Off || t0.State == TabState.Asleep; if (t0.Loading) { if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, true); else G.Icon(g, Glyph(t0), 14 * K, ir, s.Sub); float w = ir.Width, k = _ang / 360f, a = Math.Max(0, k * 1.3f - .3f), b1 = Math.Min(1, k * 1.3f); G.Fill(g, on && s.Claude ? s.OnAccent : s.Accent, new RectangleF(ir.X + w * a, ir.Bottom + D(1), w * (b1 - a), D(2)), 0); }
+            var ir = Ico(c); bool dim = t0.State == TabState.Off || t0.State == TabState.Asleep; if (t0.Loading) { if (!_spin.Enabled) _spin.Start(); var ln = Line(c); if (_dirty.IntersectsWith(ln)) { if (_dirty.Width <= ln.Width + D(4)) Lines++; else Wide++; } if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, true); else G.Icon(g, Glyph(t0), 14 * K, ir, s.Sub); float w = ln.Width, k = _ang / 360f, a = Math.Max(0, k * 1.3f - .3f), b1 = Math.Min(1, k * 1.3f); G.Fill(g, on && s.Claude ? s.OnAccent : s.Accent, new RectangleF(ln.X + w * a, ln.Y, w * (b1 - a), ln.Height), 0); }
             else if (t0.Notice != null && t0.Notice.Danger) G.Icon(g, Ic.Warn, 14 * K, ir, on ? fgc : s.Danger); else if (t0.Icon != null) DrawIcon(g, t0.Icon, ir, dim && !on); else G.Icon(g, Glyph(t0), 14 * K, ir, on ? fgc : s.Sub);
             if (dim && !on && !Narrow && !t0.Pinned && t0.State == TabState.Asleep) G.Icon(g, Ic.Sleep, 8 * K, new Rectangle(ir.Right - D(5), ir.Bottom - D(6), D(10), D(10)), s.Accent2);
             if (Narrow && s.Claude) G.Text(g, t0.BarTitle, F(10), new Rectangle(c.R.X + D(2), ir.Bottom + D(4), c.R.Width - D(4), D(16)), fgc, G.Mid); if (t0.Audible || t0.Muted) { var sr = SndR(c); if (hot && _hotPart == 2) G.Fill(g, Skin.Mix(bg, fgc, 0.12), sr, D(4)); G.Icon(g, t0.Muted ? Ic.Mute : Ic.Sound, (t0.Pinned || Narrow ? 9 : 12) * K, sr, t0.Muted ? s.Danger : fgc); }

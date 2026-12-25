@@ -30,12 +30,12 @@ namespace ConNet
     public sealed class WebPane : Panel
     {
         [DllImport("dcomp.dll")] static extern int DCompositionCreateDevice2(IntPtr r, ref Guid iid, out IDCompositionDevice d);
-        [DllImport("user32.dll")] static extern IntPtr SetCursor(IntPtr c); [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref Point p); [DllImport("user32.dll")] static extern IntPtr GetMessageExtraInfo();
+        [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref Point p); [DllImport("user32.dll")] static extern IntPtr GetMessageExtraInfo();
         [DllImport("user32.dll")] static extern bool TrackMouseEvent(ref TME t); [StructLayout(LayoutKind.Sequential)] struct TME { public int cb; public int fl; public IntPtr h; public int time; }
-        static IDCompositionDevice _dev; static bool _bad; IDCompositionTarget _target; IDCompositionVisual _root, _web; readonly Tab _t; CoreWebView2CompositionController _c; bool _track; public readonly Hands Hands;
+        static IDCompositionDevice _dev; static bool _bad; IDCompositionTarget _target; IDCompositionVisual _root, _web; readonly Tab _t; CoreWebView2CompositionController _c; bool _track; public readonly Hands Hands; public readonly PagePointer Pointer; public IntPtr Engine { get { try { return _c?.Cursor ?? IntPtr.Zero; } catch { return IntPtr.Zero; } } }
         /// <summary>새 방식을 쓸 수 있는가. 안 되면 예전 방식(엔진 창을 그대로 얹음)</summary>
         public static bool Visual { get { if (_bad || Opts.Str("engine.host") == "window") return false; if (_dev != null) return true; try { var g = typeof(IDCompositionDevice).GUID; int r = DCompositionCreateDevice2(IntPtr.Zero, ref g, out _dev); if (r != 0 || _dev == null) { Kit.Log("화면 합성 장치 0x" + r.ToString("X")); _bad = true; } } catch (Exception ex) { Kit.Log("화면 합성: " + ex.Message); _bad = true; } return !_bad; } }
-        public WebPane(Tab t) { _t = t; BackColor = Skin.Cur.Dark ? Skin.Cur.Surface : Color.White; SetStyle(ControlStyles.Selectable, false); SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true); Hands = new Hands(this, t); }
+        public WebPane(Tab t) { _t = t; BackColor = Skin.Cur.Dark ? Skin.Cur.Surface : Color.White; SetStyle(ControlStyles.Selectable, false); SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true); Hands = new Hands(this, t); Pointer = new PagePointer(this, t); }
         public bool Composed => _c != null; public float K => Dpi.Of(this);
         public static async System.Threading.Tasks.Task<CoreWebView2Controller> Make(Control c, CoreWebView2ControllerOptions o)
         {
@@ -45,7 +45,7 @@ namespace ConNet
         /// <summary>엔진의 화면을 이 칸에 끼움</summary>
         public void Attach(CoreWebView2Controller c)
         {
-            _c = c as CoreWebView2CompositionController; if (_c == null) return; if (_target == null) { _dev.CreateTargetForHwnd(Handle, false, out _target); _dev.CreateVisual(out _root); _dev.CreateVisual(out _web); _root.AddVisual(_web, true, null); _target.SetRoot(_root); } _c.RootVisualTarget = _web; Place(0, 0, 1); AllowDrop = true; var me = _c; _c.CursorChanged += (s, e) => { try { if (_c == me && !Hands.Mine && ClientRectangle.Contains(PointToClient(Cursor.Position))) SetCursor(me.Cursor); } catch { } };
+            _c = c as CoreWebView2CompositionController; if (_c == null) return; if (_target == null) { _dev.CreateTargetForHwnd(Handle, false, out _target); _dev.CreateVisual(out _root); _dev.CreateVisual(out _web); _root.AddVisual(_web, true, null); _target.SetRoot(_root); } _c.RootVisualTarget = _web; Place(0, 0, 1); AllowDrop = true; var me = _c; Pointer.Reset(); _c.CursorChanged += (s, e) => { try { if (_c == me) Pointer.Changed(); } catch { } };
         }
         IDropPage _drop; IDropPage Dropper { get { if (_drop != null || _c == null) return _drop; try { var o = typeof(CoreWebView2CompositionController).GetProperty("_nativeICoreWebView2CompositionController", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(_c); _drop = (IDropPage)o; } catch (Exception ex) { Kit.Log("끌어다 놓기: " + ex.Message); AllowDrop = false; } return _drop; } }
         void DragDo(DragEventArgs e, int what) { if (_t.TakesDrop) { e.Effect = e.AllowedEffect & DragDropEffects.Copy; if (e.Effect == 0) e.Effect = e.AllowedEffect & DragDropEffects.Link; Bridge.Push(_t, "over", what < 2); if (what == 2) _ = _t.DropHere(e.Data); return; } var d = Dropper; if (d == null) return; var p = PointToClient(new Point(e.X, e.Y)); uint fx = (uint)e.AllowedEffect; try { var data = e.Data as System.Runtime.InteropServices.ComTypes.IDataObject; if (what == 0) d.DragEnter(data, (uint)e.KeyState, p, ref fx); else if (what == 1) d.DragOver((uint)e.KeyState, p, ref fx); else d.Drop(data, (uint)e.KeyState, p, ref fx); e.Effect = (DragDropEffects)fx; } catch (Exception ex) { Kit.Log("끌어다 놓기: " + ex.Message); e.Effect = DragDropEffects.None; } }
@@ -66,15 +66,15 @@ namespace ConNet
         {
             int id = m.Msg; if (id == 0x0003 || id == 0x0047) { base.WndProc(ref m); try { _t.C?.NotifyParentWindowPositionChanged(); } catch { } return; } if (id == 0x84 && _t.Floating && !_t.Float.Site) { m.Result = (IntPtr)(-1); return; } if (_c == null) { base.WndProc(ref m); return; }
             if (id == 0x245 || id == 0x246 || id == 0x247 || id == 0x24C) { uint pid = (uint)((long)m.WParam & 0xFFFF); if (Read(pid, out var i)) { Hands.Pointer(id, i); m.Result = IntPtr.Zero; return; } }
-            if (id == 0x20 && ((long)m.LParam & 0xFFFF) == 1) { if (!Hands.Mine) try { SetCursor(_c.Cursor); } catch { } m.Result = (IntPtr)1; return; }
+            if (id == 0x20 && ((long)m.LParam & 0xFFFF) == 1) { Pointer.Show(); m.Result = (IntPtr)1; return; }
             if (id >= 0x200 && id <= 0x20E)
             {
                 if ((GetMessageExtraInfo().ToInt64() & 0xFFFFFF00) == 0xFF515700) { m.Result = IntPtr.Zero; return; }   // 손가락이 만들어 낸 마우스 소식 (이미 포인터로 넘김)
                 int w = (int)((long)m.WParam & 0xFFFF), hi = (short)(((long)m.WParam >> 16) & 0xFFFF); bool wheel = id == 0x20A || id == 0x20E; var p = L(m.LParam); if (wheel) ScreenToClient(Handle, ref p); if (id != 0x200) { _t.Win?.Used(false); Hands.LastTouch = false; }
-                bool down = id == 0x201 || id == 0x203 || id == 0x204 || id == 0x206 || id == 0x207 || id == 0x209 || id == 0x20B || id == 0x20D; if (down) { Capture = true; _t.Focus(); } if (id == 0x200 && !_track) { _track = true; var t = new TME { cb = Marshal.SizeOf(typeof(TME)), fl = 2, h = Handle }; TrackMouseEvent(ref t); }
-                Send((CoreWebView2MouseEventKind)id, w, wheel || id >= 0x20B && id <= 0x20D ? unchecked((uint)hi) : 0, p); if ((id == 0x202 || id == 0x205 || id == 0x208 || id == 0x20C) && (w & 0x73) == 0) Capture = false; m.Result = id >= 0x20B && id <= 0x20D ? (IntPtr)1 : IntPtr.Zero; return;
+                bool down = id == 0x201 || id == 0x203 || id == 0x204 || id == 0x206 || id == 0x207 || id == 0x209 || id == 0x20B || id == 0x20D; if (down) { Capture = true; _t.Focus(); } if (id == 0x200 && !_track && !PagePointer.Fake) { _track = true; var t = new TME { cb = Marshal.SizeOf(typeof(TME)), fl = 2, h = Handle }; TrackMouseEvent(ref t); }
+                Send((CoreWebView2MouseEventKind)id, w, wheel || id >= 0x20B && id <= 0x20D ? unchecked((uint)hi) : 0, p); if (id == 0x200) Pointer.Moved(p); if ((id == 0x202 || id == 0x205 || id == 0x208 || id == 0x20C) && (w & 0x73) == 0) Capture = false; m.Result = id >= 0x20B && id <= 0x20D ? (IntPtr)1 : IntPtr.Zero; return;
             }
-            if (id == 0x2A3) { _track = false; Send(CoreWebView2MouseEventKind.Leave, 0, 0, Point.Empty); return; } base.WndProc(ref m);
+            if (id == 0x2A3) { if (PagePointer.Fake) return; _track = false; Send(CoreWebView2MouseEventKind.Leave, 0, 0, Point.Empty); return; } base.WndProc(ref m);
         }
 
         // ── 포인터(손가락 · 펜)를 페이지에 넘기기 ──
