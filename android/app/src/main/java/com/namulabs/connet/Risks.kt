@@ -2,6 +2,7 @@
 // 이 기기의 앱 자료(risks.json)에만 있고 백업되지 않음. 규칙과 시험 자료는 PC 판 Risks.cs 와 같음 (tests/risks.tsv)
 package com.namulabs.connet
 
+import androidx.compose.ui.graphics.toArgb
 import android.net.http.SslCertificate
 import android.net.http.SslError
 import androidx.compose.foundation.layout.*
@@ -95,6 +96,17 @@ fun Tab.riskPage(u: String, b: Risks.Companion.Bad) {
 }
 /** 암호화 없는 주소: 'https 를 해 보았고 안 되는 곳' 이면서 먼저 시도 설정이거나 허용한 곳 */
 fun Tab.plain(u: String, https: String) = Urls.host(u) in Browser.plainOk && (https == "try" || judge(Risks.keyOf(u), "", "http") == "ok")
+/** 영구적으로 신뢰한 주소로 열렸는가. 이번만 연 것과 개인 · 임시 탭의 것은 아님 (Tab.trusted 는 다른 뜻: 막지 않는 페이지) */
+val Tab.riskKept get() = unsafe != null && unsafe !== once && !hidden && aim.isEmpty()
+/** 주소 옆에 표시를 보일 때인가 (가려는 주소를 보여 주는 동안에는 앞 페이지의 표시를 거둠) */
+val Tab.riskMark get() = unsafe != null && aim.isEmpty()
+/** 신뢰하는 사이트의 주황: 어느 테마에서든 막대 위에서 읽히게 밝기를 맞춤 */
+val com.namulabs.theme.Look.trust: androidx.compose.ui.graphics.Color get() {
+    fun orange(l: Double): Int { val q = (1 - kotlin.math.abs(2 * l - 1)) * .95; val x = q * 26 / 60; val m = l - q / 2
+        fun c(v: Double) = Math.round((v + m) * 255).toInt().coerceIn(0, 255)
+        return c(q) shl 16 or (c(x) shl 8) or c(0.0) }
+    val on = listOf(surface, surface2, window).map { it.toArgb() and 0xFFFFFF }; var l = if (dark) .62 else .46; while (l > .1 && l < .95) { val c = orange(l); if (on.all { com.namulabs.theme.Clr.contrast(c, it) >= 4.5 }) return androidx.compose.ui.graphics.Color(0xFF000000.toInt() or c); l += if (dark) .01 else -.01 }; return text
+}
 fun Tab.warnAgain() { val r = unsafe ?: return; if (once?.key == r.key) once = null; allowed.drop(listOf(r.key)); unsafe = null; Risks.seen[r.key]?.let { riskPage(url, it) } ?: load(url) }
 
 @Composable
@@ -102,13 +114,13 @@ fun RisksPage() {
     val l = LocalLook.current; var q by remember { mutableStateOf("") }; val sel = remember { mutableStateListOf<String>() }; val s = Risks.kept; val v = s.ver
     val list = remember(v, q) { s.all.filter { q.isBlank() || it.shown.contains(q.trim(), true) || it.key.contains(q.trim(), true) } }; val picked = list.filter { it.key in sel }
     fun del(l: List<Risk>) { val g = s.drop(l.map { it.key }); sel.clear(); Browser.push(T("${g.size}곳을 지웠습니다. 다음에 열 때 다시 경고합니다", "Removed ${g.size}. You'll be warned again next time")) { s.restore(g) } }
-    Frame(T("보안 위험을 허용한 사이트", "Sites allowed despite a risk"), q, { q = it }, T("사이트 찾기", "Find a site"), {
-        if (list.isNotEmpty() && q.isBlank()) IconBtn(Icons.Outlined.DeleteSweep, T("모두 지우기", "Delete all")) { Ui.ask(Ask.Yes(null, T("허용한 사이트를 모두 지울까요?", "Remove all allowed sites?"), T("다음에 열 때 다시 경고합니다.", "You will be warned again next time."), T("모두 지우기", "Delete all"), true) { if (it) del(s.all) }) }
+    Frame(T("신뢰하는 사이트 목록", "Trusted sites"), q, { q = it }, T("사이트 찾기", "Find a site"), {
+        if (list.isNotEmpty() && q.isBlank()) IconBtn(Icons.Outlined.DeleteSweep, T("모두 지우기", "Delete all")) { Ui.ask(Ask.Yes(null, T("신뢰하는 사이트를 모두 지울까요?", "Remove all trusted sites?"), T("다음에 열 때 다시 경고합니다.", "You will be warned again next time."), T("모두 지우기", "Delete all"), true) { if (it) del(s.all) }) }
     }) {
-        item { Sub(T("경고 화면에서 ‘이 페이지에서 보안 위험 띄우지 않기’ 를 고른 주소입니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.", "Addresses where you chose \"Don't warn about this page again\". It covers only the certificate and problem of that moment; you are warned again when they change."), Modifier.padding(12.dp)) }
+        item { Sub(T("경고 화면에서 ‘이 사이트를 영구적으로 신뢰함’ 을 고른 주소입니다. 확인된 사이트라는 뜻은 아닙니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.", "Addresses where you chose \"Always trust this site\". It does not mean the site was verified. It covers only the certificate and problem of that moment; you are warned again when they change."), Modifier.padding(12.dp)) }
         if (picked.isNotEmpty()) item("sel") { FlowRow(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), Arrangement.spacedBy(7.dp), Arrangement.spacedBy(7.dp)) { Chip(T("${picked.size}개 지우기", "Delete ${picked.size}"), Icons.Outlined.DeleteOutline) { del(picked) }; Chip(T("고르기 풀기", "Clear selection"), Icons.Outlined.Close) { sel.clear() } } }
-        if (list.isEmpty()) item { NowEmpty(if (q.isNotBlank()) T("찾는 것이 없습니다.", "Nothing found.") else T("허용한 사이트가 없습니다.", "No sites allowed.")) }
-        items(list, key = { it.key }) { r -> val y = r.key in sel; Row1(r.shown, Risks.say(r.kind) + "\n" + Risks.day(r.time) + (if (r.http) "" else "  ·  " + T("지문 ", "Fingerprint ") + Risks.short(r.print)), lead = { if (y) Icon(Icons.Outlined.CheckCircle, T("골랐음", "Selected"), Modifier.size(22.dp), tint = l.accent) else SiteIcon(r.host, null, 22.dp) }, end = { IconBtn(Icons.Outlined.Delete, T("지우고 다시 경고하기", "Remove and warn again") + ": " + r.shown, size = 42.dp, tint = l.sub) { del(listOf(r)) } }) { if (!sel.remove(r.key)) sel.add(r.key) } }
+        if (list.isEmpty()) item { NowEmpty(if (q.isNotBlank()) T("찾는 것이 없습니다.", "Nothing found.") else T("신뢰하는 사이트가 없습니다.", "No trusted sites.")) }
+        items(list, key = { it.key }) { r -> val y = r.key in sel; Row1(r.shown, Risks.say(r.kind) + "\n" + Risks.day(r.time) + (if (r.http) "" else "  ·  " + T("지문 ", "Fingerprint ") + Risks.short(r.print)), lead = { if (y) Icon(Icons.Outlined.CheckCircle, T("골랐음", "Selected"), Modifier.size(22.dp), tint = l.accent) else Icon(Icons.Outlined.Person, T("신뢰하는 사이트", "Trusted site"), Modifier.size(22.dp), tint = l.trust) }, end = { IconBtn(Icons.Outlined.Delete, T("지우고 다시 경고하기", "Remove and warn again") + ": " + r.shown, size = 42.dp, tint = l.sub) { del(listOf(r)) } }) { if (!sel.remove(r.key)) sel.add(r.key) } }
         item("note") { Sub(T("이 기기에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 개인 탭과 임시 탭에서 고른 것은 여기에 남지 않습니다.", "Kept on this device only. Clearing cookies and site data removes them too, and choices made in private or temporary tabs are never listed here."), Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) }
     }
 }

@@ -57,7 +57,7 @@ def fresh(**o):
     sh('am force-stop ' + PK); d = dict([('firstrun.done', True), ('style', 'connet'), ('style.picked', True), ('dev.reqlog', True), ('dl.ask', False), ('lists.auto', False), ('lang', 'ko')]); d.update({k.replace('_', '.'): v for k, v in o.items()})
     if 'not debuggable' in sh('run-as %s ls 2>&1' % PK):      # 줄인 시험판: 파일을 만질 수 없어 모두 지우고 문으로 설정
         sh('pm clear ' + PK); sh('pm grant %s android.permission.POST_NOTIFICATIONS' % PK); start(); wait(lambda: 'rules' in st() and not st()['lists'], 120, 'rules'); door('set', '\n'.join('%s=%s' % (k, str(v).lower() if isinstance(v, bool) else v) for k, v in d.items())); time.sleep(1.5); return
-    have = 'filters.bin' in sh('run-as %s ls files/lists' % PK); sh('run-as %s sh -c "cd /data/data/%s; mkdir -p files; rm -rf files/session.json files/state files/pics files/history.db* files/sites.json files/downloads.json files/bookmarks.json app_webview/Default/Cookies* cache/*"' % (PK, PK))
+    have = 'filters.bin' in sh('run-as %s ls files/lists' % PK); sh('run-as %s sh -c "cd /data/data/%s; mkdir -p files; rm -rf files/session.json files/risks.json files/state files/pics files/history.db* files/sites.json files/downloads.json files/bookmarks.json app_webview/Default/Cookies* cache/*"' % (PK, PK))
     open(os.path.join(OUT, 'opts.json'), 'w').write(json.dumps(d)); adb('push', os.path.join(OUT, 'opts.json'), '/data/local/tmp/opts.json'); sh('run-as %s cp /data/local/tmp/opts.json files/opts.json' % PK)
     start(); wait(lambda: st()['cur'] >= 0, 25, 'start'); wait(lambda: st().get('rules') and not st()['lists'], 90 if not have else 20, 'rules'); time.sleep(1)
 

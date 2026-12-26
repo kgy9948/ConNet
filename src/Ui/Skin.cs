@@ -18,7 +18,11 @@ namespace ConNet
         public static Skin Cur = Simple(false);
         public static event Action Changed;
         public string Id = "light"; public bool Dark, Claude, Gradient; public int Radius = 8; public float FontScale = 1f; public string Density = "normal";
-        public Color Window, Surface, Surface2, Line, Ctl, Text, Sub, Accent, OnAccent, Accent2, Good, Warn, Danger, Marker;
+        public Color Window, Surface, Surface2, Line, Ctl, Text, Sub, Accent, OnAccent, Accent2, Good, Warn, Danger, Marker; Color _trust;
+        /// <summary>신뢰하는 사이트의 주황. 어느 테마에서든 주소 칸 위에서 읽히도록 (대비 4.6 이상) 밝기를 맞춤</summary>
+        public Color Trust { get { if (_trust.A != 0) return _trust; for (double l = Dark ? .62 : .46; l > .1 && l < .95; l += Dark ? .01 : -.01) { var c = Orange(l); if (Ratio(c, Surface) >= 4.6 && Ratio(c, Hover) >= 4.5) return _trust = c; } return _trust = Text; } }
+        static Color Orange(double l) { double q = (1 - Math.Abs(2 * l - 1)) * .95, x = q * 26 / 60, m = l - q / 2; return Color.FromArgb(255, (int)Math.Round((q + m) * 255), (int)Math.Round((x + m) * 255), (int)Math.Round(m * 255)); }
+        public static double Ratio(Color a, Color b) { double L(Color c) { double F(int v) { double s = v / 255.0; return s <= .03928 ? s / 12.92 : Math.Pow((s + .055) / 1.055, 2.4); } return .2126 * F(c.R) + .7152 * F(c.G) + .0722 * F(c.B); } double x = L(a), y = L(b); return (Math.Max(x, y) + .05) / (Math.Min(x, y) + .05); }
         public Color Hover => Mix(Surface, Text, Dark ? 0.10 : 0.06); public Color HoverW => Mix(Window, Text, Dark ? 0.09 : 0.06); public Color Press => Mix(Surface, Text, 0.14);
 
         public static readonly Color Brand = Hex("#1F5BD8");
@@ -54,7 +58,7 @@ namespace ConNet
         public static void SystemChanged() { if (Opts.Str("theme") == "auto" && Kit.SystemDark != _sysDark) Load(); }
         public int RowH => Density == "compact" ? 26 : Density == "roomy" ? 40 : 32;
         /// <summary>내부 페이지에 넘기는 CSS 변수</summary>
-        public Dictionary<string, object> Css() => MiniJson.O("id", Id, "dark", Dark, "claude", Claude, "gradient", Gradient, "radius", Radius, "density", Density, "c", MiniJson.O("window", Hex(Window), "surface", Hex(Surface), "surface2", Hex(Surface2), "line", Hex(Line), "ctl", Hex(Ctl), "text", Hex(Text), "sub", Hex(Sub), "accent", Hex(Accent), "onAccent", Hex(OnAccent), "accent2", Hex(Accent2), "good", Hex(Good), "warn", Hex(Warn), "danger", Hex(Danger), "marker", Hex(Marker)));
+        public Dictionary<string, object> Css() => MiniJson.O("id", Id, "dark", Dark, "claude", Claude, "gradient", Gradient, "radius", Radius, "density", Density, "c", MiniJson.O("window", Hex(Window), "surface", Hex(Surface), "surface2", Hex(Surface2), "line", Hex(Line), "ctl", Hex(Ctl), "text", Hex(Text), "sub", Hex(Sub), "accent", Hex(Accent), "onAccent", Hex(OnAccent), "accent2", Hex(Accent2), "trust", Hex(Trust), "good", Hex(Good), "warn", Hex(Warn), "danger", Hex(Danger), "marker", Hex(Marker)));
     }
 
     public static class Fonts

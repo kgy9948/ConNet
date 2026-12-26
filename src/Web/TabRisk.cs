@@ -1,5 +1,6 @@
 // 탭의 보안 위험: 인증서 문제 · 암호화 없음을 알리고, 그래도 열기(이 사이트에 있는 동안) 또는 이 주소는 다시 알리지 않기. 열린 뒤에도 주소 칸은 '안전하지 않음'
 using System;
+using System.Drawing;
 using System.Collections.Generic;
 using System.Linq;
 using ConNet.Filter;
@@ -8,6 +9,12 @@ using NowKit;
 
 namespace ConNet
 {
+    /// <summary>위험을 알고 연 페이지의 표시: 이번만 연 것은 빨간 "안전하지 않음", 영구적으로 신뢰한 것은 주황 "신뢰하는 사이트". 자물쇠나 확인 표시는 쓰지 않음 (확인된 사이트가 아니므로)</summary>
+    public sealed class RiskMark
+    {
+        public const string Yes = "신뢰하는 사이트", No = "안전하지 않음"; public readonly bool Trusted; public readonly string Hint; public string Text => I18n.T(Trusted ? Yes : No); public string Icon => Trusted ? Ic.Person : Ic.Warn; public Color Color => Trusted ? Skin.Cur.Trust : Skin.Cur.Danger;
+        public RiskMark(bool trusted, string hint) { Trusted = trusted; Hint = hint; }
+    }
     public sealed partial class Tab
     {
         sealed class Bad { public string Key, Print, Kind, Status; public DateTime Open; }
@@ -19,6 +26,8 @@ namespace ConNet
         /// <summary>비공개 · 사라지는 탭은 이 탭을 닫을 때까지만, 파일에 쓰지 않음. 보통 탭에서 허용한 것도 보지 않음</summary>
         public Risks Allowed => Private ? _own ?? (_own = new Risks(null)) : Profile.Risks;
         public bool UnsafeOnce => Unsafe != null && Unsafe == _once; public bool UnsafeKept => Unsafe != null && !Private && Unsafe != _once;
+        /// <summary>주소 칸에 보일 표시. 없으면 null (가려는 주소를 보여 주는 동안에도: 앞 페이지의 표시가 다른 주소 옆에 서지 않게)</summary>
+        public RiskMark Mark => Unsafe == null || Aim.Length > 0 ? null : new RiskMark(UnsafeKept, I18n.F("{0} · {1}", I18n.T(UnsafeKept ? RiskMark.Yes : RiskMark.No), Risks.SayAll(Unsafe.Kind).Replace("\n", " ")) + "\n" + (UnsafeOnce ? I18n.T("이 사이트에 있는 동안만 열어 둠") : I18n.F(Private ? "{0} 부터 띄우지 않음 (이 탭을 닫을 때까지)" : "{0} 부터 신뢰함", J.Time(Unsafe.T).ToString("yyyy-MM-dd HH:mm")) + (UnsafeKept ? "\n" + I18n.T("인증서나 문제가 달라지면 다시 알립니다") : "")));
         string Judge(string key, string print, string kind, out Risk by) { by = _once?.Key == key ? _once : null; if (by != null && Risks.Judge(by, print, kind) == "ok") return "ok"; by = Allowed.Get(key); return Risks.Judge(by, print, kind); }
 
         /// <summary>보이지 않는 엔진(다시 받기)용: 사용자가 이미 허용한 주소 · 인증서 · 문제일 때만</summary>
@@ -73,15 +82,15 @@ namespace ConNet
             else if (!no) t.Add((local ? I18n.T("공유기나 NAS 처럼 내 네트워크에 있는 기기는 스스로 만든 인증서를 써서 이렇게 보이곤 합니다. 내 기기가 맞을 때만 여세요.") : I18n.T("누군가 연결을 가로채고 있을 수 있습니다. 비밀번호나 카드 번호를 넣지 마세요.")) + "\n" + I18n.F("인증서 지문  {0}", NowWeb.Short(x.Print)));
             if (!no) t.Add(sure == null ? KeepText() : I18n.T("위험을 알고 있고, 이 사이트가 맞는지 직접 확인할 수 있을 때만 여세요."));
             var b = new List<(string, Action, bool)> { (I18n.T("돌아가기"), () => Leave(), true) }; void Open(bool keep) { if (keep) Allowed.Allow(x.Key, x.Print, x.Kind, J.Now); else _once = new Risk { Key = x.Key, Print = x.Print, Kind = x.Kind, T = J.Now }; Notice = null; Go(u); }
-            Unsafe = null; if (no) b.Add((I18n.T("다시 시도"), () => { Notice = null; Go(u); }, false)); else if (sure != null) b.Add((I18n.T(sure == true ? "위험을 알고 열고, 다시 띄우지 않기" : "위험을 알고 열기"), () => Open(sure == true), false)); else { void Ask(bool keep) { if (local) Open(keep); else CertNotice(u, status, keep, stay); } b.Add((I18n.T("그래도 열기"), () => Ask(false), false)); b.Add((I18n.T(KeepBtn), () => Ask(true), false)); }
+            Unsafe = null; if (no) b.Add((I18n.T("다시 시도"), () => { Notice = null; Go(u); }, false)); else if (sure != null) b.Add((I18n.T(sure == true ? Private ? "위험을 알고 열고, 다시 띄우지 않기" : "위험을 알고 영구적으로 신뢰함" : "위험을 알고 열기"), () => Open(sure == true), false)); else { void Ask(bool keep) { if (local) Open(keep); else CertNotice(u, status, keep, stay); } b.Add((I18n.T("그래도 열기"), () => Ask(false), false)); b.Add((I18n.T(KeepBtn), () => Ask(true), false)); }
             Notice = new Notice { Kind = "risk", Icon = Ic.Warn, Danger = true, Title = I18n.T(stuck || why != "cert" && why != "kind" ? "이 연결은 안전하지 않습니다" : why == "cert" ? "전에 허용한 인증서와 다릅니다" : "허용한 뒤에 다른 문제가 생겼습니다"), Text = string.Join("\n", t) + "\n(" + status + ")", Buttons = b.ToArray(), Stay = stay }; Offline = false; SetUrl(u); Touch("notice");
         }
-        const string KeepBtn = "이 페이지에서 보안 위험 띄우지 않기";
-        string KeepText() => Private ? I18n.T("비공개 탭이라, 띄우지 않기를 골라도 이 탭을 닫을 때까지만 기억합니다.") : I18n.T("띄우지 않기는 이 주소의 지금 문제에만 적용됩니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.");
+        string KeepBtn => Private ? "이 페이지에서 보안 위험 띄우지 않기" : "이 사이트를 영구적으로 신뢰함";
+        string KeepText() => Private ? I18n.T("비공개 탭이라, 띄우지 않기를 골라도 이 탭을 닫을 때까지만 기억합니다.") : I18n.T("영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.");
         void HttpNotice(string u)
         {
             string h = Urls.Host(u), key = Risks.KeyOf(u); void Open(bool keep) { if (keep) Allowed.Allow(key, "", "http", J.Now); else _once = new Risk { Key = key, Kind = "http", T = J.Now }; Notice = null; _ours = u; W?.Navigate(u); }
-            Unsafe = null; Loading = false; Notice = new Notice { Kind = "https", Icon = Ic.Unlock, Danger = true, Title = I18n.F("{0} 은(는) 암호화 연결을 지원하지 않습니다", h), Text = I18n.T("http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요.") + "\n" + (Private ? KeepText() : I18n.T("띄우지 않기는 이 주소에만 적용됩니다.")), Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("그래도 열기"), () => Open(false), false), (I18n.T(KeepBtn), () => Open(true), false) } }; Touch("notice");
+            Unsafe = null; Loading = false; Notice = new Notice { Kind = "https", Icon = Ic.Unlock, Danger = true, Title = I18n.F("{0} 은(는) 암호화 연결을 지원하지 않습니다", h), Text = I18n.T("http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요.") + "\n" + (Private ? KeepText() : I18n.T("영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다.")), Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("그래도 열기"), () => Open(false), false), (I18n.T(KeepBtn), () => Open(true), false) } }; Touch("notice");
         }
 
         /// <summary>주소 칸의 '다시 경고하기'</summary>

@@ -118,7 +118,7 @@ private fun start(uptime: Long) = uptime + (System.nanoTime() / 1_000_000 - andr
 
 @Composable
 private fun HostText(t: Tab, m: Modifier, size: Int = 15, center: Boolean = true) {
-    if (t.unsafe != null) Column(m, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) { Text(T("안전하지 않음", "Not secure"), color = LocalLook.current.danger, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); HostLine(t, Modifier, 14, center) } else HostLine(t, m, size, center)
+    if (t.riskMark) Column(m, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) { Text(if (t.riskKept) T("신뢰하는 사이트", "Trusted site") else T("안전하지 않음", "Not secure"), color = LocalLook.current.let { if (t.riskKept) it.trust else it.danger }, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); HostLine(t, Modifier, 14, center) } else HostLine(t, m, size, center)
 }
 @Composable
 private fun HostLine(t: Tab, m: Modifier, size: Int, center: Boolean) {
@@ -128,8 +128,8 @@ private fun HostLine(t: Tab, m: Modifier, size: Int, center: Boolean) {
         Text(buildAnnotatedString { withStyle(SpanStyle(color = l.sub)) { append(s.substring(0, i)) }; withStyle(SpanStyle(color = l.text)) { append(s.substring(i)) } }, style = st, maxLines = 1, softWrap = false, modifier = Modifier.semantics { contentDescription = T("주소: ", "Address: ") + shown }) }
 }
 @Composable
-private fun LockIcon(t: Tab, m: Modifier = Modifier) { val l = LocalLook.current; val u = t.addr; val bad = t.aim.isEmpty() && t.error?.kind in setOf("ssl", "danger", "http") || t.unsafe != null || u.startsWith("http://"); val off = !t.cfg.on
-    IconBtn(if (t.start) Icons.Outlined.Search else if (bad) Icons.Outlined.NoEncryption else if (off) Icons.Outlined.RemoveModerator else Icons.Outlined.Shield, if (t.unsafe != null || t.error?.kind == "ssl") T("안전하지 않음. 사이트 정보", "Not secure. Site info") else if (bad) T("암호화되지 않은 연결. 사이트 정보", "Not encrypted. Site info") else T("사이트 정보 · 막은 것 ${t.blocked}개", "Site info, ${t.blocked} blocked"), m, size = 44.dp, tint = if (bad) l.danger else l.sub) { if (t.start) Ui.openInput() else Ui.sheet = "site" } }
+private fun LockIcon(t: Tab, m: Modifier = Modifier) { val l = LocalLook.current; val u = t.addr; val bad = t.aim.isEmpty() && t.error?.kind in setOf("ssl", "danger", "http") || t.riskMark || u.startsWith("http://"); val tr = t.riskKept; val off = !t.cfg.on
+    IconBtn(if (t.start) Icons.Outlined.Search else if (tr) Icons.Outlined.Person else if (bad) Icons.Outlined.NoEncryption else if (off) Icons.Outlined.RemoveModerator else Icons.Outlined.Shield, if (tr) T("신뢰하는 사이트. 사이트 정보", "Trusted site. Site info") else if (t.riskMark || t.error?.kind == "ssl") T("안전하지 않음. 사이트 정보", "Not secure. Site info") else if (bad) T("암호화되지 않은 연결. 사이트 정보", "Not encrypted. Site info") else T("사이트 정보 · 막은 것 ${t.blocked}개", "Site info, ${t.blocked} blocked"), m, size = 44.dp, tint = if (tr) l.trust else if (bad) l.danger else l.sub) { if (t.start) Ui.openInput() else Ui.sheet = "site" } }
 
 /** ConNet 방식: 지금 탭의 자리가 곧 주소이고, 양옆에 이웃한 탭 */
 @Composable

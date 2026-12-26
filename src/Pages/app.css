@@ -176,3 +176,4 @@ body.side main{padding:10px 12px 20px}body.over main{outline:2px dashed var(--ac
 .spot{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r)}
 main:focus-visible{outline:none}
 .bar select{min-width:0;max-width:100%}main .code,main textarea{max-width:100%}
+.trust{color:var(--trust);font-weight:600}

@@ -1,4 +1,18 @@
 # 바뀐 점
+## 0.9.16 (2026-12-26)
+- 보안 경고 화면에서 **이 사이트를 영구적으로 신뢰함**을 고르면 주소 칸에 빨간 "안전하지 않음" 대신 주황색 **신뢰하는 사이트**가 보입니다. 0.9.11 부터 허용해 둔 사이트도 그대로 신뢰하는 사이트로 보입니다
+- 그 주소 · 그때의 인증서 · 그때의 문제에만 해당합니다. 달라지면 다시 경고하고, "그래도 열기" 로 이번만 연 곳과 비공개 창 · 개인 탭은 전처럼 빨간색입니다
+- PC: 표시에 마우스를 올리면 무엇을 언제부터 신뢰했는지 나옵니다. 누르면 전처럼 **다시 경고하기**로 되돌립니다
+- 허용한 사이트 목록의 이름이 **신뢰하는 사이트 목록**으로 바뀌었습니다
+- PC: 인증서 경고가 조금 더 빨리 나옵니다
+
+---
+- When you choose **Always trust this site** on a security warning, the address field shows an orange **Trusted site** instead of the red "Not secure". Sites you allowed since 0.9.11 count as trusted too
+- It covers only that address, that certificate and that problem. You are warned again when something changes. Sites opened just once with "Open anyway", and private windows and tabs, stay red as before
+- PC: point at the sign to see what you trusted and since when. Click it to get **Warn me again** as before
+- The list of allowed sites is now called **Trusted sites**
+- PC: certificate warnings appear a little sooner
+
 ## 0.9.15 (2026-12-25)
 - PC: Edge 의 설정 같은 엔진 화면이 더는 보이지 않습니다. edge:// 나 chrome:// 주소를 치거나 옛 탭에 남아 있으면 ConNet 의 같은 화면으로 가고, ConNet 에 없는 것은 대신 무엇을 쓰면 되는지 알려 줍니다. 우리 화면의 주소는 connet:// 로 보이며 옛 주소도 그대로 됩니다. 웹 페이지가 스스로 이 화면들을 열 수는 없습니다
 - PC: 창을 최대화하거나 최소화했다가 되돌릴 때마다 창이 조금씩 길어지던 것을 고쳤습니다. 최대화한 채 최소화하고 꺼도 다음에 최대화로 열립니다

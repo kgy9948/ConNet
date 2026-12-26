@@ -1774,8 +1774,6 @@ CSV 로 저장	Save as CSV
 인증서 지문  {0}	Certificate fingerprint  {0}
 위험을 알고 있고, 이 사이트가 맞는지 직접 확인할 수 있을 때만 여세요.	Continue only if you understand the risk and can verify this site yourself.
 비공개 탭이라, 띄우지 않기를 골라도 이 탭을 닫을 때까지만 기억합니다.	This is a private tab: "Don't warn" is remembered only until you close it.
-띄우지 않기는 이 주소의 지금 문제에만 적용됩니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.	"Don't warn" covers only this address and this problem. You are warned again if the certificate changes or something else goes wrong.
-띄우지 않기는 이 주소에만 적용됩니다.	"Don't warn" covers only this address.
 {0} 은(는) 안전한지 확인되지 않은 연결입니다. 비밀번호를 넣으면 다른 사람이 볼 수 있습니다.\n그래도 넣을까요?	The connection to {0} is not verified. Others may be able to see a password you enter.\nFill it in anyway?
 믿을 수 있는 곳이 발급한 인증서가 아닙니다.	The certificate was not issued by a trusted authority.
 다른 주소의 인증서입니다.	The certificate belongs to another address.
@@ -1785,21 +1783,15 @@ CSV 로 저장	Save as CSV
 암호화하지 않는 연결입니다.	The connection is not encrypted.
 인증서가 올바르지 않거나 취소되어 열 수 없습니다.	The certificate is invalid or was revoked, so this page can't be opened.
 이 사이트에 있는 동안만 열어 둠	Open only while you stay on this site
-{0} 부터 띄우지 않음	No warning since {0}
 {0} 부터 띄우지 않음 (이 탭을 닫을 때까지)	No warning since {0} (until this tab closes)
 다시 경고하기	Warn me again
-허용한 사이트 모두 보기	See all allowed sites
 확인되지 않은 인증서 보기	View the unverified certificate
 사이트 정보 (자물쇠)	Site information (padlock)
-보안 위험을 허용한 사이트	Sites allowed despite a security risk
 인증서 문제나 암호화 없음을 다시 알리지 않기로 한 주소입니다. 보고 지울 수 있습니다.	Addresses that no longer warn about certificate problems or missing encryption. View and remove them.
 {0}곳을 지웠습니다. 다음에 열 때 다시 경고합니다	Removed {0}. You will be warned again next time
-허용한 사이트를 모두 지울까요?	Remove all allowed sites?
 다음에 열 때 다시 경고합니다.	You will be warned again the next time you open them.
-허용한 사이트가 없습니다	No sites allowed
 지우고 다시 경고하기	Remove and warn again
 인증서 지문	Certificate fingerprint
-경고 화면에서 "이 페이지에서 보안 위험 띄우지 않기" 를 고른 주소입니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.	Addresses where you chose "Don't warn about this page again". It covers only the certificate and problem of that moment; you are warned again when they change.
 이 PC 에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 비공개 탭에서 고른 것은 여기에 남지 않습니다.	Kept on this PC only. Clearing cookies and site data removes them too, and choices made in private tabs are never listed here.
 선택한 탭 {0}개 닫기	Close {0} selected tabs
 선택한 탭 {0}개 닫기 (고정한 탭 {1}개 포함)	Close {0} selected tabs ({1} pinned)
@@ -1851,3 +1843,17 @@ Edge 에서 쓰는 주소입니다. ConNet 에는 이 화면이 없습니다.	Th
 주소 모양이 아닙니다. https://example.com 처럼 적으세요	That is not an address. Write it like https://example.com
 주소는 바꾸지 않았습니다. 북마크로 쓸 수 없는 주소입니다	The address was not changed. It cannot be used as a bookmark
 엔진에 든 것	Part of the engine
+신뢰하는 사이트	Trusted site
+이 사이트를 영구적으로 신뢰함	Always trust this site
+영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.	If you always trust it, this address opens without asking again. You are warned again if the certificate changes or something else goes wrong.
+영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다.	If you always trust it, this address opens without asking again.
+위험을 알고 영구적으로 신뢰함	I understand the risk, always trust
+{0} 부터 영구적으로 신뢰함	Always trusted since {0}
+신뢰하는 사이트 모두 보기	See all trusted sites
+신뢰하는 사이트를 모두 지울까요?	Remove all trusted sites?
+신뢰하는 사이트가 없습니다	No trusted sites
+{0} · {1}	{0} · {1}
+경고 화면에서 "이 사이트를 영구적으로 신뢰함" 을 고른 주소입니다. 확인된 사이트라는 뜻은 아닙니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.	Addresses where you chose "Always trust this site". It does not mean the site was verified. It covers only the certificate and problem of that moment; you are warned again when they change.
+신뢰하는 사이트 목록	Trusted sites
+{0} 부터 신뢰함	Trusted since {0}
+인증서나 문제가 달라지면 다시 알립니다	You are warned again if the certificate or the problem changes
