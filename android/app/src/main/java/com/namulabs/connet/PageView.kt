@@ -17,6 +17,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.webkit.*
+import androidx.compose.ui.graphics.toArgb
 import androidx.webkit.*
 import com.namulabs.connet.filter.Psl
 import com.namulabs.connet.filter.Urls
@@ -90,14 +91,15 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         if (dead || d.length > 700_000) return; val t = tab; val m = runCatching { JSONObject(d) }.getOrNull() ?: return
         fun reply(f: () -> String?) = App.pool.execute { val r = runCatching(f).getOrElse { Log.w("page $it"); null }; if (r != null) App.main.post { if (!dead) runCatching { back.postMessage(r) } } }
         when (m.optString("t")) {
-            "hi" -> { if (main) { port = back; fixed = emptyList(); tab.fixOff = false; if (Opts.on("fix.on")) { val p = m.optString("p").ifEmpty { "/" }; App.pool.execute { val l = Fixes.forPage(Urls.host("$origin/"), p); if (l.isNotEmpty()) App.main.post { if (!dead && port === back) sendFixes(l) } } } }; val pip = if (Opts.on("pip.btn") && !preview) JSONObject().put("out", T("작은 창", "Small window")).put("in", T("탭 위에 띄우기", "Over tabs")).put("w", resources.configuration.screenWidthDp) else null; reply { val h = Shield.hello(t, origin, main); if (pip == null) h else (if (h == null) JSONObject() else JSONObject(h)).put("pip", pip).toString() } }
+            "hi" -> { if (main) { port = back; fixed = emptyList(); pinned = false; pins(); tab.fixOff = false; if (Opts.on("fix.on")) { val p = m.optString("p").ifEmpty { "/" }; App.pool.execute { val l = Fixes.forPage(Urls.host("$origin/"), p); if (l.isNotEmpty()) App.main.post { if (!dead && port === back) sendFixes(l) } } } }; val pip = if (Opts.on("pip.btn") && !preview) JSONObject().put("out", T("작은 창", "Small window")).put("in", T("탭 위에 띄우기", "Over tabs")).put("w", resources.configuration.screenWidthDp) else null; reply { val h = Shield.hello(t, origin, main); if (pip == null) h else (if (h == null) JSONObject() else JSONObject(h)).put("pip", pip).toString() } }
             "cos" -> { val k = m.optJSONArray("k") ?: return; reply { Shield.classes(origin, k) } }
-            "kept" -> if (main) { port = back; tab.fixOff = false; kept(); fixed = listOf(NEVER); fixes() }
+            "kept" -> if (main) { port = back; pins(true); tab.fixOff = false; kept(); fixed = listOf(NEVER); fixes() }
             "ed", "edr" -> if (main) Ui.edit?.takeIf { it.tab === t }?.told(m); "rd" -> if (main) answers.remove(m.optInt("id"))?.invoke(m); "mk" -> if (main && m.optInt("n") == 0) Ui.toast(T("달라진 글이 지금 페이지에는 보이지 않습니다", "The changed text is not visible on the page now"))
             "g" -> verdict = m.optInt("v").coerceIn(0, 2)
             "m" -> Media.heard(t, m, back)
             "pip" -> Floats.told(t, m); "pipb" -> if (!preview) { val id = m.optString("i").take(12); if (m.optString("k") == "in") Floats.inside(t, id) else Floats.outside(t, id) }
             "yt" -> Yt.take(t, origin, m.optString("d"), back)
+            "an" -> if (main) answers.remove(m.optInt("id"))?.invoke(m); "pn" -> if (main) m.optJSONObject("o")?.let { Pins.told(t, it) }
             "d" -> t.dirty = m.optInt("v") == 1
         }
     }
@@ -106,6 +108,13 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     private fun sendFixes(l: List<Fix>) { if (l == fixed) return; fixed = l; say("fx", org.json.JSONArray(l.map { it.json() })) }
     /** 고친 규칙이 달라졌거나 페이지가 안에서 옮겨 갔을 때. 규칙이 없고 보낸 적도 없으면 아무 일도 하지 않음 */
     fun fixes() { val l = if (tab.fixOff || !Opts.on("fix.on")) emptyList() else Fixes.forUrl(tab.url); if (l.isNotEmpty() || fixed.isNotEmpty()) sendFixes(l) }
+    /** 도우미에게 묻기: here · grab · spot · pins. 답은 값 (없으면 null) */
+    fun ask(k: String, a: org.json.JSONArray, ms: Long = 4000, done: (Any?) -> Unit) { val id = ++asked; answers[id] = { done(it?.opt("v")?.takeIf { x -> x != JSONObject.NULL }) }; if (!say("ask", JSONObject().put("id", id).put("k", k).put("a", a))) { answers.remove(id); done(null); return }; App.main.postDelayed({ answers.remove(id)?.invoke(null) }, ms) }
+    private var pinned = false
+    /** 이 페이지의 쪽지를 보임. 쪽지가 없고 보낸 적도 없으면 아무 일도 하지 않음 */
+    fun pins(force: Boolean = false) { if (tab.hidden || preview || quiet != null) return; val l = Pins.notes(tab.url); if (l.isEmpty() && !pinned && !force) return; pinned = l.isNotEmpty(); val id = tab.pinShow?.takeIf { x -> l.any { it.id == x } }; if (id != null) tab.pinShow = null; say("pins", JSONObject().put("l", org.json.JSONArray(l.map { it.json() })).put("c", Pins.colors()).put("w", Pins.words()).put("show", id)) }
+    /** 모아 둔 자리로 가기 */
+    fun goSpot(s: JSONObject) = ask("spot", org.json.JSONArray(listOf(s, com.namulabs.theme.Clr.hex(NowThemes.lookNow(App.ctx).accent.toArgb()))), 12000) { r -> if (!dead && (r == "near" || r == "y" && s.optString("q").isNotEmpty())) Ui.toast(if (r == "near") T("그 글은 페이지에서 바뀌었습니다. 있던 자리를 보여 줍니다", "That text has changed. Showing where it was") else T("그 글을 페이지에서 찾지 못했습니다", "Could not find that text on the page")) }
     /** 페이지(또는 한 부분)의 글. 답이 없으면 null */
     fun read(sel: String, hint: String, n: Int = 260000, done: (JSONObject?) -> Unit) { val id = ++asked; answers[id] = done; if (!say("rd", JSONObject().put("id", id).put("sel", sel).put("hint", hint).put("n", n))) { answers.remove(id); done(null); return }; App.main.postDelayed({ answers.remove(id)?.invoke(null) }, 4000) }
 
@@ -164,9 +173,9 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
             setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
             risk(u); t.fresh(); t.halted = false; t.aim = ""; t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
         }
-        override fun doUpdateVisitedHistory(v: WebView, u: String, reload: Boolean) { Ui.probe?.invoke("hist"); if (dead) return; val t = tab; if (u != "about:blank") t.url = u; t.canBack = v.canGoBack(); t.canForward = v.canGoForward(); t.stepped(copyBackForwardList().currentIndex); Ui.moved(t, this@PageView); if (!t.hidden && !preview && t.error == null) { val s = v.title?.takeIf { it != u }.orEmpty(); if (!reload) Hist.add(u, s, t.typed); t.walked(this@PageView, u, s, reload) }; if (!preview && !t.newDoc) fixes(); t.typed = false; t.newDoc = false; Browser.touchSession() }
+        override fun doUpdateVisitedHistory(v: WebView, u: String, reload: Boolean) { Ui.probe?.invoke("hist"); if (dead) return; val t = tab; if (u != "about:blank") t.url = u; t.canBack = v.canGoBack(); t.canForward = v.canGoForward(); t.stepped(copyBackForwardList().currentIndex); Ui.moved(t, this@PageView); if (!t.hidden && !preview && t.error == null) { val s = v.title?.takeIf { it != u }.orEmpty(); if (!reload) Hist.add(u, s, t.typed); t.walked(this@PageView, u, s, reload) }; if (!preview && !t.newDoc) { fixes(); pins() }; t.typed = false; t.newDoc = false; Browser.touchSession() }
         override fun onPageCommitVisible(v: WebView, u: String) { Ui.probe?.invoke("seen"); Ui.drawn(tab) }
-        override fun onPageFinished(v: WebView, u: String) { Ui.probe?.invoke("done"); if (dead) return; val t = tab; t.progress = 100; t.loadedAt = System.currentTimeMillis(); if (!t.hidden && !preview) { Hist.title(u, v.title.orEmpty()); Trail.title(t, u, v.title.orEmpty()); if (Follows.any || t.marks != null) Watch.visit(t); if (Opts.on("path.words") && Trail.on) App.main.postDelayed({ if (!dead && t.url == u) read("", "", 40000) { r -> r?.optString("text")?.let { x -> Trail.words(u, x) } } }, 2000) }; if (Sites.get(t.site, "reader") == "on" && !t.reader) Reader.toggle(t); Ui.finished(t); if (quiet == null) { t.saveState(); Shield.ahead(this@PageView) } }
+        override fun onPageFinished(v: WebView, u: String) { Ui.probe?.invoke("done"); if (dead) return; val t = tab; t.progress = 100; t.loadedAt = System.currentTimeMillis(); if (!t.hidden && !preview) { Hist.title(u, v.title.orEmpty()); Trail.title(t, u, v.title.orEmpty()); if (Follows.any || t.marks != null) Watch.visit(t); if (Opts.on("path.words") && Trail.on) App.main.postDelayed({ if (!dead && t.url == u) read("", "", 40000) { r -> r?.optString("text")?.let { x -> Trail.words(u, x) } } }, 2000) }; if (Sites.get(t.site, "reader") == "on" && !t.reader) Reader.toggle(t); Ui.finished(t); t.goal?.let { g -> t.goal = null; goSpot(g) }; if (quiet == null) { t.saveState(); Shield.ahead(this@PageView) } }
         override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
             if (!r.isForMainFrame || dead) return; val t = tab; val u = r.url.toString(); val up = t.upgraded
             if (t.error?.kind == "blocked") return

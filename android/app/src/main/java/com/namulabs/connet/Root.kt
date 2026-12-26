@@ -61,7 +61,7 @@ fun Root(a: MainActivity) {
         Box(area.zIndex(if (Ui.over.value >= .999f) -1f else 1f)) {
             AndroidView({ Stage(a).also { it.sync() } }, Modifier.fillMaxSize(), update = { Browser.cur; Browser.split; Browser.cur?.web; Browser.split?.web; it.sync() })
             if (Browser.split != null) SplitHandle()
-            if (Ui.over.value < .5f) { if (c != null && c.start) StartPage(c) else if (c?.error != null) ErrorPage(c, c.error!!) else if (c?.reader == true) Reader.art?.let { ReaderView(c, it) }; Ui.edit?.let { if (it.tab === c) EditLayer(it) } }
+            if (Ui.over.value < .5f) { if (c != null && c.start) StartPage(c) else if (c?.error != null) ErrorPage(c, c.error!!) else if (c?.reader == true) Reader.art?.let { ReaderView(c, it) }; Ui.edit?.let { if (it.tab === c) EditLayer(it) }; Pins.picking?.let { if (it === c) PinLayer(it) } }
         }
         Box(Modifier.zIndex(2f).fillMaxSize()) {
             val barAlpha = (1 - Ui.over.value * 2.2f).coerceIn(0f, 1f)
@@ -116,9 +116,13 @@ fun Modifier.barHands(up: Float = -1f, pill: FloatArray? = null) = pointerInput(
 internal class Speed { private val l = ArrayDeque<Pair<Long, Offset>>(); fun add(t: Long, p: Offset) { l.addLast(t to p); while (l.size > 2 && t - l.first().first > 100) l.removeFirst() }; fun now(): Offset { if (l.size < 2) return Offset.Zero; val a = l.first(); val b = l.last(); val dt = maxOf(b.first - a.first, 8L); return (b.second - a.second) * (1000f / dt) } }
 private fun start(uptime: Long) = uptime + (System.nanoTime() / 1_000_000 - android.os.SystemClock.uptimeMillis())
 
+/** 임시 탭의 남은 시간. 마지막 1분은 초로 */
+@Composable
+fun tempLeft(t: Tab): String { val s by produceState(0L, t.until) { while (true) { value = (t.until - System.currentTimeMillis() + 999) / 1000; kotlinx.coroutines.delay(if (value < 90) 1000 else 10000) } }; val n = s.coerceAtLeast(0); return if (n < 60) T("${n}초 뒤 닫힘", "closes in $n s") else if (n < 3600) T("${(n + 59) / 60}분 뒤 닫힘", "closes in ${(n + 59) / 60} min") else T("${n / 3600}시간 ${n % 3600 / 60}분 뒤 닫힘", "closes in ${n / 3600} h ${n % 3600 / 60} min") }
 @Composable
 private fun HostText(t: Tab, m: Modifier, size: Int = 15, center: Boolean = true) {
-    if (t.riskMark) Column(m, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) { Text(if (t.riskKept) T("신뢰하는 사이트", "Trusted site") else T("안전하지 않음", "Not secure"), color = LocalLook.current.let { if (t.riskKept) it.trust else it.danger }, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); HostLine(t, Modifier, 14, center) } else HostLine(t, m, size, center)
+    if (t.riskMark) Column(m, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) { Text(if (t.riskKept) T("신뢰하는 사이트", "Trusted site") else T("안전하지 않음", "Not secure"), color = LocalLook.current.let { if (t.riskKept) it.trust else it.danger }, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); HostLine(t, Modifier, 14, center) }
+    else if (t.mode == Mode.TEMP && t.until > 0) Column(m, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) { Text(T("임시 · ", "Temporary · ") + tempLeft(t), color = LocalLook.current.sub, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1); HostLine(t, Modifier, 14, center) } else HostLine(t, m, size, center)
 }
 @Composable
 private fun HostLine(t: Tab, m: Modifier, size: Int, center: Boolean) {

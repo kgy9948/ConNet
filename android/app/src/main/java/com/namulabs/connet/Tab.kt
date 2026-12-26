@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.namulabs.connet.filter.Psl
@@ -27,9 +28,10 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     var error by mutableStateOf<PageError?>(null); var canBack by mutableStateOf(false); var canForward by mutableStateOf(false); var blocked by mutableIntStateOf(0); var sound by mutableStateOf(false); var video = false; var muted by mutableStateOf(false)
     var web by mutableStateOf<PageView?>(null); var resting by mutableStateOf(false); var tint by mutableIntStateOf(0); var picVer by mutableIntStateOf(0); var reader by mutableStateOf(false)
     var state: ByteArray? = null; var parent: String? = null; var used = System.currentTimeMillis(); var dirty = false; var keep = false; var mem = 0; var memRes = 0; var memHeap = 0; var loadedAt = 0L; var fromApp = false; var savedY = 0
-    /** 고친 모습 대신 원래 모습 보기 (페이지를 떠날 때까지) */ var fixOff by mutableStateOf(false); var newDoc = false; /** 열린 뒤 표시할 바뀐 줄 */ var marks: List<String>? = null
+    /** 고친 모습 대신 원래 모습 보기 (페이지를 떠날 때까지) */ var fixOff by mutableStateOf(false); var newDoc = false; /** 열린 뒤 표시할 바뀐 줄 */ var marks: List<String>? = null; /** 열린 뒤 갈 자리 · 보일 쪽지 */ var goal: org.json.JSONObject? = null; var pinShow: String? = null
     // 보안 위험: 이번만 연 것 · 이 탭에서만 기억하는 것(개인 · 임시 탭) · 지금 보이는 페이지를 연 허용
     @Volatile var once: Risk? = null; val allowed: Risks by lazy { if (hidden) Risks() else Risks.kept }; var unsafe by mutableStateOf<Risk?>(null); @Volatile var going = ""
+    /** 임시 탭이 스스로 닫히는 때: 0 = 다른 탭으로 간 뒤, -1 = 직접 닫을 때까지, 그 밖 = 그 시각 */ var until by mutableLongStateOf(0L)
     // 방문 경로
     val way = Way(); var how = "link"; private var stepping = false; private var sizeWas = 0; private var atWas = 0
     fun stepping() { stepping = true }

@@ -7,7 +7,7 @@ plugins {
 }
 
 // 페이지 안에서 도는 코드와 공용 접미사 목록은 PC 판과 같은 파일을 씀 (../src/Scripts)
-val shared = tasks.register<Copy>("sharedScripts") { from(rootProject.file("../src/Scripts")) { include("psl.txt", "scriptlets.js", "early.js", "fp.js", "readability.js", "yt.js", "fix.js", "sel.js", "text.js", "mark.js") }; into(layout.buildDirectory.dir("shared/js")) }
+val shared = tasks.register<Copy>("sharedScripts") { from(rootProject.file("../src/Scripts")) { include("psl.txt", "scriptlets.js", "early.js", "fp.js", "readability.js", "yt.js", "fix.js", "sel.js", "text.js", "mark.js", "ctx.js", "find.js", "here.js", "grab.js", "spot.js", "pins.js") }; into(layout.buildDirectory.dir("shared/js")) }
 
 android {
     namespace = "com.namulabs.connet"
@@ -16,8 +16,8 @@ android {
         applicationId = "com.namulabs.connet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.9.16"
+        versionCode = 16
+        versionName = "0.10.0"
         buildConfigField("String", "UPDATE_BASE", "\"" + ((findProperty("updateBase") as String?) ?: "") + "\"")   // 업데이트 시험용 주소 (배포판은 빈칸)
         buildConfigField("boolean", "SELF_UPDATE", "true")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

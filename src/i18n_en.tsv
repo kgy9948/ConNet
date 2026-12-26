@@ -1857,3 +1857,53 @@ Edge 에서 쓰는 주소입니다. ConNet 에는 이 화면이 없습니다.	Th
 신뢰하는 사이트 목록	Trusted sites
 {0} 부터 신뢰함	Trusted since {0}
 인증서나 문제가 달라지면 다시 알립니다	You are warned again if the certificate or the problem changes
+나중에 이 자리부터 보기	Read on from here later
+나중에 볼 자리 목록	Saved places
+나중에 볼 자리	Read later
+페이지에 쪽지 붙이기	Stick a note on the page
+붙인 쪽지 목록	Notes on pages
+붙인 쪽지	Notes on pages
+여기에 쪽지 붙이기…	Stick a note here…
+이 글에 쪽지 붙이기…	Stick a note on this text…
+옆 칸의 쪽지에 넣기	Add to side panel notes
+비공개 탭의 페이지는 남기지 않습니다	Pages in private tabs are not kept
+이 페이지의 자리를 읽지 못했습니다	Could not read your place on this page
+읽던 자리를 새로 남겼습니다	Your place was updated
+나중에 볼 자리로 남겼습니다	Your place was saved
+쪽지 붙이기	Stick a note
+쪽지 고치기	Edit note
+누른 자리에 붙입니다	It goes where you clicked
+붙이기	Stick
+쪽지 펴기	Open note
+떼기	Remove
+붙였던 글을 페이지에서 찾지 못했습니다	The text it was stuck to is no longer on the page
+끌어서 옮기기	Drag to move
+쪽지를 뗐습니다	Note removed
+읽던 자리로 갑니다	Going to where you left off
+제목 · 글 · 주소로 찾기	Search title, text or address
+쪽지 {0}개를 뗐습니다	Removed {0} notes
+{0}개를 뺐습니다	Took {0} off the list
+메모	Memo
+메모 쓰기	Write a memo
+글을 적으세요	Write something
+읽은 데까지	How far you got
+파일로 저장	Save as a file
+나중에 볼 자리 {0}개, 쪽지 {1}개를 더합니다.	Adds {0} saved places and {1} notes.
+붙인 쪽지가 없습니다. 페이지에서 글을 고르거나 빈 곳을 오른쪽 단추로 누르고 “쪽지 붙이기” 를 고르세요.	No notes yet. Select text or right-click a page and choose “Stick a note”.
+남긴 자리가 없습니다. 읽던 페이지에서 Alt+L 을 누르면 그 줄부터 다시 볼 수 있습니다.	Nothing saved yet. Press Alt+L on a page to come back to that exact line later.
+이 PC 에만 있습니다. 비공개 탭의 페이지는 남기지 않습니다.	Kept on this PC only. Pages in private tabs are not kept.
+ConNet 의 쪽지 파일이 아닙니다	This is not a ConNet notes file
+모든 설정을 처음 값으로	Reset all settings
+되돌리기…	Reset…
+되돌리기 전의 설정을 사본으로 남겨 두어 다시 돌아갈 수 있습니다.	A copy of your settings is kept, so you can go back.
+직접 바꾼 설정 {0}개를 처음 값으로 되돌립니다. 단축키 · 제스처 · 넣은 검색 엔진 · 내 필터도 함께입니다.	Resets the {0} settings you changed, including shortcuts, gestures, added search engines and your own filters.
+북마크 · 기록 · 비밀번호 · 모음판 · 쪽지와 사이트마다 정한 것은 그대로 둡니다. 화면 방식 · 언어 · 비밀번호 확인 방법도 바꾸지 않습니다.	Bookmarks, history, passwords, boards, notes and per-site choices stay. The layout, the language and how passwords are verified stay too.
+지금 설정은 사본으로 남겨 두므로, 여기서 다시 돌아갈 수 있습니다.	Your current settings are kept as a copy, and you can return to them here.
+남겨 둔 사본	Kept copies
+바꾼 설정 {0}개	{0} changed settings
+이 설정으로	Use these
+처음 값으로	Reset
+설정 {0}개를 처음 값으로 되돌렸습니다	Reset {0} settings
+그때의 설정으로 돌아왔습니다	Went back to those settings
+지금 설정의 사본을 남기지 못해 되돌리지 않았습니다	Could not keep a copy of your settings, so nothing was reset
+모든 설정을 처음 값으로 되돌리는 단추는 설정 › 기본 브라우저와 처음 설정에 있습니다. 쿠키 · 캐시 · 기록은 사용 기록 지우기에서, 사이트마다 바꾼 것은 사이트 설정에서 되돌립니다.	The button that resets all settings is in Settings › Default browser and first setup. Cookies, cache and history are cleared in Clear browsing data; per-site choices are reset in Site settings.

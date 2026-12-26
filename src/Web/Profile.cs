@@ -27,6 +27,9 @@ namespace ConNet
         public bool HasFixes => _fx != null ? _fx.All.Count > 0 || _fx.UndoCount > 0 : (_hasX ?? (_hasX = File.Exists(FxF))).Value && Fixes.All.Count > 0;
         Follows _fo; bool? _hasF; string FoF => Path.Combine(Dir, "follow.json"); public Follows Follows => _fo ?? (_fo = new Follows(FoF) { Profile0 = this }); /// <summary>따라가는 페이지가 없으면 파일도 읽지 않음</summary>
         public bool HasFollows => _fo != null ? _fo.All.Count > 0 : (_hasF ?? (_hasF = File.Exists(FoF))).Value && Follows.All.Count > 0;
+        Pins _pi; bool? _hasP; string PiF => Path.Combine(Dir, "pins.json"); /// <summary>나중에 볼 자리 · 붙인 쪽지</summary>
+        public Pins Pins { get { if (_pi == null) { _pi = new Pins(PiF); _pi.Changed += () => { foreach (var t in App.Tabs.Concat(App.Windows.Select(w => w.Side.WebTab)).Where(t => t != null && t.Profile == this && t.C != null).ToList()) if (t.Inside) { if (t.Url.StartsWith("now://later") || t.Url.StartsWith("now://pins")) Bridge.Push(t, "pins", true); } else _ = t.PinSend(); }; } return _pi; } }
+        public bool HasPins => _pi != null ? _pi.All.Any(p => p.K == "note") : (_hasP ?? (_hasP = File.Exists(PiF))).Value && Pins.All.Any(p => p.K == "note");
         Boards _bo; public Boards Boards { get { if (_bo == null) { _bo = new Boards(Path.Combine(Dir, "board")); _bo.Changed += () => { foreach (var t in App.Tabs.Concat(App.Windows.Select(w => w.Side.WebTab)).Where(t => t != null && t.Profile == this && t.C != null && t.TakesDrop).ToList()) Bridge.Push(t, "board", true); }; } return _bo; } }
         public Icons Icons => _ic ?? (_ic = new Icons(Path.Combine(Dir, "icons")));
         public List<Box> Boxes = new List<Box>();

@@ -8,6 +8,7 @@ ConNet — Copyright (c) 2026 kgy9948 (NAMU.LABS), MIT License (LICENSE 파일 �
 | Readability.js (Arc90, Mozilla) `src/Scripts/readability.js` | Windows, Android | Apache-2.0 |
 | Public Suffix List `src/Scripts/psl.txt` ([원본 · source](https://publicsuffix.org)) | Windows, Android | MPL-2.0 |
 | AndroidX (Compose, Core, Activity, Lifecycle, WebKit) · Kotlin · kotlinx.coroutines | Android | Apache-2.0 |
+| FreeDroidWarn (woheller69), 안내의 문장과 링크 · text and links of the startup notice | Android | Apache-2.0 |
 | Gradle Wrapper | 만들 때만 · build only | Apache-2.0 |
 
 웹 엔진(Microsoft Edge WebView2 런타임 · Android System WebView)은 들어 있지 않고 기기에 있는 것을 씁니다.

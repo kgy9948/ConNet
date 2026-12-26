@@ -55,6 +55,8 @@ namespace ConNet.Filter
     /// <summary>exe 안에 든 글 · 그림</summary>
     public static class Res
     {
+        /// <summary>페이지에 넣을 조각. 함께 쓰는 조각(선택자 · 자리 · 글 찾기)을 제자리에 끼움</summary>
+        public static string Js(string name) => Text("js/" + name + ".js").Trim().Replace("/*CTX*/null", Text("js/ctx.js").Trim()).Replace("/*FIND*/null", Text("js/find.js").Trim()).Replace("/*SEL*/null", Text("js/sel.js").Trim());
         public static byte[] Bytes(string name) { using (var s = typeof(Res).Assembly.GetManifestResourceStream(name)) { if (s == null) return null; var b = new byte[s.Length]; int o = 0; while (o < b.Length) o += s.Read(b, o, b.Length - o); return b; } }
         public static string Text(string name) { var b = Bytes(name); if (b == null) return ""; int k = b.Length > 2 && b[0] == 0xEF ? 3 : 0; return Encoding.UTF8.GetString(b, k, b.Length - k); }
     }

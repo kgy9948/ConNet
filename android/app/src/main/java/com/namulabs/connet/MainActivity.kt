@@ -35,8 +35,10 @@ class MainActivity : ComponentActivity() {
         android.webkit.WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG); Ui.dp = resources.displayMetrics.density; Ui.still = NowThemes.still(this)
         androidx.core.content.ContextCompat.registerReceiver(this, pipDo, android.content.IntentFilter("$packageName.PIP"), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED); Browser.attach(this); setContent { NowLook { Ui.scope = rememberCoroutineScope(); Root(this) } }
         onBackPressedDispatcher.addCallback(this, back); if (b == null) take(intent); NowBoot.play(this, b, NowThemes.isDark(this))
+        // 켤 때의 안내: 처음 설정 · 부팅 장면 · 물음 · 경고 화면 · 전체 화면 영상 위에는 나오지 않음
+        FreeDroidWarn.korean = { App.ko }; FreeDroidWarn.attach(this, b, { warnLook(this) }, ready = { Opts.on("firstrun.done") && !NowBoot.showing && Ui.asks.isEmpty() && Ui.full == null && !Ui.pip && !Updater.open && !Ui.inputOpen && Browser.cur?.error == null })
     }
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); take(i) }
+    override fun onNewIntent(i: Intent) { FreeDroidWarn.newIntent(this, i); super.onNewIntent(i); setIntent(i); take(i) }
     override fun onStart() { super.onStart(); shown = true; Browser.resume() }
     override fun onStop() { shown = false; Browser.pause(); super.onStop() }
     override fun onDestroy() { Browser.detach(this); runCatching { unregisterReceiver(pipDo) }; Floats.host = null; pipWas = ""; Ui.stage = null; Ui.fullHost = null; super.onDestroy() }
@@ -111,3 +113,6 @@ class MainActivity : ComponentActivity() {
         override fun handleOnBackPressed() { if (sliding) { sliding = false; if (Ui.stage?.backEnd(true) == true) return }; if (Ui.back()) return; val c = Browser.cur ?: return; if (c.back()) return; if (Browser.tab(c.parent) != null) { Browser.close(c); return }; if (c.fromApp) { val x = c; moveTaskToBack(true); Browser.close(x, undo = false); return }; moveTaskToBack(true) }
     }
 }
+/** 안내 창의 색: 앱 테마 */
+fun warnLook(c: android.content.Context): FreeDroidWarn.Look { val l = NowThemes.lookNow(c); fun a(x: androidx.compose.ui.graphics.Color) = android.graphics.Color.argb((x.alpha * 255).toInt(), (x.red * 255 + .5f).toInt(), (x.green * 255 + .5f).toInt(), (x.blue * 255 + .5f).toInt())
+    return FreeDroidWarn.Look(a(l.surface), a(l.text), a(l.sub), a(l.line), a(l.accent)) }

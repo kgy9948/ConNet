@@ -15,6 +15,8 @@
 - **바뀐 곳**: 가격이나 공지처럼 페이지의 한 부분을 골라 두면 가끔 다시 보고 달라진 것을 알려 줌
 - **페이지 고치기**: 부분을 숨기고, 옮기고, 크기와 글을 바꿔 두면 다음에 열어도 그대로
 - **방문 경로**: 어느 페이지에서 어느 페이지로 갔는지 이어서 보고, 한 가지를 탭 묶음으로 다시 열기
+- **나중에 볼 자리 · 쪽지**: 읽던 줄을 그대로 남겨 두었다가 그 줄부터 다시 보고, 페이지의 글 옆에 쪽지를 붙임. 사이트는 쪽지를 읽지 못함
+- **모음판**: 여러 페이지의 글 · 그림 · 링크 · 표의 줄을 한곳에 모아 견주고, PC 와 휴대폰이 파일로 주고받음
 - **영상 작은 창**: 영상 여러 개를 다른 창 위에 띄우고 자리 · 속도 · 소리 · 자막을 거기서 고름
 - **가볍게**: 안 보는 탭은 쉬게 하고, CPU 상한과 메모리 상한을 정함. 게임을 하면 저절로 줄어듦
 - **비밀번호**: Windows 계정으로 암호화해 이 PC 에만 둠. 볼 때는 PIN 이나 지문으로 확인
@@ -49,6 +51,8 @@ Pages are drawn by the engine already on your device (Microsoft Edge WebView2 on
 - **Changes**: pick a price or a notice on a page and be told when it is different
 - **Change page**: hide, move, resize or reword parts of a page; it stays that way next time
 - **Paths**: see how you got from page to page and reopen a branch as a tab group
+- **Read later and notes**: come back to the exact line, and stick notes next to text on a page. Sites cannot read them
+- **Board**: collect text, images, links and table rows from many pages, compare them, and exchange them between PC and phone as a file
 - **Floating videos**, resting tabs, **CPU and memory limits**, lighter while you play a game
 - **Passwords** encrypted with your Windows account, kept on this PC only
 - Touch gestures, resumable downloads, reader, full-page capture, user scripts and styles, developer tools, the `connet` command

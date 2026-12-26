@@ -177,3 +177,6 @@ body.side main{padding:10px 12px 20px}body.over main{outline:2px dashed var(--ac
 main:focus-visible{outline:none}
 .bar select{min-width:0;max-width:100%}main .code,main textarea{max-width:100%}
 .trust{color:var(--trust);font-weight:600}
+/* 나중에 볼 자리 · 붙인 쪽지 */
+.pin{cursor:pointer;align-items:flex-start}.pin a.t{color:var(--text);text-decoration:none;overflow-wrap:anywhere}.pin a.t:hover{text-decoration:underline}.pt{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;border-left:3px solid var(--accent);padding-left:10px;margin-bottom:6px;color:var(--text)}.pt+a.t{font-size:.92em;color:var(--sub)}.pm{white-space:pre-wrap;color:var(--text)}.pq{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.pw{flex:none;width:54px;text-align:right;color:var(--sub);font-size:12px}.pw i{display:block;height:3px;border-radius:2px;margin-top:5px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}

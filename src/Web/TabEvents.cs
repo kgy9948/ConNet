@@ -36,7 +36,7 @@ namespace ConNet
         }
         public static CoreWebView2PreferredColorScheme Scheme() { string p = Opts.Str("page.scheme"); return p == "light" ? CoreWebView2PreferredColorScheme.Light : p == "dark" || (p == "auto" && Skin.Cur.Dark) ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light; }
         static string Trim(string s) { s = (s ?? "").Replace('\n', ' ').Trim(); return s.Length > 300 ? s.Substring(0, 300) : s; }
-        void SetUrl(string u) { if (Url != u || !_halt) Aim = ""; if (Url == u) return; bool host = Urls.Host(u) != Urls.Host(Url); Url = u; if (host) { Icon = Inside ? null : Profile.Icons.Get(Urls.Host(u)); } Dirty = false; Marked = Profile.Marks.Has(u); Touch("url"); if (_content != 0 && !Loading && Profile.HasFixes) _ = FixSend(); }
+        void SetUrl(string u) { if (Url != u || !_halt) Aim = ""; if (Url == u) return; bool host = Urls.Host(u) != Urls.Host(Url); Url = u; if (host) { Icon = Inside ? null : Profile.Icons.Get(Urls.Host(u)); } Dirty = false; Marked = Profile.Marks.Has(u); Touch("url"); if (_content != 0 && !Loading && Profile.HasFixes) _ = FixSend(); if (_content != 0 && !Loading && (_pinOn || Profile.HasPins)) _ = PinSend(); }
 
         void OnStarting(object o, CoreWebView2NavigationStartingEventArgs e)
         {

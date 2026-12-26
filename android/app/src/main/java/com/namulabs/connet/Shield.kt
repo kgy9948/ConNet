@@ -93,7 +93,7 @@ object Shield {
     fun attach(v: PageView) {
         if (!listen) return; val name = if (worlds) "cnPort" else "_" + seed.replace("-", "").take(14)
         val on = WebViewCompat.WebMessageListener { _, m, origin, main, back -> v.message(m.data ?: return@WebMessageListener, origin.toString(), main, back) }
-        val code = App.asset("js/content.js").replace("/*NAME*/", name).replace("/*YT*/", Yt.ev).replace("/*MD*/", MD).replace("/*TOK*/", "p$MD").replace("/*FIX*/", App.asset("js/fix.js")).replace("/*SEL*/null", App.asset("js/sel.js").trim()).replace("/*TEXT*/null", App.asset("js/text.js").trim()).replace("/*MARK*/null", App.asset("js/mark.js").trim())
+        val code = App.asset("js/content.js").replace("/*NAME*/", name).replace("/*YT*/", Yt.ev).replace("/*MD*/", MD).replace("/*TOK*/", "p$MD").replace("/*FIX*/", App.asset("js/fix.js")).let { listOf("HERE", "GRAB", "SPOT", "PINS", "CTX", "FIND", "SEL").fold(it) { s, k -> s.replace("/*$k*/null", App.asset("js/${k.lowercase()}.js").trim()) } }.replace("/*TEXT*/null", App.asset("js/text.js").trim()).replace("/*MARK*/null", App.asset("js/mark.js").trim())
         if (worlds) { val w = WebViewCompat.getExecutionWorld(v, "cn"); WebViewCompat.addWebMessageListener(v, name, ANY, w, on); WebViewCompat.addJavaScriptOnEvent(v, code, WebViewCompat.INJECTION_EVENT_DOCUMENT_START, ANY, w) }
         else { WebViewCompat.addWebMessageListener(v, name, ANY, on); if (start) WebViewCompat.addDocumentStartJavaScript(v, code, ANY) }
         early(v); Yt.attach(v)

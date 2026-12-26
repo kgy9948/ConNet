@@ -140,7 +140,7 @@ const GONE = {
   surf: ['Edge 의 게임', 'ConNet 에는 게임이 들어 있지 않습니다.', 'start'],
   family: ['자녀 보호', 'ConNet 에는 자녀 보호가 없습니다. Windows 의 Microsoft Family Safety 는 다른 브라우저를 살피지 못합니다.', 'shields'],
   copilot: ['Copilot', 'ConNet 에는 AI 도우미가 들어 있지 않습니다. 쓰는 서비스의 사이트를 옆 칸에 넣어 둘 수 있습니다.', 'look'],
-  reset: ['설정 되돌리기', '한 번에 모두 되돌리는 단추는 없습니다. 쿠키 · 캐시 · 기록은 사용 기록 지우기에서, 사이트마다 바꾼 것은 사이트 설정에서 되돌립니다.', 'clear']
+  reset: ['설정 되돌리기', '모든 설정을 처음 값으로 되돌리는 단추는 설정 › 기본 브라우저와 처음 설정에 있습니다. 쿠키 · 캐시 · 기록은 사용 기록 지우기에서, 사이트마다 바꾼 것은 사이트 설정에서 되돌립니다.', 'settings/app']
 };
 PAGES.engine = async (b, sub) => {
   const n = (sub || '').split('/')[0], g = GONE[n], diag = (await call('engine.list')).includes(n); if (g) b.querySelector('h1')?.replaceChildren(T(g[0]));

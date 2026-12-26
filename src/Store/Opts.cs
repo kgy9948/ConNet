@@ -64,6 +64,17 @@ namespace ConNet
             Kit.Set(k, Equals(v, d.Def) ? null : v); Changed?.Invoke(k); return true;
         }
         public static void Reset(string k) { if (All.ContainsKey(k)) { Kit.Set(k, null); Changed?.Invoke(k); } }
+        // ── 모두 처음 값으로: 되돌리기 전의 설정을 사본으로 남김 ──
+        /// <summary>함께 되돌리지 않는 것: 화면 방식 · 언어 · 비밀번호 확인(약해지지 않게) · 이 기기의 연결과 업데이트 상태</summary>
+        static readonly HashSet<string> Stay = new HashSet<string> { "firstrun.done", "style", "style.picked", "lang", "pw.check", "seen.version", "now.list", "now.trust", "pip.place", "sync.on", "sync.port", "sync.name", "sync.last", "update.auto", "update.install", "update.relaunch" };
+        static string CopyDir => System.IO.Path.Combine(Paths.Data, "settings-copies"); static IEnumerable<string> Mine => All.Keys.Where(k => !Stay.Contains(k) && Kit.GetRaw(k) != null);
+        public static int Touched => Mine.Count();
+        static bool Copy() { var l = Mine.ToList(); if (l.Count == 0) return true; Paths.Dir(CopyDir); string id = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"); if (!Paths.Write(System.IO.Path.Combine(CopyDir, id + ".json"), MiniJson.Write(MiniJson.O("at", J.Now, "v", l.ToDictionary(k => k, k => Kit.GetRaw(k)))))) return false; foreach (var f in System.IO.Directory.GetFiles(CopyDir, "*.json").OrderByDescending(x => x).Skip(10)) try { System.IO.File.Delete(f); } catch { } return true; }
+        public static List<(string id, double at, int n)> Copies() { var r = new List<(string, double, int)>(); try { foreach (var f in System.IO.Directory.GetFiles(CopyDir, "*.json").OrderByDescending(x => x)) { var d = Paths.ReadJson(f); if (d.O("v").Count > 0) r.Add((System.IO.Path.GetFileNameWithoutExtension(f), d.N("at"), d.O("v").Count)); } } catch { } return r; }
+        /// <summary>바꾼 설정을 모두 처음 값으로. 사본을 남기지 못하면 아무것도 바꾸지 않음 (-1)</summary>
+        public static int ResetAll() { if (!Copy()) return -1; var l = Mine.ToList(); foreach (var k in l) Reset(k); return l.Count; }
+        /// <summary>사본의 설정으로. 지금 설정도 먼저 사본으로 남김</summary>
+        public static bool Back(string id) { if (Copies().All(c => c.id != id)) return false; var v = Paths.ReadJson(System.IO.Path.Combine(CopyDir, id + ".json")).O("v"); if (!Copy()) return false; foreach (var k in Mine.Concat(v.Keys).Distinct().ToList()) { if (Stay.Contains(k)) continue; if (v.TryGetValue(k, out var x)) Set(k, x); else Reset(k); } return true; }
         /// <summary>글로 받은 값 (CLI)</summary>
         public static bool SetText(string k, string s) { if (!All.TryGetValue(k, out var d)) return false; switch (d.Kind) { case 'b': return s == "on" || s == "true" || s == "1" ? Set(k, true) : (s == "off" || s == "false" || s == "0") && Set(k, false); case 'n': return double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double n) && Set(k, n); default: return Set(k, s); } }
         public static List<object> Obj(string k) { try { return MiniJson.Arr(MiniJson.Parse(Str(k))) ?? new List<object>(); } catch { return new List<object>(); } }

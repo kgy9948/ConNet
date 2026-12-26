@@ -62,7 +62,17 @@ object Opts {
         if (x == o.def) v.remove(k) else v[k] = x; save(); on.toList().forEach { it(k) }; return true
     }
     fun reset(k: String) { val o = all[k] ?: return; if (v.remove(k) != null) { save(); on.toList().forEach { it(o.key) } } }
-    fun resetAll() { val l = v.keys.filter { it != "firstrun.done" && it != "style" && it != "style.picked" }; l.forEach { v.remove(it) }; save(); l.forEach { k -> on.toList().forEach { it(k) } } }
+    /** 함께 되돌리지 않는 것: 화면 방식 · 언어 · 나눈 상자와 스크립트(설정이 아니라 자료) */
+    private val STAY = setOf("firstrun.done", "style", "style.picked", "lang", "boxes", "scripts", "bg.asked"); private val copies get() = App.file("settings-copies/x").parentFile!!; private fun mine() = v.keys.filter { it !in STAY }
+    val touched get() = mine().size
+    private fun copy(): Boolean { val l = mine(); if (l.isEmpty()) return true; val n = java.text.SimpleDateFormat("yyyyMMdd-HHmmss-SSS", java.util.Locale.US).format(System.currentTimeMillis()); val x = java.io.File(copies, "$n.json"); App.write(x, JSONObject().put("at", System.currentTimeMillis()).put("v", JSONObject().also { o -> for (k in l) o.put(k, v[k]) }).toString()); copies.listFiles()?.sortedByDescending { it.name }?.drop(10)?.forEach { it.delete() }; return x.exists() }
+    class Copy(val id: String, val at: Long, val n: Int)
+    fun copyList(): List<Copy> = copies.listFiles()?.filter { it.name.endsWith(".json") }?.sortedByDescending { it.name }?.mapNotNull { f -> runCatching { val j = JSONObject(f.readText()); Copy(f.name, j.getLong("at"), j.getJSONObject("v").length()) }.getOrNull() } ?: emptyList()
+    private fun swap(n: Map<String, Any>) { val l = (mine() + n.keys).distinct().filter { it in all && it !in STAY && v[it] != n[it] }; for (k in l) { val x = n[k]; if (x == null) v.remove(k) else v[k] = x }; save(); l.forEach { k -> on.toList().forEach { it(k) } } }
+    /** 바꾼 설정을 모두 처음 값으로. 사본을 남기지 못하면 아무것도 바꾸지 않음 */
+    fun resetAll(): Boolean { if (!copy()) return false; swap(emptyMap()); return true }
+    /** 사본의 설정으로. 지금 설정도 먼저 사본으로 남김 */
+    fun back(id: String): Boolean { val j = runCatching { JSONObject(java.io.File(copies, id.substringAfterLast('/')).readText()).getJSONObject("v") }.getOrNull() ?: return false; if (!copy()) return false; val m = HashMap<String, Any>(); for (k in j.keys()) { val o = all[k] ?: continue; val x = j.get(k).let { if (it is Number) it.toDouble() else it }; if (fits(o, x)) m[k] = x }; swap(m); return true }
     fun isDefault(k: String) = v[k] == null
     fun watch(x: (String) -> Unit) { on.add(x) }
     private fun save() { if (dirty) return; dirty = true; App.main.postDelayed({ dirty = false; val s = pack().toString(); App.bg.execute { App.write(f, s) } }, 250) }

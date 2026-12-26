@@ -31,7 +31,7 @@ object Browser {
     fun makeWeb(t: Tab): PageView { val v = PageView(PageCtx(act!!), t); if (t.profile.isNotEmpty()) Profiles.service(t.profile); t.web = v; t.resting = false; return v }
 
     // ── 열기 ──
-    fun child(p: Tab) = Tab(mode = p.mode, box = p.box, jar = p.profile.removePrefix("temp-").takeIf { p.mode == Mode.TEMP }.orEmpty()).also { it.parent = p.id; it.group = p.group; it.way.from = p.way.node; add(it, p) }
+    fun child(p: Tab) = Tab(mode = p.mode, box = p.box, jar = p.profile.removePrefix("temp-").takeIf { p.mode == Mode.TEMP }.orEmpty()).also { it.parent = p.id; it.until = p.until; it.group = p.group; it.way.from = p.way.node; add(it, p) }
     private fun add(t: Tab, after: Tab?) { val i = if (after != null && Opts.str("newtab.where") == "next") { var j = tabs.indexOf(after) + 1; while (j in 1 until tabs.size && tabs[j].parent == after.id) j++; j } else tabs.size; tabs.add(i.coerceIn(0, tabs.size), t); touchSession() }
     fun open(url: String, from: Tab? = null, back: Boolean = false, mode: Mode? = null, box: String? = null): Tab? {
         val m = mode ?: from?.mode ?: Mode.NORMAL; if (m != Mode.NORMAL && !Profiles.ok) { Ui.toast(T("이 기기의 WebView 가 오래되어 개인 탭을 만들 수 없습니다", "This device's WebView is too old for private tabs")); return null }
@@ -47,8 +47,14 @@ object Browser {
         if (t === Floats.tab) Floats.end(); Ui.selected(t); act?.secure(t.mode == Mode.PRIVATE); act?.pipReady(); if (o != null && o.mode == Mode.TEMP) tempLater(o); governor(); touchSession()
     }
     fun step(d: Int): Tab? { val i = tabs.indexOf(cur); return tabs.getOrNull(i + d) }
-    private fun tempLater(t: Tab) { val at = t.used; App.main.postDelayed({ if (t in tabs && t !== cur && t !== split && t !== Floats.tab && t.used == at) close(t, undo = false) }, Opts.int("temp.min") * 60000L) }
+    private fun tempLater(t: Tab) { if (t.until != 0L) return; val at = t.used; App.main.postDelayed({ if (t in tabs && t !== cur && t !== split && t !== Floats.tab && t.used == at && t.until == 0L) close(t, undo = false) }, Opts.int("temp.min") * 60000L) }
 
+    /** 같은 저장 공간을 쓰는 임시 탭을 함께: 분 뒤에 (0 = 떠난 뒤, -1 = 직접 닫을 때까지) */
+    fun tempSet(t: Tab, min: Int) { val u = if (min > 0) System.currentTimeMillis() + min * 60000L else min.toLong(); for (x in tabs) if (x.mode == Mode.TEMP && x.profile == t.profile) x.until = u; if (min > 0) App.main.postDelayed(::tempCheck, min * 60000L + 50) }
+    /** 때가 지난 임시 탭을 닫음 (잠든 기기에서는 늦게 불릴 수 있어 돌아왔을 때도 봄) */
+    fun tempCheck() { val n = System.currentTimeMillis(); val l = tabs.filter { it.mode == Mode.TEMP && it.until in 1..n }; if (l.isNotEmpty()) { closeAll(l, undo = false); Ui.toast(T("때가 되어 임시 탭을 닫았습니다", "Closed the temporary tab on time")) } }
+    /** 주소와 보던 자리만 보통 탭으로. 로그인과 쿠키는 가져오지 않음 */
+    fun tempKeep(t: Tab) { val u = t.url; if (t.mode != Mode.TEMP || !Urls.isWeb(u)) return; val go = { s: org.json.JSONObject? -> open("", null, mode = Mode.NORMAL)?.let { n -> n.goal = s; n.load(u, how = "link"); close(t, undo = false); Ui.toast(T("보통 탭으로 남겼습니다. 로그인은 옮기지 않았습니다", "Kept as a normal tab. Sign-ins were not carried over")) }; Unit }; val w = t.web; if (w == null) go(null) else w.ask("here", org.json.JSONArray(listOf("later", 0, 0))) { go(it as? org.json.JSONObject) } }
     /** 미리 보던 페이지를 탭 목록에 넣음 */
     fun adopt(t: Tab, from: Tab, back: Boolean) { t.way.from = from.way.node; if (!t.hidden) { Hist.add(t.url, t.title); Trail.came(t, t.url, t.title, "link") }; add(t, from); if (back) { t.used = System.currentTimeMillis(); governor() } else select(t) }
     /** 나란히 보기에서 다른 쪽을 고름: 자리는 그대로, 막대만 그 탭을 가리킴 */
@@ -98,14 +104,14 @@ object Browser {
         for (t in tabs) if (t.web != null && t !== cur && t !== split && t !== Floats.tab) { if (on && t !== Media.tab && !t.sound && !t.keep && t.progress >= 100 && now - t.used >= rest) t.rest(true); if (on && free(t) && now - t.used >= drop) t.unload() }
         var n = live - liveMax(); if (n > 0) for (t in tabs.filter(::free).sortedBy { it.used }) { if (n-- <= 0) break; t.unload() }
     }
-    private fun tick() { App.main.postDelayed({ if (act != null) { governor(); Watch.tick(); Mem.sample { mb -> val lim = Opts.int("ram.mb"); if (lim > 0 && mb > lim) tabs.filter(::free).minByOrNull { it.used }?.let { it.unload(); Mem.note = T("한도 ${lim} MB 를 넘어 쉬는 탭 하나를 내렸습니다", "Over $lim MB: unloaded one tab") } }; Stat.save() }; tick() }, 20000) }
+    private fun tick() { App.main.postDelayed({ if (act != null) { tempCheck(); governor(); Watch.tick(); Mem.sample { mb -> val lim = Opts.int("ram.mb"); if (lim > 0 && mb > lim) tabs.filter(::free).minByOrNull { it.used }?.let { it.unload(); Mem.note = T("한도 ${lim} MB 를 넘어 쉬는 탭 하나를 내렸습니다", "Over $lim MB: unloaded one tab") } }; Stat.save() }; tick() }, 20000) }
     fun trim(level: Int) { if (act == null) return; @Suppress("DEPRECATION") val bad = level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND; if (bad) { Pics.trim(); val l = tabs.filter(::free).sortedBy { it.used }; l.take(if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) (l.size + 1) / 2 else l.size).forEach { it.unload() } } }
     fun freeNow(): Int { val l = tabs.filter(::free); l.forEach { it.unload() }; Pics.trim(); return l.size }
     private var goneAt = 0L
     /** 페이지를 그리는 프로세스가 죽음: 보던 탭만 다시 엶. 짧은 사이에 또 죽으면 멈추고 알림 */
     fun gone(t: Tab, crash: Boolean) { Media.gone(t); Floats.gone(t); if (t !== cur && t !== split) return; val now = System.currentTimeMillis(); if (now - goneAt < 15000) t.error = PageError("crash", t.url, if (crash) "" else "memory", go = { t.error = null; t.wake() }) else App.main.post { t.wake() }; goneAt = now }
     fun pause() { val on = Media.leave(); for (t in tabs) if (t !== on) t.web?.onPause(); save(true); runCatching { android.webkit.CookieManager.getInstance().flush() } }
-    fun resume() { Media.back(); cur?.let { it.web?.onResume(); it.resting = false; if (it.web == null) it.wake() }; split?.web?.onResume(); Floats.tab?.web?.onResume() }
+    fun resume() { tempCheck(); Media.back(); cur?.let { it.web?.onResume(); it.resting = false; if (it.web == null) it.wake() }; split?.web?.onResume(); Floats.tab?.web?.onResume() }
 
     // ── 세션 ──
     private var pend = false; private val f get() = App.file("session.json")

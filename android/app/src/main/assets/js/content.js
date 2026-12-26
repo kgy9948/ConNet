@@ -42,7 +42,7 @@
   const startProc = l => { procs = l.map(parse).filter(Boolean); if (!procs.length) return; doProc(); new MutationObserver(() => { if (!ptm) ptm = setTimeout(doProc, 120); }).observe(D.documentElement, { childList: true, subtree: true }); };
   const ready = f => D.readyState === 'loading' ? D.addEventListener('DOMContentLoaded', f, { once: true }) : f();
   const early = f => { if (D.body) return f(); const m = new MutationObserver(() => { if (D.body) { m.disconnect(); f(); } }); m.observe(D, { childList: true, subtree: true }); };
-  P.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.css) add(m.css); if (m.proc && m.proc.length) ready(() => startProc(m.proc)); if (m.gen) early(startCos); if (m.pip) pc = m.pip; if (m.fx) setFix(m.fx); if (m.ed) edit(m.ed); if (m.rd) read(m.rd); if (m.mk) setTimeout(() => send('mk', { n: markIt(m.mk.l, m.mk.c) }), 0); if (m.media) doMedia(m.media, m.v); if (m.yt) D.dispatchEvent(new CustomEvent('/*YT*/i', { detail: m.yt })); };
+  P.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.css) add(m.css); if (m.proc && m.proc.length) ready(() => startProc(m.proc)); if (m.gen) early(startCos); if (m.pip) pc = m.pip; if (m.fx) setFix(m.fx); if (m.ed) edit(m.ed); if (m.rd) read(m.rd); if (m.ask) answer(m.ask); if (m.pins) ready(() => setPins(m.pins)); if (m.mk) setTimeout(() => send('mk', { n: markIt(m.mk.l, m.mk.c) }), 0); if (m.media) doMedia(m.media, m.v); if (m.yt) D.dispatchEvent(new CustomEvent('/*YT*/i', { detail: m.yt })); };
   // ── 손짓: 두 손가락이 닿은 자리에서 페이지가 스스로 쓰는지(지도 · 그림판 · 확대한 화면) 보고 앱에 알림 ──
   let g = 0; const say = v => { if (g !== v) { g = v; send('g', { v }); } };
   const own = e => { try { if (visualViewport && visualViewport.scale > 1.02) return true; } catch (x) { } for (; e && e.nodeType === 1; e = e.parentElement || (e.getRootNode && e.getRootNode().host)) { const t = getComputedStyle(e).touchAction; if (t === 'none' || (t !== 'auto' && t !== 'manipulation' && !t.includes('pinch-zoom'))) return true; } return false; };
@@ -137,5 +137,12 @@
     else if (m.op === 'undo') { if (ed.keep) { fixer().set(ed.keep); ed.keep = null; } tell(); }
     else if (m.op === 'scr') { let e = under(m.x, m.y); while (e && e !== D.body && !(e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; if (e && e !== D.body) e.scrollTop += m.dy; }
   };
+  // ── 모음판 · 나중에 볼 자리 · 붙인 쪽지 (PC 판과 같은 파일) ──
+  const hereIt = /*HERE*/null;
+  const grabIt = /*GRAB*/null;
+  const spotIt = /*SPOT*/null;
+  const pinsOf = /*PINS*/null;
+  let pn = null; const setPins = m => { if (!pn && !m.l.length) return; if (!pn) pn = pinsOf(o => send('pn', { o })); pn.set(m.l, m.c, m.w); if (m.show) setTimeout(() => pn.show(m.show), 300); };
+  const answer = async m => { let v = null; const [a, x, y, ...r] = m.a, [l, t] = view(); try { v = m.k === 'here' ? hereIt(a, x + l, y + t) : m.k === 'grab' ? grabIt(a, x + l, y + t, ...r) : m.k === 'spot' ? await spotIt(a, x) : m.k === 'pins' ? pn ? pn.test() : [] : null; } catch (e) { } send('an', { id: m.id, v }); };
   send('hi', { p: top ? location.pathname : '' });
 })();

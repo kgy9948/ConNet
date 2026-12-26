@@ -1,4 +1,22 @@
 # 바뀐 점
+## 0.10.0 (2026-12-26)
+- **나중에 볼 자리**: 읽던 페이지에서 Alt+L (휴대폰은 메뉴 › 나중에 이 자리) 을 누르면 보고 있던 줄을 그대로 남깁니다. 목록에서 열면 새 탭에서도, 창 너비가 달라도 그 줄이 화면의 같은 높이에 옵니다. 보던 영상은 그때의 시간부터 이어집니다
+- **페이지에 붙이는 쪽지**: 글을 고르거나 빈 곳을 눌러 쪽지를 붙입니다. 끌어서 옮기고, 접어 두고, 다음에 열어도 그 글 옆에 있습니다. 쪽지는 이 기기에만 있고, 쓰는 동안에도 사이트가 읽지 못합니다. 붙였던 글이 페이지에서 없어지면 그렇다고 알려 줍니다
+- 두 가지 모두 찾기 · 메모 · 되돌리기가 되고, PC 와 휴대폰이 같은 파일(.cnpins)로 주고받습니다. 비공개 창 · 개인 탭 · 사라지는 탭의 페이지는 남기지 않습니다
+- **모든 설정을 처음 값으로**: 설정 › 기본 브라우저와 처음 설정에 있습니다. 되돌리기 전의 설정을 사본으로 남겨 두어, 마음에 들지 않으면 그때의 설정으로 돌아갑니다. 북마크 · 기록 · 비밀번호 · 사이트마다 정한 것은 건드리지 않습니다
+- 휴대폰: **모음판**이 생겼습니다. 글을 고르거나 그림 · 링크를 누르고 있으면 넣을 수 있고, 카드와 표로 보고, 있던 자리로 돌아가고, PC 의 모음판 파일(.cnboard)을 주고받습니다
+- 휴대폰: 임시 탭이 **언제 닫히는지** 정할 수 있습니다. 주소 옆에 남은 시간이 보이고, 보던 자리 그대로 보통 탭으로 남길 수도 있습니다
+- 휴대폰: 앱을 켤 때 'Android 개발자 확인' 안내가 나옵니다. 이번만, 다음 업데이트까지, 또는 다시 보지 않게 닫을 수 있고, 링크나 공유로 열었을 때는 나오지 않습니다
+
+---
+- **Read later, at the exact line**: press Alt+L on a page (phone: menu › Read later). Open it from the list and that line is back at the same height, in a new tab or another window width. A video continues where you were
+- **Notes on pages**: select text or pick a spot and stick a note there. Drag it, fold it, find it next to the same text next time. Notes stay on this device, and sites can't read them, not even while you write. If the text is gone from the page, the note says so
+- Both can be searched, undone and exchanged between PC and phone as a file (.cnpins). Pages in private windows, private tabs and disappearing tabs are never kept
+- **Reset all settings**: in Settings › Default browser and first setup. A copy of your settings is kept so you can go back. Bookmarks, history, passwords and per-site choices are not touched
+- Phone: the **board** is here. Select text, or hold an image or link, to add it. View as cards or a table, jump back to where it was, and exchange board files (.cnboard) with the PC
+- Phone: choose **when a temporary tab closes**. The time left is shown next to the address, and you can keep the page as a normal tab at the same place
+- Phone: a notice about Android developer verification appears when you start the app. Close it once, until the next update, or for good. It never appears when the app was opened by a link or by sharing
+
 ## 0.9.16 (2026-12-26)
 - 보안 경고 화면에서 **이 사이트를 영구적으로 신뢰함**을 고르면 주소 칸에 빨간 "안전하지 않음" 대신 주황색 **신뢰하는 사이트**가 보입니다. 0.9.11 부터 허용해 둔 사이트도 그대로 신뢰하는 사이트로 보입니다
 - 그 주소 · 그때의 인증서 · 그때의 문제에만 해당합니다. 달라지면 다시 경고하고, "그래도 열기" 로 이번만 연 곳과 비공개 창 · 개인 탭은 전처럼 빨간색입니다

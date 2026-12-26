@@ -23,8 +23,8 @@ namespace ConNet
         /// <summary>kind: text · image · link · row · page(고른 글이 없으면 페이지의 주소) · drag. x, y 는 창 안의 자리</summary>
         public async Task<BoardItem> Collect(string kind, double x = 0, double y = 0, string src = "", string href = "", string board = null)
         {
-            if (C == null || Inside || !Urls.IsWeb(Url)) { Win?.Toast(I18n.T("웹 페이지에서 쓸 수 있습니다")); return null; } var bs = Profile.Boards; string u = Url, tt = Title;
-            var o = await Mine("(" + Res.Text("js/grab.js").Replace("/*SEL*/null", Res.Text("js/sel.js")).Trim() + ")(" + MiniJson.Write(kind) + "," + Num(x) + "*innerWidth/" + Math.Max(1, Pane.Width) + "," + Num(y) + "*innerHeight/" + Math.Max(1, Pane.Height) + "," + MiniJson.Write(src ?? "") + "," + MiniJson.Write(href ?? "") + ")") as Dictionary<string, object>; if (o == null) { Win?.Toast(I18n.T("이 부분은 모음판에 넣을 수 없습니다")); return null; }
+            if (C == null || Inside || !Urls.IsWeb(Url)) { Win?.Toast(I18n.T("웹 페이지에서 쓸 수 있습니다")); return null; } await Helper(); if (C == null) return null; var bs = Profile.Boards; string u = Url, tt = Title;
+            var o = await Mine("(" + Res.Js("grab") + ")(" + MiniJson.Write(kind) + "," + Num(x) + "*innerWidth/" + Math.Max(1, Pane.Width) + "," + Num(y) + "*innerHeight/" + Math.Max(1, Pane.Height) + "," + MiniJson.Write(src ?? "") + "," + MiniJson.Write(href ?? "") + ")") as Dictionary<string, object>; if (o == null) { Win?.Toast(I18n.T("이 부분은 모음판에 넣을 수 없습니다")); return null; }
             bool lost = false; if (o.S("k") == "image") { var b = await Picture(o.S("src")); string f = b == null ? null : bs.Put(b); if (f != null) o["file"] = f; else if (Urls.IsWeb(o.S("src"))) { o["k"] = "link"; o["href"] = o.S("src"); lost = true; } }
             if (!Private) { o["url"] = u; o["title"] = tt; } else o.Remove("spot"); var i = bs.Add(o, board); if (i == null) { Win?.Toast(I18n.T("이 부분은 모음판에 넣을 수 없습니다")); return null; }
             string nm = bs.L.First(q => q.Id == i.B).Name; var w = Win; bool seen = w != null && w.Side.Visible && w.Side.Page == "board"; if (lost) w?.Toast(I18n.T("그림을 읽지 못해 주소만 넣었습니다")); else if (!seen) w?.Toast(I18n.F("“{0}” 에 넣었습니다", nm), I18n.T("보기"), () => w.ToggleSide("board", true)); return i;
@@ -38,7 +38,7 @@ namespace ConNet
             // avif 같은 종류는 이 브라우저가 풀어 png 로
             b64 = await Mine("fetch('data:;base64," + b64 + "').then(r=>r.blob()).then(createImageBitmap).then(b=>{const c=new OffscreenCanvas(b.width,b.height);c.getContext('2d').drawImage(b,0,0);return c.convertToBlob({type:'image/png'})}).then(b=>new Promise(k=>{const f=new FileReader();f.onload=()=>k(f.result.split(',')[1]);f.readAsDataURL(b)})).catch(()=>null)") as string; try { return b64 == null ? null : Convert.FromBase64String(b64); } catch { return null; }
         }
-        public async Task SpotShow(Dictionary<string, object> s) { var r = await Mine("(" + Res.Text("js/spot.js").Trim() + ")(" + MiniJson.Write(s) + "," + MiniJson.Write(Skin.Hex(Skin.Cur.Accent)) + ")") as string; if (r == "near" || r == "y" && s.S("q").Length > 0) Win?.Toast(I18n.T(r == "near" ? "그 글은 페이지에서 바뀌었습니다. 있던 자리를 보여 줍니다" : "그 글을 페이지에서 찾지 못했습니다")); }
+        public async Task SpotShow(Dictionary<string, object> s) { var r = await Mine("(" + Res.Js("spot") + ")(" + MiniJson.Write(s) + "," + MiniJson.Write(Skin.Hex(Skin.Cur.Accent)) + ")") as string; if (r == "near" || r == "y" && s.S("q").Length > 0) Win?.Toast(I18n.T(r == "near" ? "그 글은 페이지에서 바뀌었습니다. 있던 자리를 보여 줍니다" : "그 글을 페이지에서 찾지 못했습니다")); }
         async void SpotSoon() { var s = SpotNow; SpotNow = null; string u = Url; await Task.Delay(300); if (!_closed && C != null && Url == u) await SpotShow(s); }
 
         // ── 모음판 칸에 놓기 ──

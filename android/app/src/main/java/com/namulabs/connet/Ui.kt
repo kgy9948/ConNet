@@ -41,7 +41,7 @@ object Ui {
     // 한눈에 보기 0 → 1, 입력 판 0 → 1
     val over = Animatable(0f); val inp = Animatable(0f); var overOpen by mutableStateOf(false); var inputOpen by mutableStateOf(false); var inputText by mutableStateOf(""); var inputSel by mutableStateOf(true); var inputNew by mutableStateOf(false)
     var page by mutableStateOf<String?>(null); var sheet by mutableStateOf<String?>(null); val asks = mutableStateListOf<Ask>(); var toast by mutableStateOf<Toast?>(null); var find by mutableStateOf<Find?>(null); var pick by mutableStateOf<Picked?>(null); var pickAway by mutableStateOf(false)
-    var full by mutableStateOf<Full?>(null); var fullHost: FullBox? = null; var ring by mutableStateOf<Ring?>(null); var peek by mutableStateOf<Peek?>(null); var image by mutableStateOf<ImageAt?>(null); var pip by mutableStateOf(false); val muteDialogs = HashSet<String>(); var barHide by mutableStateOf(false); var practice: ((String) -> Unit)? = null; var barAt = Offset.Zero; /** 페이지 위에서 부분을 고르는 중 */ var edit by mutableStateOf<Edit?>(null); var fixSite = ""; var settingAt by mutableStateOf(""); private var direct = ""
+    var full by mutableStateOf<Full?>(null); var fullHost: FullBox? = null; var ring by mutableStateOf<Ring?>(null); var peek by mutableStateOf<Peek?>(null); var image by mutableStateOf<ImageAt?>(null); /** 모음판에서 나란히 견줄 것 */ var compare by mutableStateOf<List<String>>(emptyList()); var pip by mutableStateOf(false); val muteDialogs = HashSet<String>(); var barHide by mutableStateOf(false); var practice: ((String) -> Unit)? = null; var barAt = Offset.Zero; /** 페이지 위에서 부분을 고르는 중 */ var edit by mutableStateOf<Edit?>(null); var fixSite = ""; var settingAt by mutableStateOf(""); private var direct = ""
     private fun spec(): AnimationSpec<Float> = if (still || !Opts.on("motion")) snap() else spring(1f, 520f, .001f)
 
     /** 일반 방식의 주소 표시줄이 위에 있는가 (ConNet 방식의 막대는 늘 아래나 옆) */
@@ -72,7 +72,7 @@ object Ui {
     fun moved(t: Tab, v: PageView) { stage?.moved(t, v) }
     fun drawn(t: Tab) { stage?.drawn(t); if (t.livePic == null) App.main.postDelayed({ if (t.livePic == null) shoot(t) }, 250) }
     fun finished(t: Tab) { if (t === Browser.cur) App.main.postDelayed({ if (t === Browser.cur) shoot(t) }, 500) }
-    fun selected(t: Tab) { edit?.end(); find = null; pick?.mode?.finish(); barHide = false; peek?.let { closePreview() }; ring = null; image = null; stage?.sync() }
+    fun selected(t: Tab) { edit?.end(); Pins.picking = null; find = null; pick?.mode?.finish(); barHide = false; peek?.let { closePreview() }; ring = null; image = null; stage?.sync() }
     private var idle: Runnable? = null; private var acc = 0
     fun scrolled(v: PageView, d: Int) { if (v.tab !== Browser.cur) return; if (Opts.on("bar.autohide") && edit == null) { acc = if ((acc > 0) == (d > 0)) acc + d else d; if (acc > 40 * dp && v.scrollY > 100 * dp) barHide = true else if (acc < -24 * dp || v.scrollY < 20 * dp) barHide = false }; idle?.let(App.main::removeCallbacks); idle = Runnable { idle = null; shoot(v.tab) }.also { App.main.postDelayed(it, 700) } }
     /** 화면을 두드리는 때: 방금 움직여 아직 찍지 않은 모습이 있으면 지금 찍어 둠 (뒤로 올 때 보일 그림) */
@@ -98,11 +98,11 @@ object Ui {
     /** 뒤로 단추가 닫을 것이 있는가 */
     fun back(): Boolean {
         when { asks.isNotEmpty() -> { val a = asks.last(); asks.remove(a); when (a) { is Ask.Js -> a.done(false, null); is Ask.Yes -> a.done(false); is Ask.Auth -> a.done(null, null); is Ask.Perm -> a.done(false, false); is Ask.File -> a.done(null); is Ask.App -> a.done(false, false); is Ask.Down -> a.done(false, ""); is Ask.Pick -> a.done(null); is Ask.Write -> a.done(null) } }
-            full != null -> full?.cb?.onCustomViewHidden(); ring != null -> ring = null; peek != null -> closePreview(); image != null -> image = null; pick != null -> pick?.mode?.finish(); sheet != null -> sheet = null; inputOpen -> closeInput(); page != null -> page = pageParent(page!!); overOpen -> overview(false); edit != null -> edit?.let { if (it.color) it.color = false else if (it.at != null) { it.op("drop"); it.at = null; it.r = null } else it.end() }
+            full != null -> full?.cb?.onCustomViewHidden(); ring != null -> ring = null; peek != null -> closePreview(); image != null -> image = null; pick != null -> pick?.mode?.finish(); sheet != null -> sheet = null; compare.isNotEmpty() -> compare = emptyList(); inputOpen -> closeInput(); page != null -> page = pageParent(page!!); overOpen -> overview(false); Pins.picking != null -> Pins.picking = null; edit != null -> edit?.let { if (it.color) it.color = false else if (it.at != null) { it.op("drop"); it.at = null; it.r = null } else it.end() }
             find != null -> { find?.tab?.web?.clearMatches(); find = null }; Browser.cur?.reader == true -> { Browser.cur?.reader = false; Speak.stop() }; else -> return false }
         return true
     }
-    val covered get() = asks.isNotEmpty() || full != null || ring != null || peek != null || image != null || pick != null || sheet != null || inputOpen || page != null || overOpen || edit != null || find != null || Browser.cur?.reader == true
+    val covered get() = asks.isNotEmpty() || full != null || ring != null || peek != null || image != null || pick != null || sheet != null || inputOpen || page != null || overOpen || edit != null || Pins.picking != null || find != null || Browser.cur?.reader == true
     private fun pageParent(p: String) = if (p == direct) null else if (p.startsWith("follow:")) "follows" else when (p) { "youtube", "theme", "practice", "ring", "lists", "sites", "scripts", "engines", "all", "about", "dev", "boxes" -> "settings"; else -> null }
 }
 
