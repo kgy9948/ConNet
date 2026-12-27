@@ -61,7 +61,7 @@ fun Root(a: MainActivity) {
         Box(area.zIndex(if (Ui.over.value >= .999f) -1f else 1f)) {
             AndroidView({ Stage(a).also { it.sync() } }, Modifier.fillMaxSize(), update = { Browser.cur; Browser.split; Browser.cur?.web; Browser.split?.web; it.sync() })
             if (Browser.split != null) SplitHandle()
-            if (Ui.over.value < .5f) { if (c != null && c.start) StartPage(c) else if (c?.error != null) ErrorPage(c, c.error!!) else if (c?.reader == true) Reader.art?.let { ReaderView(c, it) }; Ui.edit?.let { if (it.tab === c) EditLayer(it) }; Pins.picking?.let { if (it === c) PinLayer(it) } }
+            if (Ui.over.value < .5f) { if (c != null && c.start) StartPage(c) else if (c?.error != null) ErrorPage(c, c.error!!) else if (c?.reader == true) Reader.art?.let { ReaderView(c, it) }; Ui.edit?.let { if (it.tab === c) EditLayer(it) }; Pins.picking?.let { if (it === c) PinLayer(it) }; PullMark(Modifier.align(Alignment.TopCenter)); Refuse.said?.let { if (it.tab === c && c?.error == null && c?.reader != true) RefuseBar(it, Modifier.align(if (normalTop) Alignment.TopCenter else Alignment.BottomCenter)) } }
         }
         Box(Modifier.zIndex(2f).fillMaxSize()) {
             val barAlpha = (1 - Ui.over.value * 2.2f).coerceIn(0f, 1f)
@@ -151,6 +151,9 @@ fun BottomBar(m: Modifier, nav: Dp, left: Dp, right: Dp, gone: Float = 0f) {
 private fun barBtns(t: Tab, max: Int, skip: Set<String> = emptySet()): List<String> { val on = Opts.words("bar.btns"); val l = listOf("back", "forward", "reload", "home").filter { it in on && it !in skip && (it != "forward" || t.canForward) }.toMutableList(); for (k in listOf("home", "forward", "back", "reload")) if (l.size > maxOf(0, max)) l.remove(k); return l }
 @Composable
 private fun BarBtns(t: Tab, l: List<String>) { for (k in l) when (k) { "back" -> IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, T("뒤로", "Back"), size = 42.dp, enabled = t.canBack || Browser.tab(t.parent) != null) { Acts.run("back") }; "forward" -> IconBtn(Icons.AutoMirrored.Outlined.ArrowForward, T("앞으로", "Forward"), size = 42.dp) { Acts.run("forward") }; "reload" -> IconBtn(if (t.progress < 100) Icons.Outlined.Close else Icons.Outlined.Refresh, if (t.progress < 100) T("멈춤", "Stop") else T("새로 고침", "Reload"), size = 42.dp, enabled = !t.start) { Acts.run("reload") }; "home" -> IconBtn(Icons.Outlined.Home, T("홈", "Home"), size = 42.dp) { Acts.run("home") } } }
+/** 당겨서 새로 고침: 끝까지 당기면 채워짐 */
+@Composable
+fun PullMark(m: Modifier) { val l = LocalLook.current; val p = Ui.pull; if (p <= 0f) return; val on = p >= 1f; Box(m.offset(y = 14.dp + 46.dp * minOf(p, 1f)).size(44.dp).shadow(6.dp, CircleShape).background(if (on) l.accent else l.surface, CircleShape).semantics { contentDescription = if (on) T("놓으면 새로 고침", "Release to reload") else T("당겨서 새로 고침", "Pull to reload") }, Alignment.Center) { Icon(Icons.Outlined.Refresh, null, Modifier.size(24.dp).graphicsLayer { rotationZ = p * 270f; alpha = .4f + .6f * minOf(p, 1f) }, tint = if (on) l.onAccent else l.text) } }
 @Composable
 private fun CurrentTab(t: Tab, m: Modifier) { val l = LocalLook.current; val g = Browser.group(t.group)
     val p by animateFloatAsState(if (t.progress < 100) t.progress / 100f else 0f, label = "p")

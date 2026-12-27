@@ -54,6 +54,7 @@ object Lists {
             runCatching(get).recoverCatching { Thread.sleep(1500); get() }.onFailure { bad++; o.put("try", now); Log.w("list ${x.id}: ${it.message}") }
             m.put(x.id, o)
         }
+        val cm = m.optJSONObject("calm") ?: JSONObject(); if (force || now - cm.optLong("t") > 7 * 86400_000L && now - cm.optLong("try") > 3600_000) { cm.put("try", now); runCatching { val c = URL(com.namulabs.connet.filter.Calm.URL).openConnection() as HttpURLConnection; c.connectTimeout = 10000; c.readTimeout = 10000; if (c.responseCode == 200) c.inputStream.use { com.namulabs.connet.filter.Calm.take(String(Boards.all(it, 200_000) ?: ByteArray(0))) }; cm.put("t", now) }.onFailure { Log.w("calm ${it.message}") }; m.put("calm", cm) }
         App.write(meta, m.toString()); if (current?.key != key()) rebuild(); return bad
     }
     fun updated(id: String) = runCatching { JSONObject(meta.readText()).getJSONObject(id).getLong("t") }.getOrDefault(0L)

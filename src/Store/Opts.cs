@@ -29,7 +29,7 @@ namespace ConNet
             // 검색
             T("search.engine", "google"); T("search.engines"); B("search.suggest", false); B("suggest.history", true); B("suggest.marks", true); B("suggest.tabs", true); B("learn.words", true); B("learn.sites", true);
             // 방패
-            B("shield.on", true); P("shield.ads", "std", "off std strict"); B("shield.cosmetic", true); B("shield.scriptlets", true); P("cookies", "third", "all third none"); P("fp", "std", "off std strict"); P("https", "try", "off try only"); B("clean.url", true); B("gpc", true); P("webrtc", "public", "default public proxy", true, true); B("popup.block", true); P("autoplay", "sound", "allow sound block", true, true); B("smartscreen", true); P("referrer", "default", "default origin"); T("lists.on"); T("lists.custom"); B("lists.auto", true, false); T("filters.mine"); B("cookiebanner", false);
+            B("shield.on", true); P("shield.ads", "std", "off std strict"); B("shield.cosmetic", true); B("shield.scriptlets", true); P("cookies", "third", "all third none"); P("fp", "off", "off std strict"); P("https", "try", "off try only"); B("clean.url", true); B("gpc", false); P("webrtc", "public", "default public proxy", true, true); B("popup.block", true); P("autoplay", "sound", "allow sound block", true, true); B("smartscreen", true); P("referrer", "default", "default origin"); T("lists.on"); T("lists.custom"); B("lists.auto", true, false); T("filters.mine"); B("cookiebanner", false);
             B("yt.on", true); P("yt.level", "std", "weak std strong"); foreach (var k in new[] { "video", "overlay", "feed", "premium", "still", "notice" }) B("yt." + k, true); B("yt.shelf", false); B("yt.sb", false); T("yt.sbcats", "sponsor selfpromo interaction"); T("yt.allow", "{}"); B("yt.guest", false); B("yt.force", true); N("yt.wait", 8, 3, 60); N("yt.mode", 0, 0, 9, false); T("yt.front");
             B("js.on", true); P("perm.default", "ask", "ask block");
             // 개인 정보
@@ -110,7 +110,7 @@ namespace ConNet
     {
         readonly string _path; readonly Dictionary<string, object> _d; bool _dirty;
         public event Action<string> Changed;
-        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "https", "off try only" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "gesture", "off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
+        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "calm", "on off" }, { "https", "off try only" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "gesture", "off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
         public Sites(string path) { _path = path; _d = path == null ? new Dictionary<string, object>() : Paths.ReadJson(path); }
         public string Get(string site, string k) => _d.O(site).S(k, null);
         public bool Set(string site, string k, string v)
@@ -127,7 +127,9 @@ namespace ConNet
         public bool Shield(string site) { var v = Get(site, "shield"); return v == null ? Opts.On("shield.on") : v == "on"; }
         public string Ads(string site) => !Shield(site) ? "off" : Get(site, "ads") ?? Opts.Str("shield.ads");
         public string Cookies(string site) => !Shield(site) ? "all" : Get(site, "cookies") ?? Opts.Str("cookies");
-        public string Fp(string site) => !Shield(site) ? "off" : Get(site, "fp") ?? Opts.Str("fp");
+        public string Fp(string site) => !Shield(site) ? "off" : Get(site, "fp") ?? (Calm(site) ? "off" : Opts.Str("fp"));
+        /// <summary>까다로운 사이트: 사이트 자신의 요청 · 스크립트를 건드리지 않음 (목록에 있거나, 접속을 거부당해 배운 곳)</summary>
+        public bool Calm(string site) { var v = Get(site, "calm"); return v != null ? v == "on" : Filter.Calm.Has(site) || Tab.Calmed.Contains(site); }
         public string Https(string site) => Get(site, "https") ?? Opts.Str("https");
         public bool Js(string site) { var v = Get(site, "js"); return v == null ? Opts.On("js.on") : v == "on"; }
         public bool Cosmetic(string site) { var v = Get(site, "cosmetic"); return Shield(site) && (v == null ? Opts.On("shield.cosmetic") : v == "on"); }

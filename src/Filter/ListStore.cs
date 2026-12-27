@@ -122,6 +122,7 @@ namespace ConNet.Filter
                     }
                     catch (Exception ex) { bad.Add(x.Name); m["try"] = J.Now; meta[x.Id] = m; Kit.Log("목록 받기 실패 " + x.Id + ": " + ex.GetBaseException().Message); }
                 }
+                { var m = meta.O("calm"); if ((force || J.Now - m.N("t") > 7 * 86400000.0) && J.Now - m.N("try") > 3600000) { m["try"] = J.Now; try { if (Calm.Take(await Http.GetStringAsync(Calm.Url).ConfigureAwait(false))) changed = true; m["t"] = J.Now; } catch (Exception ex) { Kit.Log("까다로운 사이트 목록: " + ex.GetBaseException().Message); } meta["calm"] = m; } }
                 Paths.Write(Meta, MiniJson.Write(meta)); if (changed || Current == null || Current.Key != Key()) Rebuild();
             }
             finally { State = ""; _busy = 0; Ready0(); }

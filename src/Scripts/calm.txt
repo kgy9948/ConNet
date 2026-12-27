@@ -1,0 +1,41 @@
+! ConNet careful sites
+! Version: 1
+! Expires: 7 days
+! 접속을 까다롭게 살피는 쇼핑 · 은행 · 예매 사이트 (한 줄에 등록 도메인 하나). 여기서는 사이트 자신의 요청과 스크립트를 건드리지 않습니다.
+coupang.com
+gmarket.co.kr
+auction.co.kr
+11st.co.kr
+ssg.com
+lotteon.com
+musinsa.com
+oliveyoung.co.kr
+hmall.com
+cjonstyle.com
+gsshop.com
+kream.co.kr
+nike.com
+adidas.co.kr
+ikea.com
+costco.co.kr
+koreanair.com
+flyasiana.com
+jejuair.net
+jinair.com
+twayair.com
+kbstar.com
+shinhan.com
+wooribank.com
+kebhana.com
+nonghyup.com
+ibk.co.kr
+kakaobank.com
+letskorail.com
+srail.kr
+interpark.com
+melon.com
+yes24.com
+ticketlink.co.kr
+amazon.com
+aliexpress.com
+temu.com

@@ -79,16 +79,16 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     fun load(raw: String, typed: Boolean = false, how: String = "typed") {
         halted = false; var u = Shield.clean(raw); this.typed = typed; this.how = how; error = null; reader = false
         if (Urls.isWeb(u)) { val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (u.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !plain(u, c.https)) { u = "https://" + u.substring(7); upgraded = u } }
-        val v = web ?: Browser.makeWeb(this); aim = if (url.isNotEmpty() && u != url && Urls.isWeb(u)) u else ""; if (url.isEmpty()) url = u; progress = 5; v.go(u); if (error == null) Arrive.go(this, v, u)
+        val v = web ?: Browser.makeWeb(this); aim = if (url.isNotEmpty() && u != url && Urls.isWeb(u)) u else ""; if (url.isEmpty()) url = u; progress = 5; Arrive.go(this, v, u); v.go(u)      // 먼저 적어 두고 보냄: 엔진의 다른 줄이 요청을 바로 내보냄
     }
-    fun back(): Boolean { trip = null; error?.let { if (it.back != null) { it.back.invoke(); return true }; error = null; if (web?.url == null) { url = ""; return true }; return true }; val v = web ?: return false; if (!v.canGoBack()) return false; Ui.probe?.invoke("go"); Ui.stage?.hop(this, -1); stepping = true; v.step(-1); return true }
-    fun forward() { trip = null; web?.takeIf { it.canGoForward() }?.let { Ui.stage?.hop(this, 1); stepping = true; it.step(1) } }
+    fun back(): Boolean { Arrive.drop(this, "back"); error?.let { if (it.back != null) { it.back.invoke(); return true }; error = null; if (web?.url == null) { url = ""; return true }; return true }; val v = web ?: return false; if (!v.canGoBack()) return false; Ui.probe?.invoke("go"); Ui.stage?.hop(this, -1); stepping = true; v.step(-1); return true }
+    fun forward() { Arrive.drop(this, "forward"); web?.takeIf { it.canGoForward() }?.let { Ui.stage?.hop(this, 1); stepping = true; it.step(1) } }
     /** 정해 둔 홈 주소, 없으면 새 탭 화면 */
-    fun home() { trip = null; val h = Opts.str("home.url"); if (h.isNotEmpty()) { load(h); return }; error = null; web?.let { v -> web = null; sound = false; v.end() }; url = ""; title = ""; icon = null; aim = ""; state = null; unsafe = null; progress = 100; canBack = false; canForward = false; reader = false; Ui.stage?.sync(); Browser.touchSession() }
+    fun home() { Arrive.drop(this, "home"); val h = Opts.str("home.url"); if (h.isNotEmpty()) { load(h); return }; error = null; web?.let { v -> web = null; sound = false; v.end() }; url = ""; title = ""; icon = null; aim = ""; state = null; unsafe = null; progress = 100; canBack = false; canForward = false; reader = false; Ui.stage?.sync(); Browser.touchSession() }
     fun reload() { halted = false; val e = error; error = null; if (e != null && e.kind != "crash") { load(e.url); return }; if (aim.isNotEmpty()) { load(aim); return }; if (web != null && url.isNotEmpty() && web?.url.let { it.isNullOrEmpty() || it == "about:blank" }) { load(url); return }; if (web == null) wake() else web?.reload() }
     /** 멈춘 뒤에 늦게 오는 진행 소식이 다시 여는 중으로 되돌리지 않게 */
     var halted = false
-    fun stop() { halted = true; trip = null; web?.stopLoading(); progress = 100 }
+    fun stop() { halted = true; Arrive.drop(this, "stop"); web?.stopLoading(); progress = 100 }
     fun saveState() { val v = web ?: return; val b = Bundle(); runCatching { v.saveState(b) }; for (k in b.keySet()) { val x = b.getByteArray(k) ?: continue; if (x.size < 2_000_000) state = k.toByteArray().let { n -> byteArrayOf(n.size.toByte()) + n + x } }; savedY = v.scrollY }
     /** 다시 살리기: 저장해 둔 앞뒤 기록까지 */
     fun wake() {

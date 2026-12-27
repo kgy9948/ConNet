@@ -1,4 +1,26 @@
 # 바뀐 점
+## 0.10.2 (2026-12-28)
+- **친 주소로 가지 않던 경우를 더 고쳤습니다.** 주소 칸에서 누른 Enter 가 떠나는 페이지로 흘러들어 옛 검색이 다시 보내지거나(PC), 뒤로 · 멈춤 단추가 눌리던 것(자판을 쓰는 휴대폰 · 태블릿), 치는 동안 페이지가 알림을 띄우면 주소 칸이 닫히던 것입니다. 이제 Enter 는 뗄 때까지 주소 칸의 것이고, 옛 페이지의 늦은 소식은 친 주소를 바꾸지 못합니다
+- **쿠팡 같은 쇼핑몰에서 "Access Denied" 가 뜨던 것을 고쳤습니다.** ConNet 의 보호 기능이 사이트의 접속 확인을 방해하고 있었습니다. 이제 쇼핑 · 은행 · 항공 · 예매 사이트 37곳에서는 사이트 자신의 요청과 스크립트를 건드리지 않습니다. 다른 회사의 광고는 전처럼 막습니다
+- 목록에 없는 사이트가 접속을 거부하면 그 사이트에서만 보호 기능 일부를 쉬게 하고 한 번만 다시 엽니다. 그래도 거부하면 **보호 기능 없이 다시 열기 · 쿠키 지우고 다시 · 다른 브라우저로 열기** 가운데 고를 수 있습니다
+- **지문 흐리기**와 **추적 거부 알리기(GPC)** 는 처음에 꺼 둡니다. 켜면 사이트가 접속을 거부할 수 있기 때문입니다. 설정 › 차단에서 켤 수 있고, 직접 골라 둔 값은 그대로입니다
+- 휴대폰: 맨 위에서 **아래로 당기면 새로 고침**합니다. 설정에서 끌 수 있습니다
+- 휴대폰: 0.10.1 에서 연 페이지가 가끔 두 번 읽히던 것을 고쳤습니다. 다른 앱에서 연 링크 대신 빈 화면이 나올 수 있던 틈도 막았습니다
+- PC: 결제나 주문처럼 양식을 보내서 열린 페이지를 새로 고치면 **다시 보낼지 먼저 묻습니다**. 전에는 묻지 않고 한 번 더 보냈습니다
+- PC: 카카오톡처럼 다른 프로그램을 여는 링크를 누르면 보던 페이지가 오류 화면으로 덮이던 것을 고쳤습니다. 휴대폰 앱을 여는 주소는 PC 에서 열 수 없다고 알려 줍니다
+- PC: 막은 팝업을 "한 번 열기" 로 열면 로그인 · 결제 결과가 원래 페이지로 돌아가지 않던 것을 고쳤습니다
+
+---
+- **Fixed more cases where a typed address did not open.** The Enter key from the address box could reach the page you were leaving and send its old search again (PC), or press Back or Stop (phones and tablets with a keyboard). A message from a page could also close the address box while you were typing. Enter now belongs to the address box until you release it, and late news from the old page can no longer change where you are going
+- **Fixed "Access Denied" on shops such as Coupang.** ConNet's protection was getting in the way of the sites' visitor checks. On 37 shopping, bank, airline and ticket sites, the site's own requests and scripts are now left alone. Ads from other companies are still blocked
+- When a site that is not on the list refuses access, some protection is paused for that site only and the page is reopened once. If it still refuses, you can choose **Reopen without protection, Clear cookies and retry, or Open in another browser**
+- **Fingerprint blurring** and **Global Privacy Control** are off at first, because sites may refuse access when they are on. Turn them on in Settings › Blocking. Values you chose yourself stay as they are
+- Phone: **pull down at the top to reload**. You can turn it off in settings
+- Phone: fixed pages that were sometimes loaded twice in 0.10.1, and closed a gap that could show an empty screen instead of a link opened from another app
+- PC: reloading a page that came from a form, such as an order or payment, **asks before sending it again**. It used to send it again without asking
+- PC: links that open another program, such as KakaoTalk, no longer cover the page with an error. Addresses that open phone apps now say they don't work on a PC
+- PC: a blocked pop-up opened with "Open once" can now return the sign-in or payment result to the page
+
 ## 0.10.1 (2026-12-28)
 - **주소 칸에 검색어나 주소를 치고 Enter 를 눌러도 그 탭에서 열리지 않고, 새 탭을 열어야 갈 수 있던 것을 고쳤습니다.** 보던 페이지가 멈췄거나, 알림을 띄워 두었거나, 스스로 자꾸 옮겨 다닐 때 그랬습니다
 - 이제 친 주소는 도착할 때까지 지킵니다. 엔진이 움직이지 않으면 깨워서 다시 보내고, 그래도 안 되면 새 탭처럼 엔진을 새로 만들어 갑니다. 뒤로 가기 목록은 그대로입니다. 끝내 열 수 없으면 까닭과 할 수 있는 일을 알려 줍니다

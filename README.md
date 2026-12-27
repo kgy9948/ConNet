@@ -11,7 +11,7 @@
 - **두 가지 방식**: 탭과 주소가 위에 있는 일반 방식, 페이지가 화면을 다 쓰고 막대 하나로(아래 · 위 · 왼쪽 · 오른쪽) 쓰는 ConNet 방식. 언제든 바꾸고 열린 탭은 그대로
 - **입력 칸 하나**: 주소, 검색, 열린 탭, 기록, 기능을 한곳에서. Enter 를 누르면 무엇이 되는지 글로 보여 줌
 - **한눈에 보기**: 탭을 미리 보기로 펼쳐 옮기고, 묶고, 찾고, 옆에 붙여 분할
-- **차단**: 광고, 추적, 다른 사이트 쿠키, 지문 수집을 사이트마다 정함. 유튜브 광고도 막음 (아래 '알아 둘 점')
+- **차단**: 광고, 추적, 다른 사이트 쿠키, 지문 수집을 사이트마다 정함. 접속을 까다롭게 살피는 쇼핑몰 · 은행에서는 사이트 자신의 요청을 건드리지 않음. 유튜브 광고도 막음 (아래 '알아 둘 점')
 - **바뀐 곳**: 가격이나 공지처럼 페이지의 한 부분을 골라 두면 가끔 다시 보고 달라진 것을 알려 줌
 - **페이지 고치기**: 부분을 숨기고, 옮기고, 크기와 글을 바꿔 두면 다음에 열어도 그대로
 - **방문 경로**: 어느 페이지에서 어느 페이지로 갔는지 이어서 보고, 한 가지를 탭 묶음으로 다시 열기
@@ -47,7 +47,7 @@ Pages are drawn by the engine already on your device (Microsoft Edge WebView2 on
 - **Two layouts**: tabs and address on top, or a full-size page with a single bar on any edge. Switch any time; your tabs stay
 - **One input** for addresses, search, open tabs, history and commands. It tells you what Enter will do
 - **Overview**: spread out tab previews to move, group, find or split them
-- **Blocking** of ads, trackers, third-party cookies and fingerprinting, set per site. YouTube ads too (see below)
+- **Blocking** of ads, trackers, third-party cookies and fingerprinting, set per site. On shops and banks that check visitors strictly, the site's own requests are left alone. YouTube ads too (see below)
 - **Changes**: pick a price or a notice on a page and be told when it is different
 - **Change page**: hide, move, resize or reword parts of a page; it stays that way next time
 - **Paths**: see how you got from page to page and reopen a branch as a tab group

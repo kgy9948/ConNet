@@ -81,7 +81,7 @@ namespace ConNet
             }
         }
         public string Resolve(string s) { s = Urls.Half(s); var m = _w.Profile.Marks.All.FirstOrDefault(x => x.Word.Length > 0 && x.Url != null && (x.Word == s || (x.Url.Contains("%s") && s.StartsWith(x.Word + " ")))); if (m != null) return m.Url.Contains("%s") ? m.Url.Replace("%s", Uri.EscapeDataString(s.Length > m.Word.Length ? s.Substring(m.Word.Length + 1) : "")) : m.Url; if (Search.ByWord(s, out _) != null) return Search.UrlFor(s); return Urls.FromInput(s) ?? Search.UrlFor(s); }
-        public void Send(string url, bool newTab, bool newWin) { End(false); if (newWin) { var w = App.NewWindow(_w.Profile, _w.Private); w.Open(url, null, true); } else if (newTab) _w.Open(url, null, true); else { _w.Cur.Go(url, true); } _w.FocusPage(); }
+        public void Send(string url, bool newTab, bool newWin) { End(false); if (newWin) { var w = App.NewWindow(_w.Profile, _w.Private); w.Open(url, null, true); } else if (newTab) _w.Open(url, null, true); else { _w.Cur.Go(url, true); } _w.FocusAfterKey(); }
         public void Put(string s) { _set = true; Box.Text = s; Box.SelectionStart = s.Length; _set = false; }
         static HttpClient _http;
         /// <summary>검색어 추천 (켰을 때만): 고른 검색 엔진에 입력한 글자를 보냄</summary>

@@ -29,8 +29,8 @@ namespace ConNet
         void Keep() { if (_stampUrl.Length == 0 || !Urls.IsWeb(Url)) return; _left.RemoveAll(x => x.Url == Url); _left.Add(new Left { Url = Url, Stamp = _stamp, Blocked = Blocked, Y = ScrollY, Hits = new Dictionary<string, int>(Hits) }); if (_left.Count > 12) _left.RemoveAt(0); _stampUrl = ""; }
         /// <summary>그대로 돌아온 페이지. 다시 읽어야 하면 false</summary>
         bool Again() { var l = _left.LastOrDefault(x => x.Url == Url); string now = Stamp(Url); if (l != null && l.Stamp != now) { Kit.Log("설정이 바뀌어 다시 읽음"); W.Reload(); return false; } _stamp = now; _stampUrl = Url; if (l != null) { Blocked = l.Blocked; foreach (var x in l.Hits) Hits[x.Key] = x.Value; Touch("count"); } if (Yt.Is(Urls.Host(Url))) _ = Yt.Tell(this, MiniJson.O("stat", true)); return true; }
-        void Shields() { string h = Urls.Host(_navUrl.Length > 0 ? _navUrl : Url); if (_shRev == Rev && _shHost == h) return; _shRev = Rev; _shHost = h; _shSite = Psl.Site(h); _shOn = Profile.Sites.Shield(_shSite); _shAds = Profile.Sites.Ads(_shSite); _shCookies = Profile.Sites.Cookies(_shSite); _gpc = Opts.On("gpc") && _shOn; var e = ListStore.Current; if (e != null && _shOn && _q2.Set(_navUrl.Length > 0 ? _navUrl : Url, "", RType.Document)) { int f = e.PageFlags(_q2); if (ListStore.Mine != null) f |= ListStore.Mine.PageFlags(_q2); _page = f; } else _page = 0; }
-        int _page;   // 이 페이지의 예외 (1 elemhide · 2 generichide · 4 specifichide · 8 전체 허용)
+        void Shields() { string h = Urls.Host(_navUrl.Length > 0 ? _navUrl : Url); if (_shRev == Rev && _shHost == h) return; _shRev = Rev; _shHost = h; _shSite = Psl.Site(h); _shOn = Profile.Sites.Shield(_shSite); _shAds = Profile.Sites.Ads(_shSite); _shCookies = Profile.Sites.Cookies(_shSite); _calmHere = _shOn && Profile.Sites.Calm(_shSite); _gpc = Opts.On("gpc") && _shOn && !_calmHere; var e = ListStore.Current; if (e != null && _shOn && _q2.Set(_navUrl.Length > 0 ? _navUrl : Url, "", RType.Document)) { int f = e.PageFlags(_q2); if (ListStore.Mine != null) f |= ListStore.Mine.PageFlags(_q2); _page = f; } else _page = 0; }
+        bool _calmHere; int _page;   // 이 페이지의 예외 (1 elemhide · 2 generichide · 4 specifichide · 8 전체 허용)
 
         static RType TypeOf(CoreWebView2WebResourceContext c)
         {
@@ -44,10 +44,11 @@ namespace ConNet
             if (_seenBad.Count > 0 && RiskHeld(u)) { Refuse(e); return; }
             Shields(); var ty = TypeOf(e.ResourceContext); bool main = ty == RType.Frame && Same(u, _navUrl); if (main) ty = RType.Document; var h = rq.Headers; string src = _shHost;
             // 요청을 낸 문서: Referer 의 호스트 (iframe 안의 요청이면 iframe 의 호스트), 없으면 탭의 호스트
+            if (main) { if (rq.Method == "POST") _posts.Add(u); else _posts.Remove(u); }
             if (!main) try { if (h.Contains("Referer")) { string r = Urls.Host(h.GetHeader("Referer")); if (r.Length > 0) src = r; } } catch { }
             LogRow row = null; if (Log != null) { Log.Add(row = new LogRow { T = J.Now, Url = u, Method = rq.Method, Type = main ? "document" : e.ResourceContext.ToString().ToLowerInvariant() }); if (Log.Count > 3000) Log.RemoveRange(0, 500); }
             var dev = DevRules.Active; if (dev != null) { var a = dev.Apply(u, rq, main ? RType.Document : ty); if (a != null) { if (a.Block) { Refuse(e); if (row != null) { row.Act = "block"; row.Rule = a.Text; } return; } if (a.To != null) { rq.Uri = a.To; if (row != null) { row.Act = "redirect"; row.Rule = a.Text; } return; } if (row != null) { row.Act = "header"; row.Rule = a.Text; } } }
-            if (!main && _shOn && _shAds != "off" && (_page & 8) == 0 && _q.Set(u, src, ty))
+            if (!main && _shOn && _shAds != "off" && (_page & 8) == 0 && _q.Set(u, src, ty) && !Calm.Guard(u, _q.HostName, Psl.Site(_q.HostName) == _shSite, _calmHere))
             {
                 // 표준: 다른 사이트에서 오는 것만 막음 (사이트 자신의 기능이 깨지지 않게) · 엄격: 모두
                 var hit = default(Hit); var eng = ListStore.Mine; bool mine = false; if (eng != null) { hit = eng.Check(_q); mine = hit.Rule >= 0; if (hit.Allow >= 0) goto pass; }
@@ -103,7 +104,7 @@ namespace ConNet
         static List<string> Hot(Profile p) { if (_hotRev == Rev && _hotP == p) return _hot; _hotRev = Rev; _hotP = p; try { _hot = p.History.Top(40).Select(v => Urls.Host(v.Url)).Where(h => HostCode(p, h) != null).Take(8).ToList(); } catch { _hot = new List<string>(); } return _hot; }
         static string HostCode(Profile p, string host)
         {
-            string site = Psl.Site(host); if (host.Length == 0 || !p.Sites.Shield(site) || p.Sites.Ads(site) == "off" || !Opts.On("shield.scriptlets")) return null;
+            string site = Psl.Site(host); if (host.Length == 0 || !p.Sites.Shield(site) || p.Sites.Calm(site) || p.Sites.Ads(site) == "off" || !Opts.On("shield.scriptlets")) return null;
             var q = new Req(); if (q.Set("https://" + host + "/", "", RType.Document) && (((ListStore.Current?.PageFlags(q) ?? 0) | (ListStore.Mine?.PageFlags(q) ?? 0)) & 8) != 0) return null;
             var l = new[] { Yt.Runs(p, host) ? ListStore.Current : null, ListStore.Mine }.Where(e => e != null).SelectMany(e => e.ForHost(host).Scriptlets).Distinct().ToList(); var c = Scriptlets.Code(l); return c == null ? null : "if(location.hostname===" + MiniJson.Write(host) + (Yt.Is(host) && Opts.On("yt.guest") ? "&&!/(^|; )(__Secure-3PAPISID|SAPISID)=/.test(document.cookie)" : "") + "){" + c + "}";
         }
@@ -112,8 +113,8 @@ namespace ConNet
             if (Inside || C == null || (_earlyRev == Rev && _earlyUs == Profile.Scripts.Rev)) return; _earlyRev = Rev; _earlyUs = Profile.Scripts.Rev; var stale = _early.ToList(); _early.Clear();   // 새것을 먼저 넣고 나서 옛것을 뺌: 사이에 연 페이지도 빈손이 되지 않게
             var st = Profile.Sites; var sites = new Dictionary<string, object>(); foreach (var x in st.All) { var o = new Dictionary<string, object>(); foreach (var k in new[] { "shield", "cookies", "fp" }) if (x.Value.S(k).Length > 0) o[k] = x.Value.S(k); if (o.Count > 0) sites[x.Key] = o; }
             var cfg = MiniJson.O("seed", Seed, "shield", Opts.On("shield.on") ? "on" : "off", "gpc", Opts.On("gpc"), "fp", Opts.Str("fp"), "cookies", Opts.Str("cookies"), "sites", sites);
-            string js = Res.Text("js/early.js").Replace("/*CFG*/{}", MiniJson.Write(cfg)).Replace("/*FP*/", Res.Text("js/fp.js"));
-            int rev = _earlyRev, us = _earlyUs; foreach (var c in new[] { Yt.Code(Profile), js }.Where(x => x != null).Concat(Profile.Scripts.EarlyCode()).ToList()) try { var id = await W.AddScriptToExecuteOnDocumentCreatedAsync(c); if (rev != _earlyRev || us != _earlyUs) { W.RemoveScriptToExecuteOnDocumentCreated(id); return; } _early.Add(id); } catch { return; } foreach (var id in stale) try { W?.RemoveScriptToExecuteOnDocumentCreated(id); } catch { }
+            string js; int rev = _earlyRev, us = _earlyUs; if (Opts.Str("fp") != "off" || Opts.On("gpc") || Opts.Str("cookies") == "none" || sites.Count > 0) { cfg["calm"] = string.Join(" ", Calm.All.Concat(Calmed).Concat(st.All.Where(x => x.Value.S("calm") == "on").Select(x => x.Key))); js = Res.Text("js/early.js").Replace("/*CFG*/{}", MiniJson.Write(cfg)).Replace("/*FP*/", Res.Text("js/fp.js")); } else js = null;   // 할 일이 없으면 페이지에 아무것도 넣지 않음
+            foreach (var c in new[] { Yt.Code(Profile), js }.Where(x => x != null).Concat(Profile.Scripts.EarlyCode()).ToList()) try { var id = await W.AddScriptToExecuteOnDocumentCreatedAsync(c); if (rev != _earlyRev || us != _earlyUs) { W.RemoveScriptToExecuteOnDocumentCreated(id); return; } _early.Add(id); } catch { return; } foreach (var id in stale) try { W?.RemoveScriptToExecuteOnDocumentCreated(id); } catch { }
         }
         public async Task Prime(string host)
         {

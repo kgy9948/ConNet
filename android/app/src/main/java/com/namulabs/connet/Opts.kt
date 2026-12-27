@@ -17,13 +17,13 @@ object Opts {
     private fun t(k: String, d: String = "") { all[k] = Opt(k, 's', d) }
     init {
         // 모양 · 방식
-        p("style", "normal", "normal connet"); b("style.picked", false); p("bar.pos", "bottom", "bottom left right"); b("bar.autohide", false); b("bar.numbers", true); t("bar.btns", "reload home"); p("addr.pos", "top", "top bottom"); p("over.view", "cards", "cards list"); p("lang", "auto", "auto ko en"); b("motion", true); b("haptic", true); b("page.tint", true)
+        p("style", "normal", "normal connet"); b("style.picked", false); p("bar.pos", "bottom", "bottom left right"); b("bar.autohide", false); b("bar.numbers", true); t("bar.btns", "reload home"); b("pull.reload", true); p("addr.pos", "top", "top bottom"); p("over.view", "cards", "cards list"); p("lang", "auto", "auto ko en"); b("motion", true); b("haptic", true); b("page.tint", true)
         // 시작 · 탭
         p("start.mode", "session", "session start"); t("home.url"); p("newtab.where", "next", "end next"); b("newtab.dial", true); b("newtab.open", true); b("confirm.closemany", true); n("temp.min", 10.0, 1.0, 1440.0)
         // 검색
         t("search.engine", "google"); t("search.engines"); b("search.suggest", false); b("suggest.history", true); b("suggest.marks", true); b("learn.words", true); b("learn.sites", true)
         // 차단
-        b("shield.on", true); p("shield.ads", "std", "off std strict"); b("shield.cosmetic", true); b("shield.scriptlets", true); p("cookies", "third", "all third"); p("fp", "std", "off std strict"); p("https", "try", "off try only"); b("clean.url", true); b("gpc", true); b("popup.block", true); p("autoplay", "sound", "allow sound"); b("safebrowsing", true)
+        b("shield.on", true); p("shield.ads", "std", "off std strict"); b("shield.cosmetic", true); b("shield.scriptlets", true); p("cookies", "third", "all third"); p("fp", "off", "off std strict"); p("https", "try", "off try only"); b("clean.url", true); b("gpc", false); b("popup.block", true); p("autoplay", "sound", "allow sound"); b("safebrowsing", true)
         t("lists.on"); t("lists.custom"); b("lists.auto", true); t("filters.mine"); b("cookiebanner", false); b("js.on", true)
         // 유튜브 광고 (열쇠와 기본값은 PC 판과 같음)
         b("yt.on", true); p("yt.level", "std", "weak std strong"); for (k in listOf("video", "overlay", "feed", "premium", "still", "notice")) b("yt.$k", true); b("yt.shelf", false); b("yt.sb", false); t("yt.sbcats", "sponsor selfpromo interaction"); t("yt.allow", "{}"); b("yt.guest", false); b("yt.force", true); n("yt.wait", 8.0, 3.0, 60.0); n("yt.mode", 0.0, 0.0, 9.0); t("yt.front")
@@ -98,7 +98,7 @@ class Search(val id: String, val name: String, val word: String, val url: String
 
 /** 사이트마다 다른 값 (등록 도메인 기준). 없는 값은 전체 설정을 따름 */
 object Sites {
-    private val OK = mapOf("shield" to "on off", "ads" to "off std strict", "js" to "on off", "cookies" to "all third", "fp" to "off std strict", "https" to "off try only", "cosmetic" to "on off", "sleep" to "never", "popup" to "allow block", "autoplay" to "allow sound", "dark" to "on off", "desktop" to "on off", "zoom" to null, "reader" to "on", "container" to null, "apps" to "allow block", "bg" to "on off",
+    private val OK = mapOf("shield" to "on off", "ads" to "off std strict", "js" to "on off", "cookies" to "all third", "fp" to "off std strict", "calm" to "on off", "https" to "off try only", "cosmetic" to "on off", "sleep" to "never", "popup" to "allow block", "autoplay" to "allow sound", "dark" to "on off", "desktop" to "on off", "zoom" to null, "reader" to "on", "container" to null, "apps" to "allow block", "bg" to "on off",
         "perm.cam" to "allow block", "perm.mic" to "allow block", "perm.geo" to "allow block", "perm.drm" to "allow block", "perm.midi" to "allow block", "ssl" to null)
     private val d = mutableStateMapOf<String, Map<String, String>>(); private var dirty = false; private val f get() = App.file("sites.json"); var changed: (String) -> Unit = {}
     /** 개인 탭에서 고른 것은 저장하지 않음 */

@@ -34,20 +34,34 @@ class MainActivity : ComponentActivity() {
         super.onCreate(b); AfterUpdate.korean = { App.ko }; AfterUpdate.seen(this); enableEdgeToEdge(); if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         android.webkit.WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG); Ui.dp = resources.displayMetrics.density; Ui.still = NowThemes.still(this)
         androidx.core.content.ContextCompat.registerReceiver(this, pipDo, android.content.IntentFilter("$packageName.PIP"), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED); Browser.attach(this); setContent { NowLook { Ui.scope = rememberCoroutineScope(); Root(this) } }
-        onBackPressedDispatcher.addCallback(this, back); if (b == null) take(intent); NowBoot.play(this, b, NowThemes.isDark(this))
+        onBackPressedDispatcher.addCallback(this, back); b?.getStringArrayList("cn.took")?.let(took::addAll); if (b == null || fresh(b, intent)) { take(intent); tookAt = android.os.SystemClock.uptimeMillis() }; note(intent); NowBoot.play(this, b, NowThemes.isDark(this))
         // 켤 때의 안내: 처음 설정 · 부팅 장면 · 물음 · 경고 화면 · 전체 화면 영상 위에는 나오지 않음
         FreeDroidWarn.korean = { App.ko }; FreeDroidWarn.attach(this, b, { warnLook(this) }, ready = { Opts.on("firstrun.done") && !NowBoot.showing && Ui.asks.isEmpty() && Ui.full == null && !Ui.pip && !Updater.open && !Ui.inputOpen && Browser.cur?.error == null })
     }
-    override fun onNewIntent(i: Intent) { FreeDroidWarn.newIntent(this, i); super.onNewIntent(i); setIntent(i); take(i) }
+    override fun onNewIntent(i: Intent) { FreeDroidWarn.newIntent(this, i); super.onNewIntent(i); setIntent(i); if (mark(i) == took.lastOrNull() && android.os.SystemClock.uptimeMillis() - tookAt < 1000) return; take(i); note(i); tookAt = android.os.SystemClock.uptimeMillis() }
+    /** 업데이트 뒤처럼 저장된 화면과 함께 다시 만들어지면서 새 링크를 받은 때: 이미 연 것인지는 저장해 둔 표시로 앎 (최근 앱에서 되돌아온 것은 새 링크가 아님) */
+    private val took = ArrayList<String>(); private var tookAt = 0L; private fun note(i: Intent?) { val m = mark(i); took.remove(m); took.add(m); while (took.size > 30) took.removeAt(0) } private fun mark(i: Intent?) = i?.let { it.action + "|" + it.dataString + "|" + (it.extras?.getCharSequence(Intent.EXTRA_TEXT)?.toString()?.take(200) ?: "") }.orEmpty()
+    private fun fresh(b: Bundle, i: Intent?): Boolean = i != null && i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 && i.action != Intent.ACTION_MAIN && b.containsKey("cn.took") && mark(i) !in took
+    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putStringArrayList("cn.took", took) }
     override fun onStart() { super.onStart(); shown = true; Browser.resume() }
     override fun onStop() { shown = false; Browser.pause(); super.onStop() }
     override fun onDestroy() { Browser.detach(this); runCatching { unregisterReceiver(pipDo) }; Floats.host = null; pipWas = ""; Ui.stage = null; Ui.fullHost = null; super.onDestroy() }
     override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); Ui.dp = resources.displayMetrics.density; for (t in Browser.tabs) t.web?.apply(t.host) }
-    override fun dispatchKeyEvent(e: KeyEvent): Boolean = (Ui.asks.isEmpty() && Acts.key(e)) || super.dispatchKeyEvent(e)
+    /** 주소 칸에서 누른 Enter 는 뗄 때까지 주소 칸의 것: 칸이 닫힌 뒤의 되풀이와 뗌을 다른 단추나 페이지에 넘기지 않음 */
+    private var boxKey = 0
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        val go = e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+        if (go && e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) boxKey = if (Ui.inputOpen) e.keyCode else 0
+        if (go && boxKey == e.keyCode && !Ui.inputOpen) { if (e.action == KeyEvent.ACTION_UP) boxKey = 0; return true }
+        if (go && e.action == KeyEvent.ACTION_UP) boxKey = 0; return keyTo(e)
+    }
+    private fun keyTo(e: KeyEvent): Boolean = (Ui.asks.isEmpty() && Acts.key(e)) || super.dispatchKeyEvent(e)
 
     /** 다른 앱에서 온 것: 주소는 새 탭으로, 글은 검색으로 */
     private fun take(i: Intent?) {
-        i ?: return; fun go(u: String) { val c = Browser.cur; if (c != null && c.start && c.mode == Mode.NORMAL) c.load(u) else Browser.open(u)?.fromApp = true; Ui.page = null; Ui.closeInput(); if (Ui.overOpen) Ui.overview(false) }
+        i ?: return; fun go(u: String) { val c = Browser.cur; if (c != null && c.start && c.mode == Mode.NORMAL) c.load(u) else Browser.open(u)?.fromApp = true; Ui.page = null; Ui.closeInput(); if (Ui.overOpen) Ui.overview(false)
+            // 첫 실행처럼 바쁠 때 링크가 사라지지 않게: 잠시 뒤에도 빈 화면이면 한 번 더
+            App.main.postDelayed({ if (Browser.cur?.start == true && Browser.undos.isEmpty() && Browser.tabs.all { it.start }) { Log.w("link from outside was lost, opening again"); Browser.cur?.load(u) } }, 1500) }
         when (i.action) {
             Intent.ACTION_VIEW -> i.dataString?.takeIf { Urls.isWeb(it) && it.length < 100_000 }?.let(::go)
             Intent.ACTION_WEB_SEARCH -> i.getStringExtra("query")?.take(2000)?.let { go(Urls.fromInput(it) ?: Search.urlFor(it)) }

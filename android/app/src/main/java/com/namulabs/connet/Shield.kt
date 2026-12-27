@@ -15,12 +15,12 @@ import java.util.concurrent.atomic.AtomicLong
 class Row(val time: Long, val url: String, val type: Int, val act: String, val engine: Engine?, val rule: Int, val method: String)
 
 /** 지금 페이지에 쓰는 값 (배경 줄에서도 읽음) */
-class SiteCfg(val site: String, val on: Boolean, val ads: String, val hide: Boolean, val js: Boolean, val https: String, val fp: String)
+class SiteCfg(val site: String, val on: Boolean, val ads: String, val hide: Boolean, val js: Boolean, val https: String, val fp: String, val calm: Boolean = false)
 
 object Shield {
     val total = AtomicLong(); var today = 0L
     private val req = object : ThreadLocal<Req>() { override fun initialValue() = Req() }
-    fun cfg(site: String) = SiteCfg(site, Sites.eff(site, "shield", "shield.on") == "on", Sites.eff(site, "ads", "shield.ads"), Sites.eff(site, "cosmetic", "shield.cosmetic") == "on", Sites.eff(site, "js", "js.on") == "on", Sites.eff(site, "https", "https"), Sites.eff(site, "fp", "fp"))
+    fun cfg(site: String) = SiteCfg(site, Sites.eff(site, "shield", "shield.on") == "on", Sites.eff(site, "ads", "shield.ads"), Sites.eff(site, "cosmetic", "shield.cosmetic") == "on", Sites.eff(site, "js", "js.on") == "on", Sites.eff(site, "https", "https"), Sites.get(site, "fp") ?: if (Refuse.calm(site)) "off" else Opts.str("fp"), Refuse.calm(site))
 
     // ── 요청 ──
     private val NONE = ByteArray(0)
@@ -58,7 +58,7 @@ object Shield {
         if (Fast.noImg && type == RType.IMAGE && !main) { if (log) t.log(Row(System.currentTimeMillis(), url, type, "img", null, -1, r.method)); return resp("image/gif", GIF) }
         if (c.on && c.ads != "off" && (eng != null || mine != null) && !t.trusted && Yt.lists(t.pageHost, t.profile)) {
             val q = req.get()!!; val ref = hd["Referer"]; val from = if (main) "" else ref?.let { Urls.host(it) }?.ifEmpty { null } ?: t.pageHost
-            if (q.set(url, from, type)) {
+            if (q.set(url, from, type) && !(!main && Calm.guard(url, q.hostName, Psl.site(q.hostName) == Psl.site(t.pageHost), c.calm))) {
                 var h: Hit? = null
                 if (mine != null) { val x = mine.check(q); if (x.block || x.allow >= 0) { h = x; by = mine } }
                 if (h == null && eng != null) { h = eng.check(q); by = eng }
@@ -103,10 +103,10 @@ object Shield {
     fun early(v: PageView) {
         if (!start) return; v.early.forEach { runCatching { it.remove() } }; v.early.clear()
         val sites = JSONObject(); for ((s, o) in Sites.all()) { val j = JSONObject(); for (k in arrayOf("shield", "fp")) o[k]?.let { j.put(k, it) }; if (j.length() > 0) sites.put(s, j) }
-        val cfg = JSONObject().put("sites", sites).put("shield", if (Opts.on("shield.on")) "on" else "off").put("cookies", "all").put("fp", Opts.str("fp")).put("gpc", Opts.on("gpc")).put("seed", seed)
-        if (Opts.str("fp") != "off" || Opts.on("gpc") || sites.length() > 0) v.early.add(WebViewCompat.addDocumentStartJavaScript(v, App.asset("js/early.js").replace("/*CFG*/{}", cfg.toString()).replace("/*FP*/", App.asset("js/fp.js").replace("'15.0.0'", "'14.0.0'")), ANY))
+        val cfg = JSONObject().put("sites", sites).put("shield", if (Opts.on("shield.on")) "on" else "off").put("cookies", "all").put("fp", Opts.str("fp")).put("gpc", Opts.on("gpc")).put("seed", seed); val calm = (Calm.all + Refuse.calmed + Sites.all().filter { it.value["calm"] == "on" }.map { it.key }).joinToString(" "); cfg.put("calm", calm)
+        if (Opts.str("fp") != "off" || Opts.on("gpc") || sites.length() > 0) v.early.add(WebViewCompat.addDocumentStartJavaScript(v, App.asset("js/early.js").replace("/*CFG*/{}", cfg.toString()).replace("/*FP*/", App.asset("js/fp.js")), ANY))
         // 문서에 붙이지 않은 소리(new Audio)는 신호가 문서로 오지 않으므로 틀 때 도우미에게 알림
-        v.early.add(WebViewCompat.addDocumentStartJavaScript(v, "(()=>{const P=HTMLMediaElement.prototype,d=document;P.play=new Proxy(P.play,{apply(t,h,a){const r=Reflect.apply(t,h,a);try{if(!h.isConnected)d.dispatchEvent(new MouseEvent('$MD',{relatedTarget:h}))}catch(e){}return r}})})()", ANY))
+        v.early.add(WebViewCompat.addDocumentStartJavaScript(v, "(()=>{for(let h=location.hostname,c=new Set('$calm'.split(' '));h;){if(c.has(h))return;const i=h.indexOf('.');if(i<0)break;h=h.slice(i+1)}const P=HTMLMediaElement.prototype,d=document;P.play=new Proxy(P.play,{apply(t,h,a){const r=Reflect.apply(t,h,a);try{if(!h.isConnected)d.dispatchEvent(new MouseEvent('$MD',{relatedTarget:h}))}catch(e){}return r}})})()", ANY))
         // PC 화면으로 보기: 모바일 폭을 고집하는 viewport 를 넓은 폭으로 바꿈
         val desk = JSONObject(); for ((s, o) in Sites.all()) o["desktop"]?.let { desk.put(s, it) }
         if (Opts.on("desktop") || desk.length() > 0) v.early.add(WebViewCompat.addDocumentStartJavaScript(v, "(()=>{if(window!==window.top)return;const S=$desk;let on=${if (Opts.on("desktop")) "'on'" else "'off'"};for(let h=location.hostname;h;){if(S[h]){on=S[h];break}const i=h.indexOf('.');if(i<0)break;h=h.slice(i+1)}if(on!=='on')return;const f=()=>{for(const m of document.querySelectorAll('meta[name=viewport i]'))if(m.content!=='width=1100')m.content='width=1100'};new MutationObserver(f).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['content']})})()", ANY))
@@ -115,12 +115,12 @@ object Shield {
     /** 그 호스트로 가기 전에: 전용 숨기기 규칙과 스크립틀릿을 문서 시작에 걸어 둠 */
     @Suppress("RequiresFeature")
     fun prime(v: PageView, url: String) {
-        if (!start || !Urls.isWeb(url)) return; val o = Urls.origin(url); val host = Urls.host(url); val e = Lists.current ?: return; val c = cfg(Psl.site(host)); val yt = Yt.lists(host, v.tab.profile); val sc = Yt.scripts(host, v.tab.profile); val key = "$yt|$sc|${e.key}|${c.on}|${c.ads}|${c.hide}|${Lists.mine != null}"
+        if (!start || !Urls.isWeb(url)) return; val o = Urls.origin(url); val host = Urls.host(url); val e = Lists.current ?: return; val c = cfg(Psl.site(host)); val yt = Yt.lists(host, v.tab.profile); val sc = Yt.scripts(host, v.tab.profile); val key = "$yt|$sc|${e.key}|${c.calm}|${c.on}|${c.ads}|${c.hide}|${Lists.mine != null}"
         val old = v.primed[o]; if (old != null && old.first == key) { v.primed.remove(o); v.primed[o] = old; return }; old?.second?.forEach { runCatching { it.remove() } }; val l = ArrayList<ScriptHandler>()
         if (c.on && c.ads != "off" && yt) {
             val h = both(host); val f = flags(host, url)
             if (c.hide && f and 13 == 0) { val css = css(h); if (css.isNotEmpty()) { val js = "(()=>{const c=${Scriptlets.json(css)};try{const s=new CSSStyleSheet();s.replaceSync(c);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}catch(e){}})()"; l.add(if (worlds) WebViewCompat.addJavaScriptOnEvent(v, js, WebViewCompat.INJECTION_EVENT_DOCUMENT_START, setOf(o), WebViewCompat.getExecutionWorld(v, "cn")) else WebViewCompat.addDocumentStartJavaScript(v, js, setOf(o))) } }
-            if (Opts.on("shield.scriptlets") && sc && f and 8 == 0) Scriptlets.code(h.js)?.let { l.add(WebViewCompat.addDocumentStartJavaScript(v, it, setOf(o))) }
+            if (Opts.on("shield.scriptlets") && sc && !c.calm && f and 8 == 0) Scriptlets.code(h.js)?.let { l.add(WebViewCompat.addDocumentStartJavaScript(v, it, setOf(o))) }
         }
         v.primed[o] = key to l
         if (Yt.isYt(host)) Yt.attach(v)          // 목록의 스크립트보다 나중에 돌아야 우리 것이 덮이지 않음

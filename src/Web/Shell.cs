@@ -29,6 +29,13 @@ namespace ConNet
         public static bool Share(string fileOrUrl) { var e = FindApp("ShareNow"); return e != null && Run(e, fileOrUrl); }
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)] static extern int AssocQueryString(int f, int s, string a, string x, StringBuilder o, ref int n);
         /// <summary>zoommtg 같은 주소를 여는 프로그램 이름</summary>
+        /// <summary>다른 브라우저로 열기: 기본 브라우저가 우리가 아니면 그것, 아니면 설치된 것 가운데 하나 (Edge 는 Windows 에 늘 있음)</summary>
+        public static bool OpenElsewhere(string url)
+        {
+            if (!Filter.Urls.IsWeb(url)) return false; LastElse = url; if (App.Quiet) return true; string me = System.Windows.Forms.Application.ExecutablePath; var l = new List<string>(); foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine }) try { using (var k = root.OpenSubKey(@"SOFTWARE\Clients\StartMenuInternet")) foreach (var n in k?.GetSubKeyNames() ?? new string[0]) using (var c = k.OpenSubKey(n + @"\shell\open\command")) { string p = (c?.GetValue(null) as string ?? "").Trim().Trim('"'); if (p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(p) && !string.Equals(p, me, StringComparison.OrdinalIgnoreCase) && p.IndexOf("ConNet", StringComparison.OrdinalIgnoreCase) < 0) l.Add(p); } } catch { }
+            string best = l.OrderByDescending(p => p.EndsWith("chrome.exe", StringComparison.OrdinalIgnoreCase) ? 2 : p.EndsWith("firefox.exe", StringComparison.OrdinalIgnoreCase) ? 1 : 0).FirstOrDefault() ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft\Edge\Application\msedge.exe"); try { Process.Start(new ProcessStartInfo(best, "\"" + url.Replace("\"", "%22") + "\"") { UseShellExecute = false }); return true; } catch (Exception ex) { Kit.Log("다른 브라우저로 열기: " + ex.Message); return false; }
+        }
+        public static string LastElse;
         public static string AppFor(string scheme) { foreach (int k in new[] { 4, 2 }) { int n = 520; var sb = new StringBuilder(n); if (AssocQueryString(0x1000, k, scheme, "open", sb, ref n) == 0 && sb.Length > 0) return k == 2 ? Path.GetFileName(sb.ToString()) : sb.ToString(); } return null; }
 
         // ── 기본 브라우저 (사용자가 눌렀을 때만 등록) ──

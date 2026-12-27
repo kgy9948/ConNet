@@ -14,7 +14,7 @@ namespace ConNet
     {
         string _want = "";                       // 가기로 한 주소 (떠날 때까지). 비면 기다리는 것이 없음
         int _login;                              // 이름과 암호를 묻는 창이 떠 있음
-        int _goNo, _wantStep, _wantHits, _wantBack; bool _wantSeen, _wantLate, _wantSame; ulong _wantNav; Timer _wantT; DateTime _wantAt, _wantGot = DateTime.MaxValue;
+        int _goNo, _wantStep, _wantHits, _wantBack; bool _wantSeen, _wantLate, _wantSame, _wantCut; ulong _wantNav, _wantDead; Timer _wantT; DateTime _wantAt, _wantGot = DateTime.MaxValue;
         public static string LastRescue = ""; internal static int Deaf;    // Deaf: 엔진이 말을 듣지 않는 것을 흉내 낼 횟수 · 시험용: 마지막으로 무엇을 했는지
         static bool Goable(string u) => Urls.IsWeb(u) || u.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
         static string NoHash0(string u) { int h = u.IndexOf('#'); return h < 0 ? u : u.Substring(0, h); }
@@ -24,10 +24,11 @@ namespace ConNet
         /// <summary>이 주소로 가기로 함. 엔진이 떠났다고 알릴 때까지 지켜봄</summary>
         void Bound(string url)
         {
-            _goNo++; Unwant(); if (!Goable(url)) return; _want = url; _wantStep = _wantHits = _wantBack = 0; _wantSeen = _wantLate = false; _wantNav = 0; _wantAt = DateTime.UtcNow; _wantSame = C != null && url.IndexOf('#') > 0 && NoHash0(url) == NoHash0(Url); Watch0(); Ping(_goNo);
+            _goNo++; Unwant(); _upFrom = ""; _upTimer?.Stop(); if (!Goable(url)) return; _want = url; _wantStep = _wantHits = _wantBack = 0; _wantSeen = _wantLate = _wantCut = false; _wantNav = 0; _wantAt = DateTime.UtcNow; _wantSame = C != null && url.IndexOf('#') > 0 && NoHash0(url) == NoHash0(Url); Watch0(); Ping(_goNo);
         }
         /// <summary>도착했거나, 말로 알렸거나, 사용자가 그만둠</summary>
-        void Unwant() { _want = ""; _wantNav = 0; _wantT?.Stop(); }
+        void GiveUp(string why) { if (_want.Length > 0) Kit.Log("친 주소를 그만둠: " + why + " · " + (int)(DateTime.UtcNow - _wantAt).TotalMilliseconds + "ms"); Unwant(); }
+        void Unwant() { if (_want.Length > 0) _noAsk = false; _want = ""; _wantNav = 0; _wantT?.Stop(); }
         void Watch0() { if (_wantT == null) { _wantT = new Timer(); _wantT.Tick += (s, e) => { _wantT.Stop(); try { Rescue(); } catch (Exception ex) { Kit.Log("이동 돕기: " + ex.Message); } }; } _wantT.Stop(); _wantT.Interval = C == null || _setting ? 12000 : _wantStep >= 2 ? 6000 : _wantNav != 0 ? 750 : 1500; _wantT.Start(); }
         async void Ping(int no) { if (C == null || _setting) return; _wantLate = true; var r = await Eval("1"); if (no == _goNo && r != null) _wantLate = false; }
 
@@ -37,7 +38,8 @@ namespace ConNet
         /// <summary>제때 떠나지 않았을 때</summary>
         void Rescue()
         {
-            if (_want.Length == 0 || _closed) return; string u = _want; if (_wantNav != 0)
+            if (_want.Length == 0 || _closed) return; if (_wantCut) { _wantCut = false; if (_answered == _wantDead) { Unwant(); return; } Kit.Log("친 주소가 대답도 받기 전에 끊겨 다시 감 · " + (int)(DateTime.UtcNow - _wantAt).TotalMilliseconds + "ms"); Quiet0(); Redrive(); return; }   // 대답을 받고 끝난 것(내용 없음 · 내려받기)만 끝으로 침
+            string u = _want; if (_wantNav != 0)
             {
                 // 떠나기는 했음. 사이트가 느린 것은 기다리고, 떠나는 페이지가 멈춰 새 페이지까지 붙들고 있을 때만 엔진을 새로
                 if (_login > 0) { Watch0(); return; } double calm = Urls.Site(u) == Urls.Site(Url) ? 3 : 1.4;   /* 같은 사이트 안이면 조금 더 기다림: 새 엔진에서는 그 탭에만 두는 자료가 사라짐 */
@@ -65,15 +67,17 @@ namespace ConNet
         {
             if (_want.Length == 0) return false; if (ours || Alike(e.Uri, _want)) { if (_wantNav != e.NavigationId) _wantGot = DateTime.MaxValue; _wantNav = e.NavigationId; _wantSeen = true; Watch0(); return false; }
             if (e.NavigationId == _wantNav) return false;   // 그 이동이 넘겨진 것
-            if (e.IsUserInitiated) { Unwant(); return false; }   // 기다리는 동안 사용자가 다른 링크를 누름
+            double age = (DateTime.UtcNow - _wantAt).TotalMilliseconds; if (e.IsUserInitiated && age > 700 && !BrowserForm.Held()) { GiveUp("링크를 누름"); return false; }   // 바로 뒤의 것은 주소 칸에서 누른 Enter 가 페이지로 흘러든 것
             if (_wantStep > 0 && !_wantSeen) { Unwant(); return false; }   // 우리가 보낸 것을 엔진이 다른 글로 적었을 수 있음: 막지 않음
-            _wantHits++; return true;
+            if (_wantCut) { _wantCut = false; _wantHits = 1; Kit.Log("페이지가 친 주소를 밀어내 다시 감 · " + (int)age + "ms"); Redrive(); return true; } if (_wantHits++ == 0) Kit.Log("페이지가 친 주소를 밀어내려 해 멈춤 · " + (int)age + "ms"); return true;
         }
+        void Redrive() { _wantBack++; _wantHits = 0; _wantNav = 0; int no = _goNo; string u = _want; Watch0(); App.Post(() => { if (no == _goNo && _want == u && C != null) Drive(u); }); }
         /// <summary>이동이 끝날 때. 페이지가 끼어들어 끊긴 것이면 다시 감</summary>
         void WantDone(ulong nav, bool good, int code, CoreWebView2WebErrorStatus st)
         {
-            if (_want.Length == 0 || nav != _wantNav) return; bool cut = !good && code == 0 && (st == CoreWebView2WebErrorStatus.OperationCanceled || st == CoreWebView2WebErrorStatus.ConnectionAborted); if (!cut || _wantHits == 0 || _wantBack >= 3) { Unwant(); return; }
-            _wantBack++; _wantHits = 0; _wantNav = 0; int no = _goNo; string u = _want; Watch0(); App.Post(() => { if (no == _goNo && _want == u && C != null) Drive(u); });
+            if (_want.Length == 0 || nav != _wantNav) return; bool cut = !good && code == 0 && (st == CoreWebView2WebErrorStatus.OperationCanceled || st == CoreWebView2WebErrorStatus.ConnectionAborted); if (!cut || _wantBack >= 3) { if (cut) Kit.Log("친 주소가 여러 번 끊김"); Unwant(); return; }
+            if (_wantHits == 0) { _wantDead = nav; _wantNav = 0; _wantCut = true; _wantT.Stop(); _wantT.Interval = 600; _wantT.Start(); return; }   // 엔진은 '끊겼다' 를 먼저, 끼어든 이동의 시작을 나중에 알림
+            Redrive();
         }
     }
 }

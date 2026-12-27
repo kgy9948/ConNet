@@ -42,7 +42,7 @@ namespace ConNet
         protected override void OnShown(EventArgs e) { base.OnShown(e); if (!_booted) { _booted = true; NowBoot.Load = () => Opts.On("boot.anim"); NowBoot.Quiet = () => App.Quiet; if (App.Windows.Count == 1 && !Small) NowBoot.Play(this, null, true, Skin.Cur.Window); } ShowCur(); }
         bool _wasMax; protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); if (WindowState != FormWindowState.Minimized && !FullView) _wasMax = WindowState == FormWindowState.Maximized; }
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); App.SetActive(this); Strip.Invalidate(); if (Cur != null && !Bar.Addr.Editing && !Cmd.Visible && !_typing()) FocusPage(); }
-        bool _typing() => ActiveControl is TextBox || ContainsFocusBox(this); static bool ContainsFocusBox(Control c) { foreach (Control x in c.Controls) if ((x is TextBox && x.Focused) || ContainsFocusBox(x)) return true; return false; }
+        public bool Typing => _typing(); bool _typing() => ActiveControl is TextBox || ContainsFocusBox(this); static bool ContainsFocusBox(Control c) { foreach (Control x in c.Controls) if ((x is TextBox && x.Focused) || ContainsFocusBox(x)) return true; return false; }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e); if (e.Cancel || App.Quitting || e.CloseReason == CloseReason.WindowsShutDown) return; if (!MayLeave()) { e.Cancel = true; return; } _leaveOk = false; var run = Downloads.All.Count(d => d.Running); if (App.Windows.Count == 1 && run > 0 && !App.Quiet && !Dialogs.Confirm(this, I18n.F("파일 {0}개를 받는 중입니다. 지금 끝내면 내려받기가 멈춥니다.", run), "끝내기", "계속 받기", true)) { e.Cancel = true; return; }
@@ -211,6 +211,9 @@ namespace ConNet
         public void Front() { if (App.Quiet) return; if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Show(); Activate(); }
         /// <summary>숨기는 입력 칸에 글쇠가 남지 않게 (남으면 친 글이 보이지 않는 칸으로 들어감)</summary>
         public void Unfocus(Control box) { if (!box.Focused) return; ActiveControl = null; if (box.Focused) Focus(); }
+        // 주소 칸에서 누른 Enter 를 떼기 전에 페이지로 옮겨 가면, 되풀이된 Enter 가 떠나는 페이지의 검색 칸이나 링크를 눌러 친 주소를 밀어냄 → 뗀 뒤에 옮김
+        [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k); internal static Func<bool> Held = () => !App.Quiet && (GetAsyncKeyState(13) & 0x8000) != 0; Timer _afterKey; int _keyAt;
+        public void FocusAfterKey() { if (!Held()) { FocusPage(); return; } _keyAt = Environment.TickCount; if (_afterKey == null) { _afterKey = new Timer { Interval = 25 }; _afterKey.Tick += (s, e) => { if (Held() && Environment.TickCount - _keyAt < 5000) return; _afterKey.Stop(); if (!IsDisposed && !Bar.Addr.Editing && !_typing()) FocusPage(); }; } _afterKey.Start(); }
         public void FocusPage() { if (_ask.Visible) { _ask.Focus(); return; } if (Cur?.C != null && Cur.Card == null) Cur.Focus(); else if (IsHandleCreated) { if (_notice.Visible && _notice.Tab == Cur && Cur?.Card?.Buttons != null) _notice.Focus(); else ActiveControl = null; } }
         /// <summary>안전하지 않은 페이지에 비밀번호를 넣기 전에 물음. 기본은 넣지 않음</summary>
         public bool AskPlain(string text, string yes) { LastAsk = text; return App.Quiet ? AskAnswer : Dialogs.Confirm(this, text, yes, "취소", true); } public string LastAsk = ""; public bool AskAnswer; public NoticeView NoticeB => _notice;

@@ -40,6 +40,8 @@ namespace ConNet
 
         void OnStarting(object o, CoreWebView2NavigationStartingEventArgs e)
         {
+            if (!Inside && Phone(e.Uri)) { e.Cancel = true; if (_want == e.Uri) Unwant(); PhoneBar(e.Uri); return; }   // 휴대폰 앱 전용 주소: 보던 페이지는 그대로
+            if (!Inside && Elsewhere(e.Uri)) return;   // 다른 프로그램을 여는 주소는 페이지 이동이 아님: 물어보는 것은 OnExternal, 보던 페이지에 오류를 덮지 않음
             string u = e.Uri; bool ours = u == _ours; if (!Inside && Cuts(e, ours)) { e.Cancel = true; return; } _navId = e.NavigationId; _redirecting = e.IsRedirected; 
             if (Inside && _diag.Length > 0 && u.StartsWith(_diag, StringComparison.OrdinalIgnoreCase)) { Loading = true; Touch("load"); return; } if (Inside && _diag.Length > 0 && u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) _diag = "";
             if (Inside) { if (!u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) { e.Cancel = true; if (Urls.IsWeb(u)) Win?.Open(u, this, true); } return; }
@@ -58,8 +60,8 @@ namespace ConNet
             if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; Unwant(); RiskStop(u); return; }
             if (Aim.Length > 0 && !ours && !e.IsRedirected && Urls.Host(u) != Urls.Host(Aim)) Aim = "";   // 기다리는 동안 다른 곳으로 감
             if (_halt && Aim.Length > 0 && (u == Aim || u == Upgrade(Aim)) && Environment.TickCount - _haltAt < 3000) { e.Cancel = true; _dead = u; return; }   // 멈춘 바로 뒤에 늦게 온 그 이동의 소식
-            _halt = false; WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
-            if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
+            _halt = false; WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); if (_want.Length == 0) _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
+            if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site) && !Profile.Sites.Calm(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
             _ready = BeforeLoad(u); Touch("load");
         }
         static string Upgrade(string u) { try { var b = new UriBuilder(u); b.Scheme = "https"; if (b.Port == 80) b.Port = -1; return b.Uri.AbsoluteUri; } catch { return u; } }
@@ -82,7 +84,7 @@ namespace ConNet
         {
             if (C != null) WantDone(e.NavigationId, e.IsSuccess, e.HttpStatusCode, e.WebErrorStatus);
             if (C == null || e.NavigationId != _navId) return; var st = e.WebErrorStatus; if (_dead.Length > 0 && !e.IsSuccess && st == CoreWebView2WebErrorStatus.OperationCanceled) return;   // 우리가 멈추고 다른 주소로 바꾼 이동의 끝: 이것을 실패로 치면 http 로 되돌아가는 길이 끊김
-            Code = e.HttpStatusCode;
+            Code = e.HttpStatusCode; RefuseCheck(Code, _navId);
             if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted) { NoHttps(); return; }
             if (st == CoreWebView2WebErrorStatus.OperationCanceled && !e.IsSuccess && Notice != null) return;
             if (!e.IsSuccess && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (CertError.Length == 0 && (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown)) Later0(st, _navId); else NetError(st); }
@@ -112,7 +114,7 @@ namespace ConNet
         // 내려받기가 된 이동은 끊긴 것처럼 끝나고, 받기 시작 소식이 조금 늦게 올 수 있음
         /// <summary>글은 다 왔는데 끝나지 않는 그림 · 틀 · 실시간 연결이 남은 페이지: 10초 뒤에는 여는 중 표시만 끝냄 (받는 일은 그대로 이어짐)</summary>
         async void Usable(ulong nav) { await System.Threading.Tasks.Task.Delay(10000); if (C != null && nav == _navId && Loading) { Loading = false; Touch("load"); } }
-        async void Later0(CoreWebView2WebErrorStatus st, ulong nav) { await System.Threading.Tasks.Task.Delay(900); if (C != null && nav == _navId && !_noErr && _answered != nav && Notice == null && !Loading) NetError(st); }
+        async void Later0(CoreWebView2WebErrorStatus st, ulong nav) { await System.Threading.Tasks.Task.Delay(900); if (C != null && nav == _navId && !_noErr && _answered != nav && Notice == null && !Loading && _want.Length == 0) NetError(st); }
         public void Reload0() { string u = _navUrl; Offline = false; Notice = null; Go(u); }
         ulong _errNav, _answered; /* 서버가 대답한 이동: 페이지가 안 열렸으면 내려받기나 빈 답이지 오류가 아님 */ bool _noErr;   // 내려받기로 끝난 이동 · 사용자가 멈춘 이동은 오류가 아님
         public bool Offline;
@@ -123,17 +125,19 @@ namespace ConNet
         }
 
         // ── 새 창 · 팝업 ──
-        bool _opened;
+        bool _opened; DateTime _popUntil;
+        /// <summary>막았던 창을 그 페이지가 다시 열게 함: 로그인 · 결제 창이 연 페이지에 결과를 돌려줄 수 있음. 빈 창(글이나 양식을 나중에 넣는 것)은 단추를 다시 눌러야 함</summary>
+        void PopOnce(string u, string name, string size) { DropBar("popup"); if (C == null) return; if (!Urls.IsWeb(u)) { _popUntil = DateTime.UtcNow.AddSeconds(90); Win?.Toast(I18n.T("창을 허용했습니다. 페이지의 단추를 다시 눌러 주세요")); return; } _popUntil = DateTime.UtcNow.AddSeconds(4); _ = Eval("void window.open(" + MiniJson.Write(u) + "," + MiniJson.Write(name) + "," + MiniJson.Write(size) + ")", true, false); }
         async void OnNewWindow(object o, CoreWebView2NewWindowRequestedEventArgs e)
         {
             e.Handled = true; string u = e.Uri; var win = Win; if (win == null) return; if (!Inside && Own.Inner(u)) { OwnAsk(u); return; } if (Urls.Host(u) == Host || u.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return;
             if (Inside) { if (Urls.IsWeb(u)) win.Open(u, this, true); return; }
             if (e.IsUserInitiated && (Control.ModifierKeys & (Keys.Shift | Keys.Control)) == Keys.Shift && Urls.IsWeb(u)) { win.BeginInvoke((Action)(() => win.PeekV.Open(u, this))); return; }
             string site = Site; bool allow = Profile.Sites.Get(site, "popup") == "allow";
-            if (!allow && ((!e.IsUserInitiated && Opts.On("popup.block")) || Profile.Sites.Get(site, "popup") == "block" || PopupAd(u)))
+            if (!allow && DateTime.UtcNow > _popUntil && ((!e.IsUserInitiated && Opts.On("popup.block")) || Profile.Sites.Get(site, "popup") == "block" || PopupAd(u)))
             {
-                Count("popup", u, -1); var old = Bars.FirstOrDefault(b => b.Id == "popup"); if (old != null) Bars.Remove(old);
-                Bars.Add(new Bar { Id = "popup", Icon = Ic.Window, Text = I18n.F("팝업을 막았습니다: {0}", Short(u)), Buttons = new (string, Action, bool)[] { (I18n.T("한 번 열기"), () => { DropBar("popup"); Win.Open(u, this, true); }, false), (I18n.F("{0} 은(는) 항상 허용", site), () => { Profile.Sites.Set(site, "popup", "allow"); DropBar("popup"); Win.Open(u, this, true); }, false) } }); Touch("bars"); return;
+                string pn = e.Name ?? "", ps = e.WindowFeatures.HasSize ? "width=" + e.WindowFeatures.Width + ",height=" + e.WindowFeatures.Height : ""; Count("popup", u, -1); var old = Bars.FirstOrDefault(b => b.Id == "popup"); if (old != null) Bars.Remove(old);
+                Bars.Add(new Bar { Id = "popup", Icon = Ic.Window, Text = I18n.F("팝업을 막았습니다: {0}", Short(u)), Buttons = new (string, Action, bool)[] { (I18n.T("한 번 열기"), () => PopOnce(u, pn, ps), false), (I18n.F("{0} 은(는) 항상 허용", site), () => { Profile.Sites.Set(site, "popup", "allow"); PopOnce(u, pn, ps); }, false) } }); Touch("bars"); return;
             }
             var d = e.GetDeferral();
             try
@@ -177,6 +181,11 @@ namespace ConNet
         /// <summary>개발 화면에서 고른 엔진의 진단 화면만 (주소 칸에는 우리 이름으로 보임)</summary>
         string _diag = ""; public bool OpenDiag(string name) { if (!Inside || C == null || !Own.Diag.Contains(name)) return false; _diag = "edge://" + name; W.Navigate(_diag); return true; }
         void OwnAsk(string u) { string n = Own.Of(u); if (n == null || Bars.Any(b => b.Id == "own")) return; Bars.Add(new Bar { Id = "own", Icon = Ic.Gear, Text = I18n.F("이 페이지가 {0} 화면을 열려고 했습니다", Pages.Title(n)), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("own"); Win?.Open(n, this, true); }, false), (I18n.T("닫기"), () => DropBar("own"), false) } }); Touch("bars"); }
+        static readonly HashSet<string> OwnSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "http", "https", "file", "data", "blob", "about", "javascript", "view-source", "edge", "chrome", "chrome-extension", "chrome-error", "devtools", "ftp", "filesystem", "now", "connet", "microsoft-edge" };
+        static bool Elsewhere(string u) { int c = u.IndexOf(':'); return c > 1 && !OwnSchemes.Contains(u.Substring(0, c)); }
+        /// <summary>휴대폰에서만 뜻이 있는 주소 (카드 · 은행 앱을 부르는 intent: 등)</summary>
+        static bool Phone(string u) => u.StartsWith("intent:", StringComparison.OrdinalIgnoreCase) || u.StartsWith("market:", StringComparison.OrdinalIgnoreCase) || u.StartsWith("android-app:", StringComparison.OrdinalIgnoreCase);
+        void PhoneBar(string u) { Bars.RemoveAll(b => b.Id == "ext"); string back = null; try { var m = System.Text.RegularExpressions.Regex.Match(u, @"S\.browser_fallback_url=([^;]+)"); if (m.Success) back = Uri.UnescapeDataString(m.Groups[1].Value); } catch { } var l = new List<(string, Action, bool)>(); if (back != null && Urls.IsWeb(back)) l.Add((I18n.T("대신 웹으로 열기"), () => { DropBar("ext"); Go(back); }, true)); Bars.Add(new Bar { Id = "ext", Icon = Ic.Phone, Text = I18n.T("휴대폰 앱을 여는 주소라 PC 에서는 열 수 없습니다. 페이지에서 다른 방법을 고르세요"), Buttons = l.ToArray() }); Touch("bars"); }
         void OnExternal(object o, CoreWebView2LaunchingExternalUriSchemeEventArgs e)
         {
             e.Cancel = true; string u = e.Uri, from = Urls.Host(e.InitiatingOrigin ?? ""); int c = u.IndexOf(':'); if (c <= 0) return; string sc = u.Substring(0, c).ToLowerInvariant(); if (sc == "now" || sc == "connet") return; if (sc == "microsoft-edge") { string to = Own.Of(u); if (to == null) return; if (to.StartsWith("now://")) { OwnAsk(u); return; } Bars.RemoveAll(b => b.Id == "ext"); Bars.Add(new Bar { Id = "ext", Icon = Ic.Globe, Text = I18n.F("다른 주소를 열려고 합니다: {0}", Short(to)), Buttons = new (string, Action, bool)[] { (I18n.T("열기"), () => { DropBar("ext"); Win?.Open(to, this, true); }, true), (I18n.T("열지 않기"), () => DropBar("ext"), false) } }); Touch("bars"); return; }

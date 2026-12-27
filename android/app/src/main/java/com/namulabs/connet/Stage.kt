@@ -119,7 +119,8 @@ class Stage(val a: MainActivity) : FrameLayout(a) {
     fun backEnd(ok: Boolean): Boolean { if (!busy) return false; val had = go != null; settle(ok, at); at = 0f; return had }
 
     // ── 손짓 ──
-    private enum class M { PAGE, EDGE, PULL, PINCH, HOLD, EAT }
+    private var overY = -1f; /** 당긴 만큼 (0..1, 1 이면 놓을 때 새로 고침) */ private fun pull(v: Float) { Ui.pull = v }
+    private enum class M { PTR, PAGE, EDGE, PULL, PINCH, HOLD, EAT }
     private var m = M.PAGE; private var x0 = 0f; private var y0 = 0f; private var t0 = 0L; private var most = 0; private var moved = false; private var gap0 = 0f; private var vt: VelocityTracker? = null; var down = false; private var hx = 0f; private var hy = 0f; private var lx = 0f; private var ly = 0f; private var fx = 0f; private var fy = 0f
     private val slop = ViewConfiguration.get(a).scaledTouchSlop
     /** 지금부터 이 손가락은 우리 것: 페이지에는 취소를 보냄 */
@@ -135,7 +136,7 @@ class Stage(val a: MainActivity) : FrameLayout(a) {
         val on = Opts.on("hand.on"); val w = web(e.x, e.y); lastEv?.recycle(); lastEv = MotionEvent.obtain(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (busy) anim?.end(); hop?.let { if (it.began && it.tab.progress >= 60) land(it, true) }; m = M.PAGE; down = true; x0 = e.x; y0 = e.y; lx = x0; ly = y0; t0 = e.eventTime; most = 1; moved = false; vt?.recycle(); vt = VelocityTracker.obtain(); vt!!.addMovement(e); w?.let { it.verdict = 0; it.lastX = e.x - (if (it === Browser.split?.web) two.left else one.left); it.lastY = e.y - (if (it === Browser.split?.web) two.top else one.top) }
+                if (busy) anim?.end(); hop?.let { if (it.began && it.tab.progress >= 60) land(it, true) }; m = M.PAGE; down = true; x0 = e.x; y0 = e.y; lx = x0; ly = y0; t0 = e.eventTime; most = 1; moved = false; vt?.recycle(); vt = VelocityTracker.obtain(); vt!!.addMovement(e); w?.over = 0f; w?.let { it.verdict = 0; it.lastX = e.x - (if (it === Browser.split?.web) two.left else one.left); it.lastY = e.y - (if (it === Browser.split?.web) two.top else one.top) }
                 if (Ui.pick != null) Ui.pickAway = false; if (Browser.split != null && w != null && w.tab !== Browser.cur && e.source and InputDevice.SOURCE_MOUSE != InputDevice.SOURCE_MOUSE) { val s = w.tab; post { focusOther(s) } }
                 val ew = Opts.int("hand.edge") * dp; if (on && !sysBack && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER && Browser.split == null && ((e.x < ew && Opts.str("hand.edgeL") != "none") || (e.x > width - ew && Opts.str("hand.edgeR") != "none"))) m = M.EDGE
                 super.dispatchTouchEvent(e); return true
@@ -149,7 +150,8 @@ class Stage(val a: MainActivity) : FrameLayout(a) {
                     M.PINCH -> { val r = gap(e) / gap0; if (e.pointerCount >= 2) Ui.overDrag((1 - r) / .55f); return true }
                     M.HOLD -> { Ui.holdMove(e.x - hx, e.y - hy); return true }
                     M.EAT -> { if (e.pointerCount >= 3 && gap0 > 0 && gap(e) / gap0 < .8f && Opts.str("hand.pinch") != "none") startPinch(e); return true }
-                    M.PAGE -> if (on && e.pointerCount == 2 && w != null && w.verdict == 1 && Opts.str("hand.pinch") != "none" && gap0 > 70 * dp && gap(e) / gap0 < .86f && w.smallest()) { cancelPage(); startPinch(e); return true }
+                    M.PTR -> { pull(((e.y - overY) / (96 * dp)).coerceIn(0f, 1.25f)); return true }
+                    M.PAGE -> if (e.pointerCount == 1 && most == 1 && w != null && w.over > 20 * dp && w.scrollY <= 0 && dy > slop && dy > abs(dx) * 1.5f && Browser.cur?.start == false && Opts.on("pull.reload")) { overY = e.y - minOf(w.over, dy); cancelPage(); m = M.PTR; pull(((e.y - overY) / (96 * dp)).coerceIn(0f, 1.25f)); return true } else if (on && e.pointerCount == 2 && w != null && w.verdict == 1 && Opts.str("hand.pinch") != "none" && gap0 > 70 * dp && gap(e) / gap0 < .86f && w.smallest()) { cancelPage(); startPinch(e); return true }
                 }
             }
             MotionEvent.ACTION_POINTER_UP -> { if (m == M.PINCH && e.pointerCount <= 2) { m = M.EAT; Ui.overEnd(); return true } }
@@ -158,6 +160,7 @@ class Stage(val a: MainActivity) : FrameLayout(a) {
                 when (was) {
                     M.PULL -> { val f = if (dir < 0) abs(v) * (if (v * (e.x - fx) >= 0) 1 else -1) else abs(v) * (if (v * (e.x - fx) >= 0) 1 else -1); settle(e.actionMasked == MotionEvent.ACTION_UP && (abs(at) > width * .33f && f > -400 * dp || f > 800 * dp), at); at = 0f; return true }
                     M.PINCH -> { Ui.overEnd(); return true }
+                    M.PTR -> { val go = Ui.pull >= 1f && e.actionMasked == MotionEvent.ACTION_UP; pull(0f); if (go) { Ui.buzz(); Browser.cur?.reload() }; return true }
                     M.HOLD -> { if (e.actionMasked == MotionEvent.ACTION_UP) Ui.holdUp() else { Ui.ring = null }; return true }
                     M.EAT -> { if (quick && most == 3) hand("hand.tap3"); return true }
                     else -> if (on && quick && most == 2 && (w == null || w.verdict != 2)) hand("hand.tap2")

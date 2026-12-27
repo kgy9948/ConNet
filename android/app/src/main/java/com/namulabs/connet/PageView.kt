@@ -32,7 +32,7 @@ class PageCtx(base: Context) : ContextThemeWrapper(base, R.style.PageLight) {
 
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
-    val early = ArrayList<ScriptHandler>(); var yt: ScriptHandler? = null; val primed = LinkedHashMap<String, Pair<String, List<ScriptHandler>>>(); var verdict = 0; var lastX = 0f; var lastY = 0f; var dead = false; var firstUrl = false; var ahead = false; var preview = false; /** 보이지 않게 글만 읽는 틀 */ var quiet: (() -> Unit)? = null; var status = 0
+    val early = ArrayList<ScriptHandler>(); var yt: ScriptHandler? = null; val primed = LinkedHashMap<String, Pair<String, List<ScriptHandler>>>(); var verdict = 0; var lastX = 0f; var lastY = 0f; var dead = false; var firstUrl = false; var ahead = false; var preview = false; /** 보이지 않게 글만 읽는 틀 */ var quiet: (() -> Unit)? = null; var status = 0; private var failed: Pair<String, Int>? = null
     /** 이 문서의 도우미와 잇는 줄 */ private var port: JavaScriptReplyProxy? = null; private var fixed: List<Fix> = emptyList(); private var asked = 0; private val answers = HashMap<Int, (JSONObject?) -> Unit>()
 
     // 같은 값이라도 설정을 다시 넣으면 엔진이 남겨 둔 앞뒤 페이지를 모두 버리므로, 바뀐 것만 넣음
@@ -62,7 +62,9 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     private inline fun <T : Any> put(k: String, v: T, f: (T) -> Unit) { if (was[k] != v) { was[k] = v; f(v) } }
     /** 앞뒤로 한 걸음. 그 사이트의 이름표나 스크립트 설정이 지금과 다를 때만 먼저 맞춤 */
     fun step(d: Int) { val l = copyBackForwardList(); val u = (0 until l.size).let { r -> (l.currentIndex + d).takeIf { it in r } }?.let { l.getItemAtIndex(it).url }; if (u != null && Urls.isWeb(u)) { val h = Urls.host(u); val s = Psl.site(h); if (was["ua"] != uaFor(s) || was["js"] != (Sites.eff(s, "js", "js.on") == "on")) apply(h) }; if (d < 0) goBack() else goForward() }
-    private fun uaFor(site: String) = Opts.str("ua").ifBlank { if (Sites.eff(site, "desktop", "desktop") == "on") Agent.desktop else Agent.mobile }
+    /** 까다로운 사이트에는 이 엔진의 이름표를 고치지 않고 그대로 (빈 글 = 엔진의 것) */
+    private fun uaFor(site: String) = Opts.str("ua").ifBlank { if (Sites.eff(site, "desktop", "desktop") == "on") Agent.desktop else if (Refuse.calm(site)) "" else Agent.mobile }
+    private var meta0: UserAgentMetadata? = null
 
     /** 사이트 값과 설정을 페이지 틀에 맞춤 */
     @Suppress("RequiresFeature")
@@ -71,7 +73,8 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         val ask = Media.tab !== tab && Floats.tab !== tab && System.currentTimeMillis() > tab.playOnce && Sites.eff(site, "autoplay", "autoplay") != "allow"; if (s.mediaPlaybackRequiresUserGesture != ask) s.mediaPlaybackRequiresUserGesture = ask
         put("cookies", Sites.eff(site, "cookies", "cookies") == "all") { cookies()?.setAcceptThirdPartyCookies(this, it) }
         val desk = Sites.eff(site, "desktop", "desktop") == "on"; 
-        put("ua", uaFor(site)) { s.userAgentString = it }; put("meta", desk) { if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) runCatching { WebSettingsCompat.setUserAgentMetadata(s, Agent.meta(desk)) } }
+        val own = uaFor(site).isEmpty(); put("ua", uaFor(site)) { s.userAgentString = it.ifEmpty { null } }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA) && (!own || was["meta"] != null)) put("meta", if (own) "own" else desk.toString()) { runCatching { if (meta0 == null) meta0 = WebSettingsCompat.getUserAgentMetadata(s); WebSettingsCompat.setUserAgentMetadata(s, meta0.takeIf { own } ?: Agent.meta(desk)) } }
         importantForAutofill = if (Opts.on("autofill") && !tab.hidden && tab.unsafe == null) View.IMPORTANT_FOR_AUTOFILL_AUTO else View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         val z = (Sites.get(site, "zoom")?.toIntOrNull() ?: Opts.int("zoom.def")).coerceIn(50, 300); if (s.textZoom != z) s.textZoom = z
         val dark = NowThemes.isDark(pc.baseContext); pc.dark = dark
@@ -152,6 +155,9 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     }
     /** 소리를 이어서 내는 동안에는 페이지에게 화면이 꺼졌다고 알리지 않음 (알리면 많은 사이트가 스스로 멈춤) */
     override fun onWindowVisibilityChanged(v: Int) { super.onWindowVisibilityChanged(if (v != View.VISIBLE && Media.keeps(tab)) View.VISIBLE else v) }
+    /** 맨 위에서 더 내리려 한 때: 페이지 안의 다른 스크롤이 먼저 받고 남은 것만 옴 */
+    var over = 0f
+    override fun overScrollBy(dx: Int, dy: Int, x: Int, y: Int, rx: Int, ry: Int, mx: Int, my: Int, touch: Boolean): Boolean { if (dy < 0 && y <= 0) over -= dy; return super.overScrollBy(dx, dy, x, y, rx, ry, mx, my, touch) }
     fun reallyHidden() { super.onWindowVisibilityChanged(View.GONE); onPause() }
     override fun onScrollChanged(l: Int, t: Int, ol: Int, ot: Int) { super.onScrollChanged(l, t, ol, ot); Ui.scrolled(this, t - ot) }
 
@@ -159,7 +165,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     private fun steer(u: String, gesture: Boolean, redirect: Boolean): Boolean {
         if (u == "about:blank" || u.startsWith("about:srcdoc")) return false
         if (!Urls.isWeb(u)) { if (u.startsWith("javascript:") || u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("file:") || u.startsWith("content:")) return !u.startsWith("blob:"); if (!preview) Outside.ask(tab, u, gesture); return true }
-        if (Arrive.cuts(tab, gesture, redirect)) return true
+        if (Arrive.cuts(tab, gesture, redirect)) return true; if (redirect) tab.trip?.let { if (it.view === this) it.last = u }
         val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); var x = Shield.clean(u)
         if (x.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !tab.plain(x, c.https)) { x = "https://" + x.substring(7); tab.upgraded = x }
         if (firstUrl) { firstUrl = false; if (Opts.on("popup.block") && c.on && Shield.popup(x, Browser.tab(tab.parent)?.pageHost ?: "")) { val t = tab; post { Browser.close(t, undo = false); Ui.toast(T("광고 창을 막았습니다", "Blocked an ad window")) }; return true } }
@@ -168,20 +174,20 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
 
     inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (!r.isForMainFrame) { val u = r.url.toString(); if (!Urls.isWeb(u) && !u.startsWith("about:") && !u.startsWith("blob:") && !u.startsWith("data:")) { if (r.hasGesture()) Outside.ask(tab, u, true); return true }; return false }; return steer(r.url.toString(), r.hasGesture(), r.isRedirect) }
-        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); if (r.isForMainFrame) { tab.going = r.url.toString(); tab.trip?.let { if (it.view === this@PageView && (it.sent || Arrive.same(r.url.toString(), it.url))) it.sent = true } }; tab.held(r.url.toString())?.let { b -> if (r.isForMainFrame) App.main.post { if (!dead) { stopLoading(); tab.riskPage(r.url.toString(), b) } }; return Shield.no() }; return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
+        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); if (r.isForMainFrame) { tab.going = r.url.toString(); tab.trip?.let { if (it.view === this@PageView && (it.sent || Arrive.same(r.url.toString(), it.url))) it.sent = true } }; tab.held(r.url.toString())?.let { b -> if (r.isForMainFrame) App.main.post { if (!dead && !Arrive.late(tab, r.url.toString())) { stopLoading(); tab.riskPage(r.url.toString(), b) } }; return Shield.no() }; return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
         override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
-            Ui.probe?.invoke("start"); if (dead) return; val t = tab; if (u != "about:blank") t.trip?.let { if (it.view === v && it.sent) t.trip = null }; val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
-            setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
+            Ui.probe?.invoke("start"); if (dead) return; val t = tab; Arrive.started(t, this@PageView, u); val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
+            status = failed?.takeIf { it.first == u }?.second ?: 0; failed = null; setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
             risk(u); t.fresh(); t.halted = false; t.aim = ""; t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
         }
         override fun doUpdateVisitedHistory(v: WebView, u: String, reload: Boolean) { Ui.probe?.invoke("hist"); if (dead) return; val t = tab; if (u != "about:blank") t.url = u; t.canBack = v.canGoBack(); t.canForward = v.canGoForward(); t.stepped(copyBackForwardList().currentIndex); Ui.moved(t, this@PageView); if (!t.hidden && !preview && t.error == null) { val s = v.title?.takeIf { it != u }.orEmpty(); if (!reload) Hist.add(u, s, t.typed); t.walked(this@PageView, u, s, reload) }; if (!preview && !t.newDoc) { fixes(); pins() }; t.typed = false; t.newDoc = false; Browser.touchSession() }
         override fun onPageCommitVisible(v: WebView, u: String) { Ui.probe?.invoke("seen"); Ui.drawn(tab) }
-        override fun onPageFinished(v: WebView, u: String) { Ui.probe?.invoke("done"); if (dead) return; val t = tab; t.progress = 100; t.loadedAt = System.currentTimeMillis(); if (!t.hidden && !preview) { Hist.title(u, v.title.orEmpty()); Trail.title(t, u, v.title.orEmpty()); if (Follows.any || t.marks != null) Watch.visit(t); if (Opts.on("path.words") && Trail.on) App.main.postDelayed({ if (!dead && t.url == u) read("", "", 40000) { r -> r?.optString("text")?.let { x -> Trail.words(u, x) } } }, 2000) }; if (Sites.get(t.site, "reader") == "on" && !t.reader) Reader.toggle(t); Ui.finished(t); t.goal?.let { g -> t.goal = null; goSpot(g) }; if (quiet == null) { t.saveState(); Shield.ahead(this@PageView) } }
+        override fun onPageFinished(v: WebView, u: String) { Ui.probe?.invoke("done"); if (dead) return; val t = tab; t.progress = 100; t.loadedAt = System.currentTimeMillis(); if (!t.hidden && !preview) { Hist.title(u, v.title.orEmpty()); Trail.title(t, u, v.title.orEmpty()); if (Follows.any || t.marks != null) Watch.visit(t); if (Opts.on("path.words") && Trail.on) App.main.postDelayed({ if (!dead && t.url == u) read("", "", 40000) { r -> r?.optString("text")?.let { x -> Trail.words(u, x) } } }, 2000) }; if (Sites.get(t.site, "reader") == "on" && !t.reader) Reader.toggle(t); Ui.finished(t); t.goal?.let { g -> t.goal = null; goSpot(g) }; if (!preview && quiet == null) Refuse.check(t, this@PageView, if (status == 0) 200 else status); if (quiet == null) { t.saveState(); Shield.ahead(this@PageView) } }
         override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
-            if (!r.isForMainFrame || dead) return; val t = tab; val u = r.url.toString(); val up = t.upgraded
+            if (!r.isForMainFrame || dead) return; val t = tab; val u = r.url.toString(); if (Arrive.late(t, u)) return; val up = t.upgraded
             if (t.error?.kind == "blocked") return
             if (up != null && Urls.host(up) == Urls.host(u) && u.startsWith("https://")) { t.upgraded = null; val plain = "http://" + u.substring(8)
-                Browser.plainOk.add(Urls.host(u)); if (t.plain(plain, t.cfg.https)) { App.main.post { if (!dead) go(plain) }; return }
+                Browser.plainOk.add(Urls.host(u)); if (t.plain(plain, t.cfg.https)) { App.main.post { if (!dead && !Arrive.late(t, u)) { t.trip?.last = plain; go(plain) } }; return }
                 fun pass(keep: Boolean) { val x = Risk(Risks.keyOf(plain), "", "http", System.currentTimeMillis()); if (keep) t.allowed.allow(x) else t.once = x; t.error = null; go(plain) }
                 t.unsafe = null; t.progress = 100; t.url = plain; t.error = PageError("http", u, "", go = { pass(false) }, keep = { pass(true) }); return }
             t.held(u)?.let { if (t.error?.kind == "ssl") return }; if (e.errorCode == ERROR_FAILED_SSL_HANDSHAKE) { if (t.error?.kind == "ssl") return; Risks.seen[Risks.keyOf(u)]?.let { if (t.judge(it.key, it.print, it.kind) == "ok") { t.riskPage(u, it); return } } }
@@ -189,7 +195,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
             if (e.description?.contains("ERR_ABORTED") == true || e.description?.contains("ERR_CACHE_MISS") == true && false) return
             t.progress = 100; t.url = u; t.error = PageError(k, u, e.description?.toString().orEmpty()); Ui.drawn(t)
         }
-        override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, e: WebResourceResponse) { if (r.isForMainFrame) status = e.statusCode }
+        override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, e: WebResourceResponse) { if (r.isForMainFrame) { status = e.statusCode; failed = r.url.toString() to e.statusCode } }      // onPageStarted 보다 먼저 옴
         // 언제나 막는 것이 기본. 사용자가 허용한 바로 그 주소 · 그 인증서 · 그 문제일 때만 엶 (페이지 안의 틀 · 그림이 다른 주소면 그 주소로 따로 봄)
         override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) {
             val u = e.url; val t = tab; val key = Risks.keyOf(u); val c = Risks.x509(e.certificate); val top = key.isNotEmpty() && key == Risks.keyOf(t.going.ifEmpty { v.url.orEmpty() })
@@ -231,7 +237,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         override fun onJsBeforeUnload(v: WebView, u: String, m: String?, r: JsResult): Boolean { Ui.stage?.hopStop(tab); Ui.ask(Ask.Yes(tab, T("이 페이지를 떠날까요?", "Leave this page?"), T("쓰던 내용이 사라질 수 있습니다.", "What you typed may be lost."), T("떠나기", "Leave")) { if (it) r.confirm() else r.cancel() }); return true }
         private var many = 0; private var lastT = 0L
         private fun dlg(u: String, m: String?, r: JsResult, input: String?, two: Boolean = false): Boolean {
-            if (preview || tab != Browser.cur && tab != Browser.split) { r.cancel(); return true }; val now = System.currentTimeMillis(); many = if (now - lastT < 1500) many + 1 else 0; if (many < 0 || Ui.muteDialogs.contains(tab.id + tab.pageHost)) { r.cancel(); return true }
+            if (preview || tab != Browser.cur && tab != Browser.split) { r.cancel(); return true }; val now = System.currentTimeMillis(); many = if (now - lastT < 1500) many + 1 else 0; if (Ui.inputOpen || tab.trip != null || many < 0 || Ui.muteDialogs.contains(tab.id + tab.pageHost)) { r.cancel(); return true }
             Ui.ask(Ask.Js(tab, Urls.host(u).ifEmpty { tab.host }, m.orEmpty().take(5000), input, two, many > 0) { ok, x -> lastT = System.currentTimeMillis(); if (!ok) r.cancel() else if (r is JsPromptResult) r.confirm(x) else r.confirm() }); return true
         }
         override fun onPermissionRequest(r: PermissionRequest) { if (preview) r.deny() else Perms.web(tab, r) }
@@ -253,7 +259,7 @@ object Agent {
     val mobile by lazy { "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 " + (if (App.ctx.resources.configuration.smallestScreenWidthDp < 600) "Mobile " else "") + "Safari/537.36" }
     val desktop get() = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
     fun meta(desk: Boolean): UserAgentMetadata { fun b(n: String, m: String, f: String) = UserAgentMetadata.BrandVersion.Builder().setBrand(n).setMajorVersion(m).setFullVersion(f).build()
-        return UserAgentMetadata.Builder().setBrandVersionList(listOf(b("Chromium", major, ver), b("Not.A/Brand", "24", "24.0.0.0"))).setFullVersion(ver).setPlatform(if (desk) "Linux" else "Android").setPlatformVersion(if (desk) "" else "14.0.0").setModel("").setArchitecture("").setMobile(!desk && App.ctx.resources.configuration.smallestScreenWidthDp < 600).build() }
+        return UserAgentMetadata.Builder().setBrandVersionList(listOf(b("Chromium", major, ver), b("Not.A/Brand", "24", "24.0.0.0"))).setFullVersion(ver).setPlatform(if (desk) "Linux" else "Android").setPlatformVersion(if (desk) "" else android.os.Build.VERSION.RELEASE.let { v -> (v.split(".") + listOf("0", "0")).take(3).joinToString(".") { it.filter(Char::isDigit).ifEmpty { "0" } } }).setModel("").setArchitecture("").setMobile(!desk && App.ctx.resources.configuration.smallestScreenWidthDp < 600).build() }
 }
 
 /** 나뉜 저장 공간: 보통 · 개인 · 임시 · 컨테이너. 낡은 WebView 에서는 보통 것뿐 */

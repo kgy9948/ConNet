@@ -6,11 +6,21 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.namulabs.connet.filter.Urls
 
-class Trip(val url: String, val view: PageView) { val at = SystemClock.uptimeMillis(); /** 엔진이 받으러 나섬 */ @Volatile var sent = false; /** 떠나는 페이지가 대답 없음 */ var late = false; var step = 0 }
+class Trip(val url: String, val view: PageView) { /** 넘겨진 곳까지 */ @Volatile var last = url; /** 되살린 옛 페이지처럼, 이 이동이 아닌 줄 아는 주소 */ var other = ""; var back = 0; val at = SystemClock.uptimeMillis(); /** 엔진이 받으러 나섬 */ @Volatile var sent = false; /** 떠나는 페이지가 대답 없음 */ var late = false; var step = 0; /** 갓 만든 화면: 엔진이 켜지는 중이라 더 기다림 */ val new = view.url.isNullOrEmpty() }
 
 object Arrive {
     var last = ""      // 시험용
     fun same(a: String, b: String) = a.substringBefore('#').trimEnd('/') == b.substringBefore('#').trimEnd('/') || runCatching { val x = java.net.URI(a); val y = java.net.URI(b); x.host.equals(y.host, true) && x.path.trimEnd('/') == y.path.trimEnd('/') && x.query == y.query }.getOrDefault(false)
+    /** 이 소식이 기다리는 이동의 것인가 */
+    fun mine(p: Trip, u: String) = same(u, p.url) || same(u, p.last)
+    /** 페이지가 열리기 시작함: 친 주소면 끝. 옛 페이지가 끼어든 것이면 친 주소로 다시 */
+    fun started(t: Tab, v: PageView, u: String) { val p = t.trip ?: return; if (p.view !== v || u == "about:blank") return
+        if (mine(p, u) || p.sent && !(p.other.isNotEmpty() && same(u, p.other))) { t.trip = null; return }
+        if (p.back++ < 3) { Log.w("another page opened over a typed address, going again (${age(p)} ms, step ${p.step})"); App.main.post { if (t.trip === p && !v.dead) v.go(p.url) } } else t.trip = null }
+    /** 옛 이동의 늦은 오류 · 경고인가 (친 주소를 기다리는 동안) */
+    fun late(t: Tab, u: String): Boolean { val p = t.trip ?: return false; val x = !mine(p, u); if (x) Log.w("late news of an older page ignored (${age(p)} ms)"); return x }
+    /** 사용자가 스스로 그만둠 */
+    fun drop(t: Tab, why: String) { val p = t.trip ?: return; t.trip = null; Log.w("typed address given up: $why after ${age(p)} ms") }
     fun age(p: Trip) = SystemClock.uptimeMillis() - p.at
     /** 가기로 함. 도착할 때까지 지켜봄 */
     fun go(t: Tab, v: PageView, u: String, step: Int = 0) {
@@ -24,8 +34,8 @@ object Arrive {
         if (Ui.asks.any { it.tab === t && it is Ask.Yes }) { look(t, p); return }      // 쓰던 글을 두고 떠날지 묻는 중
         when {
             p.late && age(p) > 2800 && p.step < 2 -> { Log.w("typed address held: page not answering, ${age(p)} ms"); renew(t, p, true); return }
-            !p.sent && !p.late && age(p) > 1500 && p.step == 0 -> { Log.w("typed address not leaving: resting=${t.resting} ${age(p)} ms"); p.step = 1; last = "again"; v.onResume(); v.resumeTimers(); v.stopLoading(); v.go(p.url) }
-            !p.sent && age(p) > 3500 && p.step == 1 -> { renew(t, p, false); return }
+            !p.sent && !p.late && age(p) > (if (p.new) 6000 else 1500) && p.step == 0 -> { Log.w("typed address not leaving: resting=${t.resting} ${age(p)} ms"); p.step = 1; last = "again"; v.onResume(); v.resumeTimers(); v.stopLoading(); v.go(p.url) }
+            !p.sent && age(p) > (if (p.new) 9000 else 3500) && p.step == 1 -> { renew(t, p, false); return }
             !p.sent && age(p) in 600..12_000 && p.step == 2 -> v.go(p.url)      // 되살린 앞뒤 기록이 먼저 열리려 하므로 떠날 때까지 다시
             !p.sent && age(p) > 12_000 && p.step == 2 -> { t.trip = null; t.progress = 100; last = "told"; Log.w("typed address: engine silent"); t.error = PageError("other", p.url, T("웹 엔진이 대답하지 않습니다. 다시 시도하거나 새 탭으로 여세요.", "The web engine does not answer. Try again, or open it in a new tab.")); return }
         }
@@ -37,8 +47,8 @@ object Arrive {
         last = if (kill) "renew hung" else "renew"; val v = p.view; t.saveState(); t.web = null; t.sound = false
         val r = if (kill && WebViewFeature.isFeatureSupported(WebViewFeature.GET_WEB_VIEW_RENDERER) && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_TERMINATE)) runCatching { WebViewCompat.getWebViewRenderProcess(v) }.getOrNull() else null
         v.dead = true; val killed = r != null && runCatching { r.terminate() }.getOrDefault(false); Log.w("typed address: new engine, ended the stuck page=$killed"); t.aim = p.url; t.progress = 5; val mark = Trip(p.url, v); mark.step = 2; t.trip = mark
-        App.main.postDelayed({ v.end(); if (t.trip !== mark || t !in Browser.tabs) return@postDelayed; t.wake(); val n = t.web ?: Browser.makeWeb(t); t.stepping = false; t.aim = p.url; t.progress = 5; n.go(p.url); go(t, n, p.url, 2); Ui.stage?.sync() }, if (killed) 200 else 0)
+        App.main.postDelayed({ v.end(); if (t.trip !== mark || t !in Browser.tabs) return@postDelayed; val was = t.url; t.wake(); val n = t.web ?: Browser.makeWeb(t); t.stepping = false; t.aim = p.url; t.progress = 5; go(t, n, p.url, 2); t.trip?.other = was; n.go(p.url); Ui.stage?.sync() }, if (killed) 200 else 0)
     }
     /** 페이지가 스스로 옮겨 가려 함: 친 주소가 아직 도착하지 않았으면 그쪽이 먼저 */
-    fun cuts(t: Tab, gesture: Boolean, redirect: Boolean): Boolean { val p = t.trip ?: return false; if (gesture) { t.trip = null; return false }; return !redirect && age(p) < 15_000 }
+    fun cuts(t: Tab, gesture: Boolean, redirect: Boolean): Boolean { val p = t.trip ?: return false; if (redirect) return false; if (gesture && age(p) > 700) { drop(t, "a link was tapped"); return false }; if (age(p) < 15_000) { Log.w("the page tried to move while a typed address was on its way"); return true }; return false }
 }

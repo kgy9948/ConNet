@@ -43,7 +43,7 @@ const order = (title, acts, cur) => dialog(T(title), end => {
 
 SETS.shields = [
   ['막기', { k: 'shield.on', t: '차단 켜기', d: '광고 · 추적 · 지문 수집을 막습니다. 사이트마다 따로 끌 수 있습니다.' }, { k: 'shield.ads', t: '광고와 추적 요청', d: '엄격은 더 많이 막지만 일부 사이트의 기능이 안 될 수 있습니다.', pick: [['off', '막지 않기'], ['std', '표준'], ['strict', '엄격']] }, { k: 'shield.cosmetic', t: '빈 광고 자리 숨기기' }, { k: 'shield.scriptlets', t: '광고 막음 감지 피하기', d: '필터 목록에 든 작은 코드로 사이트의 광고 스크립트를 무디게 합니다.' }, { k: 'cookiebanner', t: '쿠키 안내 숨기기', d: '동의 단추를 누르지 않고 안내 상자만 가립니다. 켜면 전용 목록을 받습니다.' }, { k: 'popup.block', t: '저절로 뜨는 팝업 막기' }],
-  ['추적', { k: 'cookies', t: '쿠키', d: '모두 막으면 로그인이 유지되지 않습니다.', pick: [['third', '다른 사이트 쿠키 막기'], ['all', '모두 허용'], ['none', '모두 막기']] }, { k: 'fp', t: '지문 수집', d: '캔버스 · 그래픽 · 소리로 PC 를 알아보는 것을 흐립니다.', pick: [['off', '그대로'], ['std', '표준'], ['strict', '엄격']] }, { k: 'clean.url', t: '주소의 추적 꼬리표 떼기', d: 'utm_source, fbclid 같은 것입니다.' }, { k: 'gpc', t: '추적 거부 알리기 (GPC)' }]
+  ['추적', { k: 'cookies', t: '쿠키', d: '모두 막으면 로그인이 유지되지 않습니다.', pick: [['third', '다른 사이트 쿠키 막기'], ['all', '모두 허용'], ['none', '모두 막기']] }, { k: 'fp', t: '지문 흐리기', d: '캔버스 · 그래픽 · 소리로 PC 를 알아보는 것을 흐립니다. 켜면 쇼핑몰 · 은행 · 예매 사이트가 접속을 거부할 수 있어 처음에는 꺼 둡니다.', pick: [['off', '그대로'], ['std', '표준'], ['strict', '엄격']] }, { k: 'clean.url', t: '주소의 추적 꼬리표 떼기', d: 'utm_source, fbclid 같은 것입니다.' }, { k: 'gpc', t: '추적 거부 알리기 (GPC)', d: '모든 요청에 표시를 붙입니다. 접속을 까다롭게 살피는 사이트에는 붙이지 않습니다.' }]
 ];
 PAGES.shields = async (b, _, g) => {
   const st = h('div.stats'), lists = h('div'), draw = async () => {

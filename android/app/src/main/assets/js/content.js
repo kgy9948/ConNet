@@ -143,6 +143,6 @@
   const spotIt = /*SPOT*/null;
   const pinsOf = /*PINS*/null;
   let pn = null; const setPins = m => { if (!pn && !m.l.length) return; if (!pn) pn = pinsOf(o => send('pn', { o })); pn.set(m.l, m.c, m.w); if (m.show) setTimeout(() => pn.show(m.show), 300); };
-  const answer = async m => { let v = null; const [a, x, y, ...r] = m.a, [l, t] = view(); try { v = m.k === 'here' ? hereIt(a, x + l, y + t) : m.k === 'grab' ? grabIt(a, x + l, y + t, ...r) : m.k === 'spot' ? await spotIt(a, x) : m.k === 'pins' ? pn ? pn.test() : [] : null; } catch (e) { } send('an', { id: m.id, v }); };
+  const answer = async m => { let v = null; const [a, x, y, ...r] = m.a, [l, t] = view(); try { v = m.k === 'here' ? hereIt(a, x + l, y + t) : m.k === 'grab' ? grabIt(a, x + l, y + t, ...r) : m.k === 'spot' ? await spotIt(a, x) : m.k === 'page' ? [D.title.slice(0, 300), (D.body ? D.body.innerText : '').slice(0, 3000), !!D.querySelector('#challenge-form,#challenge-running,script[src*="challenge-platform"],iframe[src*="challenges.cloudflare.com"],iframe[src*="captcha"],script[src*="captcha"],[class*="captcha"]')] : m.k === 'pins' ? pn ? pn.test() : [] : null; } catch (e) { } send('an', { id: m.id, v }); };
   send('hi', { p: top ? location.pathname : '' });
 })();

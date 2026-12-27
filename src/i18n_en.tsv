@@ -1911,3 +1911,20 @@ ConNet 의 쪽지 파일이 아닙니다	This is not a ConNet notes file
 웹 엔진이 대답하지 않습니다. 새 탭으로 열거나, 잠시 뒤에 다시 시도하세요.	The web engine does not answer. Open it in a new tab, or try again in a moment.
 새 탭으로 열기	Open in a new tab
 주소 앞의 단추	Buttons before the address
+캔버스 · 그래픽 · 소리로 PC 를 알아보는 것을 흐립니다. 켜면 쇼핑몰 · 은행 · 예매 사이트가 접속을 거부할 수 있어 처음에는 꺼 둡니다.	Blurs what sites can learn about this PC from canvas, graphics and sound. Off at first, because shops, banks and ticket sites may refuse access when it is on.
+모든 요청에 표시를 붙입니다. 접속을 까다롭게 살피는 사이트에는 붙이지 않습니다.	Adds a mark to every request, except on sites that check visitors strictly.
+이 사이트에서는 보호 기능 일부를 쉬게 했습니다	Some protection is paused on this site
+원래대로	Undo
+보호 기능 없이 다시 열기	Reopen without protection
+쿠키 지우고 다시	Clear cookies and retry
+{0} 의 쿠키를 지울까요?	Clear the cookies of {0}?
+이 사이트에서 로그아웃됩니다. 다른 사이트는 그대로입니다.	You will be signed out of this site. Other sites are not affected.
+지우고 다시 열기	Clear and reopen
+다른 브라우저로 열기	Open in another browser
+{0} 이(가) 접속을 거부했습니다 ({1})	{0} refused access ({1})
+대신 웹으로 열기	Open the web version
+휴대폰 앱을 여는 주소라 PC 에서는 열 수 없습니다. 페이지에서 다른 방법을 고르세요	This address opens a phone app and does not work on a PC. Choose another way on the page
+창을 허용했습니다. 페이지의 단추를 다시 눌러 주세요	Windows are allowed now. Press the button on the page again
+양식을 다시 보낼까요?	Send the form again?
+이 페이지는 양식을 보내서 열린 것입니다. 새로 고치면 주문이나 결제가 한 번 더 될 수 있습니다.	This page came from a form you sent. Reloading may place the order or payment a second time.
+다시 보내기	Send again

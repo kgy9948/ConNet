@@ -10,7 +10,7 @@ P = {'/': (H, '<title>p</title><script src="/ads/blocked.js" onerror="window.bl=
      '/third': (H, ''), '/setck': setck, '/evil': (H, '<title>evil</title>evil')}
 s = Site(P); P['/third'] = (H, '<title>third</title><img src="%s/setck?1"><script>setTimeout(()=>{const i=new Image();i.src="%s/setck?2";i.onload=()=>window.done=1},500)</script>' % (s.b, s.b))
 F = '\n'.join(['/ads/blocked.js', '/lib/neutral.js$script,redirect=noopjs', '##.ad-banner', '##.late-ad', '127.0.0.1##.wrap:has-text(광고)', '127.0.0.1##+js(set, testFlag, true)', '/track/pixel', '||127.0.0.1^*/evil$doc'])
-b = Browser('shield', opts={'filters.mine': F}); b.go(s.a + '/'); time.sleep(1.2)
+b = Browser('shield', opts={'fp': 'std', 'gpc': True, 'filters.mine': F}); b.go(s.a + '/'); time.sleep(1.2)
 ok(b.ev('window.bl') == 1 and not s.hits('/ads/blocked.js'), '스크립트 막힘 (서버에 가지 않음)'); ok(b.ev('typeof window.realneutral') == 'undefined' and not s.hits('/lib/neutral.js'), 'redirect=noopjs'); ok(b.ev('window.tr') == 'blocked', 'fetch 막힘')
 g = lambda i: b.ev('getComputedStyle(document.getElementById("%s")).display' % i); ok(g('a1') == 'none' and g('k') == 'block', '공통 숨기기'); ok(g('l1') == 'none', '나중에 생긴 광고 숨기기'); ok(g('w1') == 'none', ':has-text'); ok(b.ev('window.sc') is True, '스크립틀릿이 페이지보다 먼저', b.ev('window.sc'))
 ok(b.cur()['blk'] >= 3, '막은 개수', b.cur()['blk']); ok(b.ev('typeof __hn + typeof hnSend') == 'undefinedundefined', '도우미가 페이지에 보이지 않음')
