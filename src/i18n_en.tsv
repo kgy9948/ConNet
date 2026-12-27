@@ -1907,3 +1907,7 @@ ConNet 의 쪽지 파일이 아닙니다	This is not a ConNet notes file
 그때의 설정으로 돌아왔습니다	Went back to those settings
 지금 설정의 사본을 남기지 못해 되돌리지 않았습니다	Could not keep a copy of your settings, so nothing was reset
 모든 설정을 처음 값으로 되돌리는 단추는 설정 › 기본 브라우저와 처음 설정에 있습니다. 쿠키 · 캐시 · 기록은 사용 기록 지우기에서, 사이트마다 바꾼 것은 사이트 설정에서 되돌립니다.	The button that resets all settings is in Settings › Default browser and first setup. Cookies, cache and history are cleared in Clear browsing data; per-site choices are reset in Site settings.
+이 탭에서 주소를 열지 못했습니다	The address did not open in this tab
+웹 엔진이 대답하지 않습니다. 새 탭으로 열거나, 잠시 뒤에 다시 시도하세요.	The web engine does not answer. Open it in a new tab, or try again in a moment.
+새 탭으로 열기	Open in a new tab
+주소 앞의 단추	Buttons before the address

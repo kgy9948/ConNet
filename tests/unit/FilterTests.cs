@@ -36,7 +36,7 @@ namespace ConNet.Unit
         public static void Clean()
         {
             Eq(Urls.Clean("https://a.com/x?utm_source=a&id=3&fbclid=zz#h"), "https://a.com/x?id=3#h", "clean"); Eq(Urls.Clean("https://a.com/?gclid=1"), "https://a.com/", "all gone"); Eq(Urls.Clean("https://a.com/?q=utm_source"), "https://a.com/?q=utm_source", "value kept");
-            Eq(Urls.Pretty("https://ko.wikipedia.org/wiki/%ED%95%9C%EA%B5%AD"), "ko.wikipedia.org/wiki/한국", "pretty"); Eq(Urls.Pretty("https://xn--pple-43d.com/"), "xn--pple-43d.com", "mixed script kept as punycode"); Eq(Urls.Pretty("https://a.com/%2F%20%E2%80%AE"), "a.com/%2F%20%E2%80%AE".Replace("%2F", "/"), "bidi stays escaped");
+            foreach (var half in new[] { "http://", "https://", "ftp://@", "http:///x", "a://" }) { Urls.Pretty(half); Urls.Host(half); Urls.HostSpan(half, out _, out _); } Eq(Urls.Pretty("http://"), "http://", "치다 만 주소"); Eq(Urls.Pretty("https://ko.wikipedia.org/wiki/%ED%95%9C%EA%B5%AD"), "ko.wikipedia.org/wiki/한국", "pretty"); Eq(Urls.Pretty("https://xn--pple-43d.com/"), "xn--pple-43d.com", "mixed script kept as punycode"); Eq(Urls.Pretty("https://a.com/%2F%20%E2%80%AE"), "a.com/%2F%20%E2%80%AE".Replace("%2F", "/"), "bidi stays escaped");
             Eq(Urls.Host("https://user:pw@Example.COM:8443/x@y"), "example.com", "host"); Eq(Urls.Origin("https://u@Ex.com:1/x"), "https://ex.com:1", "origin"); Is(Urls.IsLocal("192.168.0.3") && Urls.IsLocal("nas") && !Urls.IsLocal("8.8.8.8") && !Urls.IsLocal("a.com"), "local");
         }
     }

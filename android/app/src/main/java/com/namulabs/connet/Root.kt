@@ -140,13 +140,17 @@ private fun LockIcon(t: Tab, m: Modifier = Modifier) { val l = LocalLook.current
 fun BottomBar(m: Modifier, nav: Dp, left: Dp, right: Dp, gone: Float = 0f) {
     val l = LocalLook.current; val cur = Browser.cur ?: return; val tabs = Browser.tabs; val i = tabs.indexOf(cur)
     BoxWithConstraints(m.fillMaxWidth().background(l.surface).drawBehind { drawRect(l.line, size = Size(size.width, 1.dp.toPx())) }.onGloballyPositioned { Ui.barAt = it.positionInWindow() }.barHands().padding(start = left, end = right, bottom = nav).height(BAR)) {
-        val room = maxWidth - 88.dp - 12.dp; val n = ((room - 188.dp) / 44.dp).toInt().coerceIn(0, 14); val nl = minOf(i, maxOf(n / 2, n - (tabs.size - 1 - i))); val nr = minOf(tabs.size - 1 - i, n - nl)
+        val bn = barBtns(cur, ((maxWidth - 88.dp - 12.dp - 150.dp) / 42.dp).toInt()); val room = maxWidth - 88.dp - 12.dp - 42.dp * bn.size; val n = ((room - 188.dp) / 44.dp).toInt().coerceIn(0, 14); val nl = minOf(i, maxOf(n / 2, n - (tabs.size - 1 - i))); val nr = minOf(tabs.size - 1 - i, n - nl)
         Row(Modifier.fillMaxSize().graphicsLayer { alpha = 1 - gone }.padding(start = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             for (k in i - nl until i) MiniTab(tabs[k]); CurrentTab(cur, Modifier.weight(1f)); for (k in i + 1..i + nr) MiniTab(tabs[k])
-            CountBtn(); IconBtn(Icons.Outlined.MoreHoriz, T("메뉴", "Menu"), size = 44.dp) { Ui.sheet = "menu" }
+            BarBtns(cur, bn); CountBtn(); IconBtn(Icons.Outlined.MoreHoriz, T("메뉴", "Menu"), size = 44.dp) { Ui.sheet = "menu" }
         }
     }
 }
+/** 막대의 단추: 고른 것 가운데 지금 쓸 수 있는 것. 좁으면 홈 · 앞으로 · 뒤로 · 새로 고침 차례로 접음 */
+private fun barBtns(t: Tab, max: Int, skip: Set<String> = emptySet()): List<String> { val on = Opts.words("bar.btns"); val l = listOf("back", "forward", "reload", "home").filter { it in on && it !in skip && (it != "forward" || t.canForward) }.toMutableList(); for (k in listOf("home", "forward", "back", "reload")) if (l.size > maxOf(0, max)) l.remove(k); return l }
+@Composable
+private fun BarBtns(t: Tab, l: List<String>) { for (k in l) when (k) { "back" -> IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, T("뒤로", "Back"), size = 42.dp, enabled = t.canBack || Browser.tab(t.parent) != null) { Acts.run("back") }; "forward" -> IconBtn(Icons.AutoMirrored.Outlined.ArrowForward, T("앞으로", "Forward"), size = 42.dp) { Acts.run("forward") }; "reload" -> IconBtn(if (t.progress < 100) Icons.Outlined.Close else Icons.Outlined.Refresh, if (t.progress < 100) T("멈춤", "Stop") else T("새로 고침", "Reload"), size = 42.dp, enabled = !t.start) { Acts.run("reload") }; "home" -> IconBtn(Icons.Outlined.Home, T("홈", "Home"), size = 42.dp) { Acts.run("home") } } }
 @Composable
 private fun CurrentTab(t: Tab, m: Modifier) { val l = LocalLook.current; val g = Browser.group(t.group)
     val p by animateFloatAsState(if (t.progress < 100) t.progress / 100f else 0f, label = "p")
@@ -177,7 +181,7 @@ fun NormalBar(m: Modifier, atTop: Boolean, strip: Boolean, top: Dp, nav: Dp, lef
     Column(m.fillMaxWidth().background(l.surface).drawBehind { drawRect(l.line, Offset(0f, if (atTop) size.height - 1.dp.toPx() else 0f), Size(size.width, 1.dp.toPx())) }.padding(top = if (atTop) top else 0.dp, bottom = if (atTop) 0.dp else nav, start = left, end = right).graphicsLayer { alpha = 1 - gone }) {      // 비켜 있는 동안 시계 · 홈 줄 뒤로 비치지 않게
         if (strip) TabStrip()
         Row(Modifier.fillMaxWidth().height(if (atTop) 56.dp else BAR).onGloballyPositioned { Ui.barAt = it.positionInWindow() }.barHands(if (atTop) 1f else -1f, pill).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, T("뒤로", "Back"), size = 44.dp, enabled = t.canBack || Browser.tab(t.parent) != null) { Acts.run("back") }; if (wide) { IconBtn(Icons.AutoMirrored.Outlined.ArrowForward, T("앞으로", "Forward"), size = 44.dp, enabled = t.canForward) { Acts.run("forward") }; IconBtn(if (t.progress < 100) Icons.Outlined.Close else Icons.Outlined.Refresh, T("새로 고침", "Reload"), size = 44.dp, enabled = !t.start) { Acts.run("reload") } }
+            IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, T("뒤로", "Back"), size = 44.dp, enabled = t.canBack || Browser.tab(t.parent) != null) { Acts.run("back") }; BarBtns(t, barBtns(t, ((LocalConfiguration.current.screenWidthDp - 44 - 88 - 150) / 42), setOf("back")))
             val p by animateFloatAsState(if (t.progress < 100) t.progress / 100f else 0f, label = "p")
             Row(Modifier.weight(1f).onGloballyPositioned { val x = it.positionInParent().x; pill[0] = x; pill[1] = x + it.size.width }.semantics { onLongClick(T("주소 메뉴", "Address menu")) { Ui.sheet = "addr"; true } }.padding(horizontal = 3.dp).height(44.dp).clip(RoundedCornerShape(22.dp)).background(if (t.hidden) l.text.copy(alpha = .10f) else l.surface2).drawBehind { if (p > 0) drawRect(l.accent, Offset(0f, size.height - 3.dp.toPx()), Size(size.width * p, 3.dp.toPx())) }.clickable { Ui.openInput() }, verticalAlignment = Alignment.CenterVertically) { LockIcon(t); if (t.start) Txt(T("검색하거나 주소 입력", "Search or enter address"), Modifier.weight(1f), 15, l.sub, lines = 1) else HostText(t, Modifier.weight(1f), center = false); if (t.sound || t.muted) IconBtn(if (t.muted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp, T("소리 끄기 / 켜기", "Mute or unmute"), size = 40.dp, tint = l.accent) { Acts.run("mute") } else if (t.hidden) Icon(Icons.Outlined.VisibilityOff, T("개인 탭", "Private tab"), Modifier.padding(end = 12.dp).size(18.dp), tint = l.sub) }
             CountBtn(); IconBtn(Icons.Outlined.MoreVert, T("메뉴", "Menu"), size = 44.dp) { Ui.sheet = "menu" }

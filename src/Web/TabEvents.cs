@@ -25,13 +25,13 @@ namespace ConNet
             try { w.Profile.PreferredColorScheme = Scheme(); w.Profile.DefaultDownloadFolderPath = Paths.Downloads; if (!Inside) { w.Profile.IsPasswordAutosaveEnabled = false; w.Profile.IsGeneralAutofillEnabled = Opts.On("autofill"); w.Profile.PreferredTrackingPreventionLevel = Opts.Str("cookies") == "all" ? CoreWebView2TrackingPreventionLevel.Basic : CoreWebView2TrackingPreventionLevel.Balanced; } } catch { }
             w.IsMuted = Muted; C.AcceleratorKeyPressed += OnKey; C.GotFocus += (o, e) => Win?.PageFocused(this); C.ZoomFactorChanged += (o, e) => { if (C != null && Math.Abs(C.ZoomFactor - Zoom) > 0.004) SetZoom(C.ZoomFactor); };
             w.NavigationStarting += (o, e) => { if (C == my) OnStarting(o, e); }; w.SourceChanged += (o, e) => { if (C != my) return; string u = Pages.Outer(W.Source); if (u.Length == 0 || u == "about:blank" && Url != u && _navUrl != u) return; SetUrl(u); };
-            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; Touched = Dirty = Editing = false; try { bool au = W.IsDocumentPlayingAudio; if (Audible != au) { Audible = au; Sound.Changed(this); Touch("audio"); } } catch { } if (Aim.Length > 0) { Aim = ""; Touch("url"); } SiteZoom(); if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
+            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; if (_want.Length > 0 && e.NavigationId == _wantNav) Unwant(); Touched = Dirty = Editing = false; try { bool au = W.IsDocumentPlayingAudio; if (Audible != au) { Audible = au; Sound.Changed(this); Touch("audio"); } } catch { } if (Aim.Length > 0) { Aim = ""; Touch("url"); } SiteZoom(); if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
             w.NavigationCompleted += (o, e) => { if (C == my) OnDone(o, e); }; w.FaviconChanged += (o, e) => { if (C == my) OnIcon(o, e); }; w.StatusBarTextChanged += (o, e) => { if (C != my) return; Status = C == null ? "" : W.StatusBarText; Touch("status"); };
             w.IsDocumentPlayingAudioChanged += (o, e) => { if (C != my) return; Audible = C != null && W.IsDocumentPlayingAudio; Sound.Changed(this); Touch("audio"); }; w.ContainsFullScreenElementChanged += (o, e) => { Full = C != null && W.ContainsFullScreenElement; Win?.PageFull(this, Full); };
             w.NewWindowRequested += OnNewWindow; w.WindowCloseRequested += (o, e) => { if (_opened) Win?.CloseNow(this); }; w.ProcessFailed += (o, e) => { if (C == my) OnFail(o, e); else if (_shelf?.C == my) Win?.BeginInvoke((Action)DropShelf); }; w.ContextMenuRequested += (o, e) => Win?.PageMenu(this, e);
             w.WebResourceRequested += OnRequest; w.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
             if (Inside) { w.WebMessageReceived += OnMessage; w.PermissionRequested += (o, e) => { e.State = CoreWebView2PermissionState.Deny; e.Handled = true; }; w.DownloadStarting += (o, e) => e.Cancel = true; return; }
-            w.ScriptDialogOpening += OnDialog; w.PermissionRequested += OnPermission; w.DownloadStarting += (o, e) => { _noErr = true; if (Notice != null && Notice.Kind == "error" && _errNav == _navId) { Notice = null; SetUrl(Pages.Outer(W.Source)); Touch("notice"); }   /* 받기 소식이 늦게 와서 이미 오류로 보였으면 되돌림 */ if (Aim.Length > 0) { Aim = ""; Touch("url"); } if (Silent) { e.Cancel = true; return; } Downloads.Take(this, e); }; w.LaunchingExternalUriScheme += OnExternal; w.ServerCertificateErrorDetected += OnCert; w.NotificationReceived += (o, e) => { if (GameMode.Active && Opts.On("game.mute")) e.Handled = true; };
+            w.ScriptDialogOpening += OnDialog; w.PermissionRequested += OnPermission; w.DownloadStarting += (o, e) => { _noErr = true; Unwant(); if (Notice != null && Notice.Kind == "error" && _errNav == _navId) { Notice = null; SetUrl(Pages.Outer(W.Source)); Touch("notice"); }   /* 받기 소식이 늦게 와서 이미 오류로 보였으면 되돌림 */ if (Aim.Length > 0) { Aim = ""; Touch("url"); } if (Silent) { e.Cancel = true; return; } Downloads.Take(this, e); }; w.LaunchingExternalUriScheme += OnExternal; w.ServerCertificateErrorDetected += OnCert; w.NotificationReceived += (o, e) => { if (GameMode.Active && Opts.On("game.mute")) e.Handled = true; };
             w.BasicAuthenticationRequested += OnAuth; w.WebResourceResponseReceived += OnResponse; w.WebResourceResponseReceived += (o, e) => { if (C == my && Loading && _answered != _navId && Same(e.Request.Uri, _navUrl)) _answered = _navId; };
         }
         public static CoreWebView2PreferredColorScheme Scheme() { string p = Opts.Str("page.scheme"); return p == "light" ? CoreWebView2PreferredColorScheme.Light : p == "dark" || (p == "auto" && Skin.Cur.Dark) ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light; }
@@ -40,7 +40,7 @@ namespace ConNet
 
         void OnStarting(object o, CoreWebView2NavigationStartingEventArgs e)
         {
-            string u = e.Uri; _navId = e.NavigationId; bool ours = u == _ours; _redirecting = e.IsRedirected; 
+            string u = e.Uri; bool ours = u == _ours; if (!Inside && Cuts(e, ours)) { e.Cancel = true; return; } _navId = e.NavigationId; _redirecting = e.IsRedirected; 
             if (Inside && _diag.Length > 0 && u.StartsWith(_diag, StringComparison.OrdinalIgnoreCase)) { Loading = true; Touch("load"); return; } if (Inside && _diag.Length > 0 && u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) _diag = "";
             if (Inside) { if (!u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) { e.Cancel = true; if (Urls.IsWeb(u)) Win?.Open(u, this, true); } return; }
             if (Urls.Host(u) == Host || (u.StartsWith("file:", StringComparison.OrdinalIgnoreCase) && !ours && Urls.IsWeb(Url))) { e.Cancel = true; return; }
@@ -52,10 +52,10 @@ namespace ConNet
                 string v = u, mode = Profile.Sites.Https(site);
                 if (mode != "off" && u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !Urls.IsLocal(host) && !(HttpOk.Contains(host) && (mode == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok"))) { v = Upgrade(u); _upFrom = u; }
                 if (Profile.Sites.Shield(site) && Opts.On("clean.url")) v = CleanUrl(v, site);
-                if (v != u) { if (e.NavigationKind == CoreWebView2NavigationKind.NewDocument) _way = _way ?? (e.IsUserInitiated ? "link" : "moved"); e.Cancel = true; _dead = u; string t = v; App.Post((Action)(() => { if (C != null) { _ours = t; try { W.Navigate(t); } catch { } StartUpTimer(); } })); return; }
-                if (Profile.Sites.Shield(site) && !BlockOk.Contains(host) && BlockedPage(u, out string rule)) { e.Cancel = true; _dead = u; Loading = false; ShowBlocked(u, host, rule); return; }
+                if (v != u) { if (e.NavigationKind == CoreWebView2NavigationKind.NewDocument) _way = _way ?? (e.IsUserInitiated ? "link" : "moved"); e.Cancel = true; _dead = u; string t = v; int no = _goNo; _wantNav = 0; if (_want.Length > 0) Watch0(); App.Post((Action)(() => { if (C != null && no == _goNo) { try { Drive(t); } catch { } StartUpTimer(); } })); return; }
+                if (Profile.Sites.Shield(site) && !BlockOk.Contains(host) && BlockedPage(u, out string rule)) { e.Cancel = true; _dead = u; Loading = false; Unwant(); ShowBlocked(u, host, rule); return; }
             }
-            if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; RiskStop(u); return; }
+            if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; Unwant(); RiskStop(u); return; }
             if (Aim.Length > 0 && !ours && !e.IsRedirected && Urls.Host(u) != Urls.Host(Aim)) Aim = "";   // 기다리는 동안 다른 곳으로 감
             if (_halt && Aim.Length > 0 && (u == Aim || u == Upgrade(Aim)) && Environment.TickCount - _haltAt < 3000) { e.Cancel = true; _dead = u; return; }   // 멈춘 바로 뒤에 늦게 온 그 이동의 소식
             _halt = false; WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
@@ -71,8 +71,8 @@ namespace ConNet
         void NoHttps()
         {
             string u = _upFrom, h = Urls.Host(u); _upFrom = ""; _upTimer?.Stop(); if (u.Length == 0) return; HttpOk.Add(h);
-            if (Profile.Sites.Https(Urls.Site(u)) == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok") { _ours = u; W.Navigate(u); return; }
-            HttpNotice(u);
+            if (Profile.Sites.Https(Urls.Site(u)) == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok") { _wantNav = 0; if (_want.Length > 0) Watch0(); Drive(u); return; }
+            Unwant(); HttpNotice(u);
         }
         bool Uncover() { string u = C == null ? "" : W.Source; if (!Urls.IsWeb(u)) return false; Notice = null; SetUrl(u); RiskCommit(false); Touch("notice"); return true; }
         void Leave() { if (Notice?.Stay == true && Uncover()) return; Notice = null; if (CanBack) Back(); else Go(Start); }
@@ -80,12 +80,13 @@ namespace ConNet
 
         void OnDone(object o, CoreWebView2NavigationCompletedEventArgs e)
         {
+            if (C != null) WantDone(e.NavigationId, e.IsSuccess, e.HttpStatusCode, e.WebErrorStatus);
             if (C == null || e.NavigationId != _navId) return; var st = e.WebErrorStatus; if (_dead.Length > 0 && !e.IsSuccess && st == CoreWebView2WebErrorStatus.OperationCanceled) return;   // 우리가 멈추고 다른 주소로 바꾼 이동의 끝: 이것을 실패로 치면 http 로 되돌아가는 길이 끊김
             Code = e.HttpStatusCode;
             if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted) { NoHttps(); return; }
             if (st == CoreWebView2WebErrorStatus.OperationCanceled && !e.IsSuccess && Notice != null) return;
             if (!e.IsSuccess && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (CertError.Length == 0 && (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown)) Later0(st, _navId); else NetError(st); }
-            if (!_halt) Aim = ""; _softWas = NoHash(Url); _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || e.HttpStatusCode > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
+            if (!_halt && _want.Length == 0) Aim = ""; _softWas = NoHash(Url); _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || e.HttpStatusCode > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
             if (_toY > 0 && !Inside) { int y = _toY; _toY = 0; _ = Eval("scrollTo(0," + y + ")"); } SiteZoom();
             if (SpotNow != null && !Inside && e.IsSuccess) SpotSoon(); if (Compare.All.Count > 0) Compare.Loaded(this); Touch("done"); if (e.IsSuccess || e.HttpStatusCode > 0) LoginNav();
         }
@@ -186,7 +187,7 @@ namespace ConNet
         string _cert = "", _certSha = ""; public string CertError = "";
         void OnAuth(object o, CoreWebView2BasicAuthenticationRequestedEventArgs e)
         {
-            if (Silent || Win == null) { e.Cancel = true; return; } var d = e.GetDeferral(); string h = Urls.Host(e.Uri); Win.BeginInvoke((Action)(() => { try { if (!Win.AskLogin(h, e.Uri.StartsWith("https") && !_seenBad.ContainsKey(Risks.KeyOf(e.Uri)), out var user, out var pw)) e.Cancel = true; else { e.Response.UserName = user; e.Response.Password = pw; } } catch { e.Cancel = true; } finally { d.Complete(); } }));
+            if (Silent || Win == null) { e.Cancel = true; return; } var d = e.GetDeferral(); string h = Urls.Host(e.Uri); _login++; Win.BeginInvoke((Action)(() => { try { if (!Win.AskLogin(h, e.Uri.StartsWith("https") && !_seenBad.ContainsKey(Risks.KeyOf(e.Uri)), out var user, out var pw)) e.Cancel = true; else { e.Response.UserName = user; e.Response.Password = pw; } } catch { e.Cancel = true; } finally { _login--; _wantAt = DateTime.UtcNow; _wantGot = DateTime.MaxValue; _answered = 0; d.Complete(); } }));
         }
         int _crashes; DateTime _lastCrash;
         void OnFail(object o, CoreWebView2ProcessFailedEventArgs e)

@@ -1,4 +1,18 @@
 # 바뀐 점
+## 0.10.1 (2026-12-28)
+- **주소 칸에 검색어나 주소를 치고 Enter 를 눌러도 그 탭에서 열리지 않고, 새 탭을 열어야 갈 수 있던 것을 고쳤습니다.** 보던 페이지가 멈췄거나, 알림을 띄워 두었거나, 스스로 자꾸 옮겨 다닐 때 그랬습니다
+- 이제 친 주소는 도착할 때까지 지킵니다. 엔진이 움직이지 않으면 깨워서 다시 보내고, 그래도 안 되면 새 탭처럼 엔진을 새로 만들어 갑니다. 뒤로 가기 목록은 그대로입니다. 끝내 열 수 없으면 까닭과 할 수 있는 일을 알려 줍니다
+- 쓰던 글이 있는 페이지는 전처럼 나갈지 먼저 묻습니다
+- PC: 한 줄 막대에서 주소를 치는 동안 페이지가 준비되면 치던 칸이 닫힐 수 있던 것을 고쳤습니다
+- **새로 고침 · 홈 단추**: 한 줄 막대와 휴대폰 막대에 생겼습니다. 앞으로 단추는 갈 곳이 있을 때 나오고, 여는 동안 새로 고침은 멈춤이 됩니다. 보일 단추는 설정 › 모양에서 고르고, 좁은 화면에서는 저절로 접힙니다
+
+---
+- **Fixed: typing a search or an address and pressing Enter did nothing, and only a new tab went there.** It happened when the open page was stuck, was showing a message, or kept moving to another address by itself
+- A typed address is now kept until it arrives. If the engine does not move, it is woken and asked again, and then replaced with a new one, just like a new tab. Your Back list stays. If it can't be opened at all, ConNet says so and offers what you can do
+- Pages with text you have not sent still ask before you leave
+- PC: in the single bar, the address box could close while you were typing because a page became ready. Fixed
+- **Reload and home buttons** are now in the single bar and in the phone's bar. Forward appears when there is somewhere to go, and reload becomes stop while a page loads. Choose the buttons in Settings › Look. They fold on narrow screens
+
 ## 0.10.0 (2026-12-26)
 - **나중에 볼 자리**: 읽던 페이지에서 Alt+L (휴대폰은 메뉴 › 나중에 이 자리) 을 누르면 보고 있던 줄을 그대로 남깁니다. 목록에서 열면 새 탭에서도, 창 너비가 달라도 그 줄이 화면의 같은 높이에 옵니다. 보던 영상은 그때의 시간부터 이어집니다
 - **페이지에 붙이는 쪽지**: 글을 고르거나 빈 곳을 눌러 쪽지를 붙입니다. 끌어서 옮기고, 접어 두고, 다음에 열어도 그 글 옆에 있습니다. 쪽지는 이 기기에만 있고, 쓰는 동안에도 사이트가 읽지 못합니다. 붙였던 글이 페이지에서 없어지면 그렇다고 알려 줍니다

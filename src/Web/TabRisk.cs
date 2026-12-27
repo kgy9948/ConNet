@@ -89,7 +89,7 @@ namespace ConNet
         string KeepText() => Private ? I18n.T("비공개 탭이라, 띄우지 않기를 골라도 이 탭을 닫을 때까지만 기억합니다.") : I18n.T("영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다. 인증서가 바뀌거나 다른 문제가 생기면 다시 알립니다.");
         void HttpNotice(string u)
         {
-            string h = Urls.Host(u), key = Risks.KeyOf(u); void Open(bool keep) { if (keep) Allowed.Allow(key, "", "http", J.Now); else _once = new Risk { Key = key, Kind = "http", T = J.Now }; Notice = null; _ours = u; W?.Navigate(u); }
+            string h = Urls.Host(u), key = Risks.KeyOf(u); void Open(bool keep) { if (keep) Allowed.Allow(key, "", "http", J.Now); else _once = new Risk { Key = key, Kind = "http", T = J.Now }; Notice = null; Bound(u); if (C != null) Drive(u); }
             Unsafe = null; Loading = false; Notice = new Notice { Kind = "https", Icon = Ic.Unlock, Danger = true, Title = I18n.F("{0} 은(는) 암호화 연결을 지원하지 않습니다", h), Text = I18n.T("http 로 열면 같은 네트워크의 다른 사람이 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 넣지 마세요.") + "\n" + (Private ? KeepText() : I18n.T("영구적으로 신뢰하면 이 주소는 다시 묻지 않고 엽니다.")), Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("그래도 열기"), () => Open(false), false), (I18n.T(KeepBtn), () => Open(true), false) } }; Touch("notice");
         }
 

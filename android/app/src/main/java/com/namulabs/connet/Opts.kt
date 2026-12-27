@@ -17,7 +17,7 @@ object Opts {
     private fun t(k: String, d: String = "") { all[k] = Opt(k, 's', d) }
     init {
         // 모양 · 방식
-        p("style", "normal", "normal connet"); b("style.picked", false); p("bar.pos", "bottom", "bottom left right"); b("bar.autohide", false); b("bar.numbers", true); p("addr.pos", "top", "top bottom"); p("over.view", "cards", "cards list"); p("lang", "auto", "auto ko en"); b("motion", true); b("haptic", true); b("page.tint", true)
+        p("style", "normal", "normal connet"); b("style.picked", false); p("bar.pos", "bottom", "bottom left right"); b("bar.autohide", false); b("bar.numbers", true); t("bar.btns", "reload home"); p("addr.pos", "top", "top bottom"); p("over.view", "cards", "cards list"); p("lang", "auto", "auto ko en"); b("motion", true); b("haptic", true); b("page.tint", true)
         // 시작 · 탭
         p("start.mode", "session", "session start"); t("home.url"); p("newtab.where", "next", "end next"); b("newtab.dial", true); b("newtab.open", true); b("confirm.closemany", true); n("temp.min", 10.0, 1.0, 1440.0)
         // 검색

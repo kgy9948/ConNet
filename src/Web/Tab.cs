@@ -46,23 +46,23 @@ namespace ConNet
         public void Go(string url, bool typed = false)
         {
             url = Norm(url); Aim = ""; _halt = false; _way = "typed"; Typed = typed; Notice = null; Bars.Clear(); Gone?.Say(this); Error = ""; bool inside = url.StartsWith("now://");
-            if (C != null && inside == Inside && url != Start) { Next.Clear(); if (_setting) { Url = url; Title = ""; Touch("nav"); return; } if (!inside && url != Url) { Aim = url; Touch("load"); } Nav(url); return; }
-            if (C != null) { var p0 = Past.ToList(); Bank(); Shelve(p0, null); }   // 종류가 바뀌면 엔진을 새로 (저장 공간이 다름)
+            if (C != null && inside == Inside && url != Start) { Next.Clear(); if (!inside) Bound(url); else { _goNo++; Unwant(); } Quiet0(); if (_setting) { Url = url; Title = ""; Touch("nav"); return; } if (!inside && url != Url) { Aim = url; Touch("load"); } Nav(url); return; }
+            _goNo++; Unwant(); if (C != null) { var p0 = Past.ToList(); Bank(); Shelve(p0, null); }   // 종류가 바뀌면 엔진을 새로 (저장 공간이 다름)
             if (Url != url) { Past.Add(new Hop { Url = Url, Title = Title }); Next.Clear(); }
-            if (_shelf != null && Next.Count == 0 && _shelf.Url != Past.LastOrDefault()?.Url) DropShelf(); ScrollY = 0; Init(url); Loading = false; Touch("nav"); if (url != Start && Win != null && Win.IsShown(this)) _ = Ensure();
+            if (_shelf != null && Next.Count == 0 && _shelf.Url != Past.LastOrDefault()?.Url) DropShelf(); ScrollY = 0; Init(url); Loading = false; Touch("nav"); if (url != Start && Win != null && Win.IsShown(this)) { if (!inside) Bound(url); _ = Ensure(); }
         }
-        void Nav(string url) { _halt = false; if (url.StartsWith("now://")) url = Root + "index.html#" + url.Substring(6); try { _ours = url; if (!Inside) { string h = Urls.Host(url); if (_primeRev != Rev || !_primed.ContainsKey(h) || _earlyRev != Rev) { _ = PrimeGo(url, h); return; } } W.Navigate(url); } catch (Exception ex) { Kit.Log("이동 실패: " + ex.Message); Notice = new Notice { Kind = "bad", Icon = Ic.Warn, Title = I18n.T("이 주소는 열 수 없습니다"), Text = url }; Touch("notice"); } }
-        async Task PrimeGo(string url, string h) { try { await Task.WhenAny(Task.WhenAll(Prime(h), Early()), Task.Delay(1200)); if (C != null && _ours == url) W.Navigate(url); } catch (Exception ex) { Kit.Log("이동 실패: " + ex.Message); } }
+        void Nav(string url) { _halt = false; if (url.StartsWith("now://")) url = Root + "index.html#" + url.Substring(6); try { _ours = url; if (!Inside) { string h = Urls.Host(url); if (_primeRev != Rev || !_primed.ContainsKey(h) || _earlyRev != Rev) { _ = PrimeGo(url, h, _goNo); return; } } Drive(url); } catch (Exception ex) { Kit.Log("이동 실패: " + ex.Message); Notice = new Notice { Kind = "bad", Icon = Ic.Warn, Title = I18n.T("이 주소는 열 수 없습니다"), Text = url }; Unwant(); Loading = false; Touch("notice"); } }
+        async Task PrimeGo(string url, string h, int no) { try { await Task.WhenAny(Task.WhenAll(Prime(h), Early()), Task.Delay(1200)); if (C != null && no == _goNo && _halt == false) Drive(url); } catch (Exception ex) { Kit.Log("이동 실패: " + ex.Message); if (no == _goNo && C != null) { Unwant(); Loading = false; Notice = new Notice { Kind = "bad", Icon = Ic.Warn, Title = I18n.T("이 주소는 열 수 없습니다"), Text = url }; Touch("notice"); } } }
         public void Reload(bool hard = false) { Notice = null; if (IsStart) { Touch("nav"); return; } if (C == null) { _ = Ensure(); return; } if (hard) _ = Cdp("Page.reload", "{\"ignoreCache\":true}"); else if (Aim.Length > 0) Nav(Aim); else if (!Inside && Urls.IsWeb(Url) && Blank) Nav(Url); else { _halt = false; W.Reload(); } }
         /// <summary>엔진에 아직 아무 페이지도 열리지 않음 (첫 이동을 멈췄거나 대답이 없었음)</summary>
         bool Blank { get { try { return W.Source.Length == 0 || W.Source == "about:blank"; } catch { return false; } } }
         bool _halt;   // 사용자가 멈춤: 가려던 주소를 지우지 않음
-        int _haltAt; public void Stop() { _noErr = _halt = true; _haltAt = Environment.TickCount; _ours = "";  try { W?.Stop(); } catch { } Loading = false; Touch("load"); }
+        int _haltAt; public void Stop() { _noErr = _halt = true; _haltAt = Environment.TickCount; _ours = ""; _goNo++; Unwant();  try { W?.Stop(); } catch { } Loading = false; Touch("load"); }
         public bool CanBack => EngBack || Past.Count > 0; public bool CanNext => EngNext || Next.Count > 0;
         // 엔진이 막 죽은 뒤에는 물어보기만 해도 예외가 나므로 '없음' 으로 침
         bool EngBack { get { try { return C != null && W.CanGoBack; } catch { return false; } } } bool EngNext { get { try { return C != null && W.CanGoForward; } catch { return false; } } }
-        public void Back() { Aim = ""; if (Notice?.Stay == true && Uncover()) return; Notice = null; if (EngBack) { W.GoBack(); return; } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
-        public void Forward() { Aim = ""; Notice = null; if (EngNext) { W.GoForward(); return; } if (Next.Count == 0) return; if (Unshelve(Next[0], false)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Next[0]; Next.RemoveAt(0); Past.Add(new Hop { Url = Url, Title = Title }); Jump(h); }
+        public void Back() { Aim = ""; _goNo++; Unwant(); if (Notice?.Stay == true && Uncover()) return; Notice = null; if (EngBack) { W.GoBack(); return; } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
+        public void Forward() { Aim = ""; _goNo++; Unwant(); Notice = null; if (EngNext) { W.GoForward(); return; } if (Next.Count == 0) return; if (Unshelve(Next[0], false)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Next[0]; Next.RemoveAt(0); Past.Add(new Hop { Url = Url, Title = Title }); Jump(h); }
         /// <summary>기록에서 여러 칸 한 번에 (메뉴에서 고른 곳)</summary>
         public async Task Jump(int delta, Hop h) { int k = _at + delta; if (C != null && k >= 0 && k < _live.Count) { var r = await Cdp("Page.getNavigationHistory"); var e = r?.Objs("entries").ToList(); int cur = (int)(r?.N("currentIndex") ?? -1) + delta; if (e != null && cur >= 0 && cur < e.Count) { await Cdp("Page.navigateToHistoryEntry", MiniJson.O("entryId", e[cur].N("id"))); return; } } Go(h.Url); }
         public void ReloadUa() { try { ApplyUa(Site); } catch { } Reload(); }
@@ -105,7 +105,7 @@ namespace ConNet
                 Inside = Url.StartsWith("now://"); if (Pane == null || Pane.IsDisposed) Pane = new WebPane(this); if (!Pane.IsHandleCreated) { var _h = Pane.Handle; }
                 Win?.Adopt(this); var c = await WebPane.Make(Pane, Web.Options(Profile.Id, Box, Private, Inside)); if (_closed || C != null) { c.Close(); return; } if (IsStart || Url.StartsWith("now://") != Inside) { c.Close(); if (IsStart) { Loading = false; State = TabState.Empty; return; } goto again; }   // 만드는 동안 다른 곳으로 감
                 C = c; Pane.Attach(c); State = TabState.Live; c.AllowExternalDrop = true; c.Bounds = new Rectangle(Point.Empty, Pane.ClientSize); c.IsVisible = Win != null && Win.IsShown(this) && Win.Visible && Win.WindowState != FormWindowState.Minimized;
-                Hook(); _toY = ScrollY; _setting = true; try { await Setup(); } catch (Exception ex) when (C != c) { Kit.Log("준비 중에 옮겨 감: " + ex.Message); } finally { if (C == c) _setting = false; } if (_closed || C != c) return; Nav(Url); Touch("made"); if (Win != null && Win.IsShown(this)) Win.PageReady(this);
+                Hook(); _toY = ScrollY; _setting = true; try { var su = Setup(); if (await Task.WhenAny(su, Task.Delay(5000)) != su) Kit.Log("준비가 끝나지 않아 먼저 감"); else await su; } catch (Exception ex) when (C != c) { Kit.Log("준비 중에 옮겨 감: " + ex.Message); } finally { if (C == c) _setting = false; } if (_closed || C != c) return; Nav(Url); Touch("made"); if (Win != null && Win.IsShown(this)) Win.PageReady(this);
             }
             catch (Exception ex)
             {
@@ -130,7 +130,7 @@ namespace ConNet
             if (!on && Floating) return; Showing = on; if (on) { Seen = DateTime.UtcNow; if (C == null) { if (!IsStart && Notice?.Kind != "crash") _ = Ensure(); return; } }
             if (C == null) return; try { C.IsVisible = on; if (on) { if (W.IsSuspended) W.Resume(); W.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal; if (State == TabState.Asleep) { State = TabState.Live; Touch("state"); } } } catch { }
         }
-        public void Close() { _closed = true; DropShelf(); Gone?.Bye(this); _shelfT?.Dispose(); Drop(); try { Pane?.Dispose(); } catch { } Pane = null; }
+        public void Close() { _closed = true; Unwant(); _wantT?.Dispose(); _wantT = null; DropShelf(); Gone?.Bye(this); _shelfT?.Dispose(); Drop(); try { Pane?.Dispose(); } catch { } Pane = null; }
         public void Fit() { if (C == null || Pane == null) return; try { C.Bounds = new Rectangle(Point.Empty, Pane.ClientSize); } catch { } }
         public void SetMute(bool m) { Muted = m; try { if (C != null) W.IsMuted = m; } catch { } Float?.Remute(); Sound.Duck(); Sound.Tell(); Touch("audio"); }
         public void SetZoom(double z) { if (Floating) return; z = Math.Max(0.25, Math.Min(5, Math.Round(z, 2))); Zoom = z; try { if (C != null) C.ZoomFactor = z; } catch { } if (Opts.On("zoom.site") && Urls.IsWeb(Url) && !Private) { double d = Opts.Num("zoom.def") / 100; Profile.Sites.Set(Site, "zoom", Math.Abs(z - d) < 0.005 ? null : z.ToString(System.Globalization.CultureInfo.InvariantCulture)); } Touch("zoom"); }

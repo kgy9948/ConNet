@@ -54,7 +54,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         isVerticalScrollBarEnabled = true; overScrollMode = OVER_SCROLL_NEVER; isLongClickable = true; setOnLongClickListener { held() }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.OFF_SCREEN_PRERASTER) && Opts.on("preraster")) WebSettingsCompat.setOffscreenPreRaster(settings, true)
         cookies()?.setAcceptThirdPartyCookies(this, false); webViewClient = Client(); webChromeClient = Chrome()
-        setDownloadListener { u, ua, cd, mime, len -> tab.notPage(); tab.aim = ""; if (!preview) Downloads.offer(tab, u, ua, cd, mime, len) }
+        setDownloadListener { u, ua, cd, mime, len -> tab.trip = null; tab.notPage(); tab.aim = ""; if (!preview) Downloads.offer(tab, u, ua, cd, mime, len) }
         setFindListener { i, n, done -> Ui.find?.let { if (it.tab == tab) { it.at = if (n == 0) 0 else i + 1; it.n = n; it.done = done } } }
         apply(""); Shield.attach(this)
     }
@@ -159,6 +159,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
     private fun steer(u: String, gesture: Boolean, redirect: Boolean): Boolean {
         if (u == "about:blank" || u.startsWith("about:srcdoc")) return false
         if (!Urls.isWeb(u)) { if (u.startsWith("javascript:") || u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("file:") || u.startsWith("content:")) return !u.startsWith("blob:"); if (!preview) Outside.ask(tab, u, gesture); return true }
+        if (Arrive.cuts(tab, gesture, redirect)) return true
         val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); var x = Shield.clean(u)
         if (x.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !tab.plain(x, c.https)) { x = "https://" + x.substring(7); tab.upgraded = x }
         if (firstUrl) { firstUrl = false; if (Opts.on("popup.block") && c.on && Shield.popup(x, Browser.tab(tab.parent)?.pageHost ?: "")) { val t = tab; post { Browser.close(t, undo = false); Ui.toast(T("광고 창을 막았습니다", "Blocked an ad window")) }; return true } }
@@ -167,9 +168,9 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
 
     inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (!r.isForMainFrame) { val u = r.url.toString(); if (!Urls.isWeb(u) && !u.startsWith("about:") && !u.startsWith("blob:") && !u.startsWith("data:")) { if (r.hasGesture()) Outside.ask(tab, u, true); return true }; return false }; return steer(r.url.toString(), r.hasGesture(), r.isRedirect) }
-        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); if (r.isForMainFrame) tab.going = r.url.toString(); tab.held(r.url.toString())?.let { b -> if (r.isForMainFrame) App.main.post { if (!dead) { stopLoading(); tab.riskPage(r.url.toString(), b) } }; return Shield.no() }; return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
+        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? { Ui.probe?.invoke("req " + r.url); if (r.isForMainFrame) { tab.going = r.url.toString(); tab.trip?.let { if (it.view === this@PageView && (it.sent || Arrive.same(r.url.toString(), it.url))) it.sent = true } }; tab.held(r.url.toString())?.let { b -> if (r.isForMainFrame) App.main.post { if (!dead) { stopLoading(); tab.riskPage(r.url.toString(), b) } }; return Shield.no() }; return runCatching { Shield.request(tab, r) }.getOrElse { Log.w("req $it"); null } }
         override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
-            Ui.probe?.invoke("start"); if (dead) return; val t = tab; val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
+            Ui.probe?.invoke("start"); if (dead) return; val t = tab; if (u != "about:blank") t.trip?.let { if (it.view === v && it.sent) t.trip = null }; val h = Urls.host(u); val other = h != t.host; if (h != t.pageHost && Urls.isWeb(u)) { t.pageHost = h; t.cfg = Shield.cfg(Psl.site(h)); apply(h) }
             setBackgroundColor(-1)          // 바탕색을 정하지 않은 페이지는 흰 바탕이 약속. 어두운 바탕은 첫 페이지가 오기 전에만
             risk(u); t.fresh(); t.halted = false; t.aim = ""; t.url = if (u == "about:blank") t.url else u; t.error = t.error?.takeIf { (it.kind == "blocked" || it.kind == "ssl" && it.go != null) && it.url == u }; t.sound = false; t.media.clear(); t.newDoc = true; Floats.fresh(t); t.dirty = false; t.reader = false; t.icon = if (other) null else icon; t.progress = maxOf(10, v.progress); t.console.clear(); Ui.pick = null; Ui.pageStarted(t)
         }

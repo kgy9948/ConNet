@@ -80,7 +80,7 @@ namespace ConNet.Filter
             int p = u.IndexOf("://", StringComparison.Ordinal); if (p <= 0 || p > 24) return false;
             s = p + 3; e = u.Length;
             for (int i = s; i < u.Length; i++) { char c = u[i]; if (c == '/' || c == '?' || c == '#' || c == '\\') { e = i; break; } }
-            int at = u.LastIndexOf('@', Math.Max(s, e - 1), Math.Max(0, e - s)); if (at >= s) s = at + 1;
+            if (e <= s) return false; int at = u.LastIndexOf('@', e - 1, e - s);   /* "http://" 까지만 친 때 */ if (at >= s) s = at + 1;
             if (s < e && u[s] == '[') { int b = u.IndexOf(']', s); if (b > 0 && b < e) e = b + 1; return e > s; }
             for (int i = e - 1; i >= s; i--) if (u[i] == ':') { e = i; break; }
             while (e > s && u[e - 1] == '.') e--;

@@ -108,7 +108,7 @@ namespace ConNet
         public void FloatChanged(Tab t) { if (IsDisposed) return; _stage.Arrange(); Strip.Invalidate(); if (Compact) Deck.Relayout(); if (t == Cur && !t.Floating && ActiveForm == this) FocusPage(); }
         /// <summary>엔진 창을 담을 칸을 이 창에 붙임</summary>
         public void Adopt(Tab t) { if (t.Pane == null) return; Control to = t.Float != null ? t.Float : PeekV.T == t ? PeekV : Side.WebTab == t ? (Control)Side : _stage; if (t.Pane.Parent != to) to.Controls.Add(t.Pane); t.Pane.Visible = false; try { if (t.C != null) t.C.ParentWindow = t.Pane.Handle; } catch { } if (t.Float != null) t.Float.Lay(); else if (to == _stage) _stage.Arrange(); else if (to == PeekV) PeekV.Lay(); else { t.Pane.Visible = true; Side.Relayout(); } }
-        public void PageReady(Tab t) { _stage.Arrange(); if (t == Cur && !Bar.Addr.Editing && ActiveForm == this) t.Focus(); }
+        public void PageReady(Tab t) { _stage.Arrange(); if (t == Cur && !_typing() && ActiveForm == this) t.Focus(); }
         /// <summary>팝업 창에는 탭 줄이 없으므로 새 탭은 보통 창에</summary>
         BrowserForm Main() => !Small ? this : App.Windows.LastOrDefault(w => !w.Small && w.Private == Private && w.Profile == Profile) ?? App.NewWindow(Profile, Private);
         /// <param name="lazy">여러 개를 한꺼번에 되살릴 때: 볼 때까지 읽지 않음</param>
