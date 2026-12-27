@@ -84,7 +84,7 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE_SETTINGS_EXPERIMENTAL_V3)) put("pages", Browser.keepMax()) { n -> runCatching { WebSettingsCompat.getBackForwardCacheSettings(s).maxPagesInCache = n } }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) put("mute", tab.muted || preview) { WebViewCompat.setAudioMuted(this, it) }
     }
-    fun go(u: String) { if (u.startsWith("view-source:") || u == "about:blank") { loadUrl(u); return }; if (!Urls.isWeb(u)) return; tab.left(u); tab.held(u)?.let { tab.riskPage(u, it); return }; tab.going = u; tab.pageHost = Urls.host(u); tab.cfg = Shield.cfg(Psl.site(tab.pageHost)); apply(tab.pageHost); Shield.prime(this, u); loadUrl(u) }
+    fun go(u: String) { if (Roads.pending) { Roads.run { if (!dead) go(u) }; return }; if (u.startsWith("view-source:") || u == "about:blank") { loadUrl(u); return }; if (!Urls.isWeb(u)) return; tab.left(u); tab.held(u)?.let { tab.riskPage(u, it); return }; tab.going = u; tab.pageHost = Urls.host(u); tab.cfg = Shield.cfg(Psl.site(tab.pageHost)); apply(tab.pageHost); Shield.prime(this, u); loadUrl(u) }
     fun end() { dead = true; (parent as? android.view.ViewGroup)?.removeView(this); stopLoading(); webChromeClient = null; destroy() }
     fun js(code: String, back: (String) -> Unit = {}) = evaluateJavascript(code) { back(it ?: "null") }
     /** 페이지가 원래 크기라 더 줄일 수 없는가 */

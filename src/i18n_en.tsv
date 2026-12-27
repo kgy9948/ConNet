@@ -1928,3 +1928,55 @@ ConNet 의 쪽지 파일이 아닙니다	This is not a ConNet notes file
 양식을 다시 보낼까요?	Send the form again?
 이 페이지는 양식을 보내서 열린 것입니다. 새로 고치면 주문이나 결제가 한 번 더 될 수 있습니다.	This page came from a form you sent. Reloading may place the order or payment a second time.
 다시 보내기	Send again
+접속	Connection
+연결이 중간에 끊겼습니다	The connection was cut off
+사이트 이름을 보고 연결을 끊는 망에서 막힌 사이트로 보입니다. 우회하면 이름을 나누어 보내 열릴 수 있습니다. 내용은 암호화된 그대로입니다.	This looks like a site that your network blocks by its name. The bypass sends the name in pieces, which may open it. The contents stay encrypted.
+우회해서 열기	Open with bypass
+우회해도 열리지 않았습니다	The bypass did not help
+아는 방법을 모두 써 보았지만 연결이 끊겼습니다. 사이트가 꺼져 있거나 주소 자체가 막혔을 수 있습니다.	Every known way was tried and the connection was cut. The site may be down, or its address itself may be blocked.
+암호화 DNS 서버가 대답하지 않습니다	The encrypted DNS server does not answer
+보통 DNS 로 몰래 바꾸지 않고 멈췄습니다. 다른 서버를 고르거나 잠시 뒤에 다시 시도하세요.	ConNet stopped instead of quietly using normal DNS. Choose another server, or try again in a moment.
+접속 설정	Connection settings
+암호화 DNS 끄기	Turn off encrypted DNS
+고른 DNS 서버가 이 주소를 막았습니다	The DNS server you chose blocks this address
+광고나 위험한 사이트로 등록된 이름입니다. 꼭 열어야 하면 다른 DNS 서버를 고르세요.	The name is listed as advertising or dangerous. Choose another DNS server if you need to open it.
+웹 엔진을 다시 시작할까요?	Restart the web engine?
+탭 {0}개에 쓰던 글이나 받는 중인 파일이 있습니다. 다시 시작하면 사라질 수 있습니다.	{0} tabs have unsent text or running downloads. They may be lost.
+https:// 나 tls:// 로 시작하는 주소를 적으세요	Enter an address that starts with https:// or tls://
+대답이 없습니다	No answer
+서버의 인증서가 맞지 않습니다	The server's certificate does not match
+연결하지 못했습니다	Could not connect
+서버 주소	Server address
+보통 길로 갈 이름	Names that use the normal connection
+사이트 주소	Site address
+먼저 서버 주소를 적으세요	Enter the server address first
+확인하는 중…	Checking…
+됩니다 · 처음 {0}ms, 다음부터 {1}ms	Works · first {0} ms, then {1} ms
+안 됩니다	Does not work
+직접 정한 프록시가 있어 여기의 기능은 쓰지 않습니다. 개발 설정에서 프록시를 지우면 다시 씁니다.	You have set your own proxy, so nothing here is used. Remove the proxy in the developer settings to use it.
+지금 이 브라우저의 연결에 쓰는 중입니다.	In use for this browser's connections.
+엔진을 다시 시작하면 쓰기 시작합니다.	Starts when the engine restarts.
+지금은 아무것도 쓰지 않습니다.	Nothing is in use now.
+암호화 DNS	Encrypted DNS
+사이트 이름을 찾는 물음을 암호화해 고른 회사에 보냅니다. 인터넷 회사는 어떤 이름을 찾는지 볼 수 없지만, 고른 회사는 볼 수 있습니다. 서버가 대답하지 않으면 보통 DNS 로 바꾸지 않고 멈춥니다. 영상 통화가 쓰는 중간 서버의 이름과, ConNet 이 필터와 업데이트를 받는 연결은 PC 의 DNS 를 씁니다.	Lookups of site names are encrypted and sent to the company you choose. Your internet provider can't see which names you look up, but that company can. If the server does not answer, ConNet stops instead of using normal DNS. Names of helper servers for video calls, and ConNet's own downloads of filters and updates, use the PC's DNS.
+쓰지 않기	Off
+이 PC 의 DNS 를 그대로 씁니다	Uses this PC's normal DNS
+광고와 추적 서버의 이름도 막음	also blocks names of ad and tracking servers
+위험한 이름을 막음	blocks dangerous names
+위험하거나 성인용인 이름을 막음	blocks dangerous and adult names
+직접 적은 서버	Own server
+막힌 사이트 우회	Bypass for blocked sites
+사이트 이름을 보고 연결을 끊는 망에서, 이름을 나누어 보내 여는 방법입니다. 내용은 그대로 암호화되고 IP 주소도 그대로입니다. VPN 이 아니며, 주소 자체가 막힌 곳은 열리지 않습니다.	For networks that cut connections by the site's name: the name is sent in pieces. The contents stay encrypted and your IP address stays the same. This is not a VPN, and it does not open sites whose address itself is blocked.
+모든 사이트에서 저절로	On every site
+첫 연결이 조금 느려질 수 있습니다. 끄면 아래에 있는 사이트에서만 합니다.	The first connection may be a little slower. When off, only the sites below use it.
+사이트 더하기	Add site
+사이트 주소를 적으세요	Enter a site address
+우회하지 않음	No bypass
+통한 방법: {0}	Way that worked: {0}
+열 때 방법을 찾음	A way is searched when you open it
+우회할 사이트가 없습니다. 연결이 끊긴 화면에서도 더할 수 있습니다.	No sites yet. You can also add one from the page that says the connection was cut off.
+집과 회사 안의 이름처럼 여기의 기능을 거치지 않을 이름입니다. 빈칸으로 나눕니다. 공유기 같은 내 네트워크의 주소와 .local, .lan, .ts.net 은 적지 않아도 됩니다.	Names that skip everything on this page, such as names at home or at work, separated by spaces. Addresses on your own network, .local, .lan and .ts.net always do.
+이 브라우저에서만 쓰는 접속 방법입니다. PC 의 다른 프로그램과 네트워크 설정은 바꾸지 않습니다. 켜거나 끌 때 페이지를 다시 읽습니다.	Used by this browser only. Other programs and the network settings of the PC are not changed. Pages reload when you turn something on or off.
+저절로 찾기	Find a way automatically
+하지 않기	Off
+시험하기	Test

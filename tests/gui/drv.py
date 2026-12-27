@@ -51,7 +51,7 @@ class Browser:
             try:
                 r = f()
                 if r: return r
-            except (StopIteration, KeyError, TypeError): pass
+            except (StopIteration, KeyError, TypeError, PermissionError): pass      # 앱이 막 쓰고 있는 파일은 다음에 다시
             time.sleep(.12)
         return None
     def go(s, url, sec=20): s.cmd('go', url=url); time.sleep(.15); e = time.time() + 1; return s.until(lambda: s.cur()['notice'] or not s.cur()['load'] and (s.cur()['u'].rstrip('/') == url.rstrip('/') and s.cur()['s'] == 'Live' or time.time() > e), sec)

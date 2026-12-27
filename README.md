@@ -19,6 +19,7 @@
 - **모음판**: 여러 페이지의 글 · 그림 · 링크 · 표의 줄을 한곳에 모아 견주고, PC 와 휴대폰이 파일로 주고받음
 - **영상 작은 창**: 영상 여러 개를 다른 창 위에 띄우고 자리 · 속도 · 소리 · 자막을 거기서 고름
 - **가볍게**: 안 보는 탭은 쉬게 하고, CPU 상한과 메모리 상한을 정함. 게임을 하면 저절로 줄어듦
+- **접속**: 암호화 DNS 와 막힌 사이트 우회. 고르기 전에는 꺼져 있고 이 브라우저에만 적용. VPN 이 아님
 - **비밀번호**: Windows 계정으로 암호화해 이 PC 에만 둠. 볼 때는 PIN 이나 지문으로 확인
 - 터치 손짓, 이어 받기, 읽기 모드, 페이지 전체 찍기, 사용자 스크립트와 스타일, 개발 도구, 명령줄 `connet`
 - 심플 라이트 · 심플 다크 · 자동, 한국어 · English, 앱 안에서 끝나는 업데이트
@@ -47,6 +48,7 @@ Pages are drawn by the engine already on your device (Microsoft Edge WebView2 on
 - **Two layouts**: tabs and address on top, or a full-size page with a single bar on any edge. Switch any time; your tabs stay
 - **One input** for addresses, search, open tabs, history and commands. It tells you what Enter will do
 - **Overview**: spread out tab previews to move, group, find or split them
+- **Connection**: encrypted DNS and a bypass for blocked sites. Off until you choose it, for this browser only. Not a VPN
 - **Blocking** of ads, trackers, third-party cookies and fingerprinting, set per site. On shops and banks that check visitors strictly, the site's own requests are left alone. YouTube ads too (see below)
 - **Changes**: pick a price or a notice on a page and be told when it is different
 - **Change page**: hide, move, resize or reword parts of a page; it stays that way next time

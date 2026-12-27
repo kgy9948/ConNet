@@ -45,7 +45,7 @@ namespace ConNet
             // 조작
             T("keys"); B("gesture.on", true); B("gesture.rocker", true); T("gestures"); B("zoom.site", true); T("page.langs", "", true, true); N("zoom.def", 100, 25, 500); B("scroll.smooth", true, true, true);
             // 개발 · 실험
-            T("flags", "", false, true); T("args", "", false, true); B("dev.menu", true); T("ua"); T("dev.rules", "", false); B("labs.on", false, false); T("proxy", "", false, true);
+            T("flags", "", false, true); T("args", "", false, true); B("dev.menu", true); T("ua"); T("dev.rules", "", false); B("labs.on", false, false); P("net.dns", "off", "off cloudflare google quad9 adguard controld cloudflare-family own", false); T("net.dnsown", "", false); B("net.way", false, false); T("net.direct", "", false); T("proxy", "", false, true);
             // 동기화
             B("sync.on", false, false); N("sync.port", 0, 0, 65535, false); T("sync.name", "", false); B("sync.marks", true, false); B("sync.tabs", true, false); B("sync.opts", true, false); T("sync.last", "", false);
             B("firstrun.done", false, false); B("update.auto", true, false); B("update.install", true, false); B("update.relaunch", true, false); T("seen.version", "", false);
@@ -110,17 +110,17 @@ namespace ConNet
     {
         readonly string _path; readonly Dictionary<string, object> _d; bool _dirty;
         public event Action<string> Changed;
-        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "calm", "on off" }, { "https", "off try only" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "gesture", "off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
+        static readonly Dictionary<string, string> Allowed = new Dictionary<string, string> { { "shield", "on off" }, { "ads", "off std strict" }, { "js", "on off" }, { "cookies", "all third none" }, { "fp", "off std strict" }, { "calm", "on off" }, { "https", "off try only" }, { "way", "auto off split record record-split many disorder record-disorder oob" }, { "cosmetic", "on off" }, { "sleep", "never" }, { "autoplay", "allow block" }, { "popup", "allow block" }, { "pip", "on off" }, { "gesture", "off" }, { "dark", "on off" }, { "reader", "on" }, { "desktop", "on" }, { "container", null }, { "zoom", null }, { "note", null } };
         public Sites(string path) { _path = path; _d = path == null ? new Dictionary<string, object>() : Paths.ReadJson(path); }
         public string Get(string site, string k) => _d.O(site).S(k, null);
         public bool Set(string site, string k, string v)
         {
             if (string.IsNullOrEmpty(site) || site.Length > 255 || !Allowed.TryGetValue(k, out var ok) || (v != null && ok != null && !ok.Split(' ').Contains(v)) || (v != null && v.Length > 200)) return false;
             if (!_d.TryGetValue(site, out var o) || !(o is Dictionary<string, object> s)) _d[site] = s = new Dictionary<string, object>();
-            if (v == null) s.Remove(k); else s[k] = v; if (s.Count == 0) _d.Remove(site); _dirty = true; Changed?.Invoke(site); return true;
+            if (v == null) s.Remove(k); else s[k] = v; if (s.Count == 0) _d.Remove(site); _dirty = true; Changed?.Invoke(site); if (k == "way") Roads.Changed(); return true;
         }
         public IEnumerable<KeyValuePair<string, Dictionary<string, object>>> All => _d.Where(x => x.Value is Dictionary<string, object>).Select(x => new KeyValuePair<string, Dictionary<string, object>>(x.Key, (Dictionary<string, object>)x.Value)).OrderBy(x => x.Key);
-        public void Forget(string site) { if (_d.Remove(site)) { _dirty = true; Changed?.Invoke(site); } }
+        public void Forget(string site) { if (_d.Remove(site)) { _dirty = true; Changed?.Invoke(site); Roads.Changed(); } }
         public void Save() { if (_dirty && _path != null && Paths.Write(_path, MiniJson.Write(_d))) _dirty = false; }
 
         // 전체 설정과 합친 값

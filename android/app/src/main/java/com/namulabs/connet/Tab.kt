@@ -92,7 +92,7 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     fun saveState() { val v = web ?: return; val b = Bundle(); runCatching { v.saveState(b) }; for (k in b.keySet()) { val x = b.getByteArray(k) ?: continue; if (x.size < 2_000_000) state = k.toByteArray().let { n -> byteArrayOf(n.size.toByte()) + n + x } }; savedY = v.scrollY }
     /** 다시 살리기: 저장해 둔 앞뒤 기록까지 */
     fun wake() {
-        if (web != null || (url.isEmpty() && state == null)) return; val v = Browser.makeWeb(this); val s = state; stepping = true
+        if (web != null || (url.isEmpty() && state == null)) return; if (Roads.pending) { Roads.run { if (this in Browser.tabs && (Browser.cur === this || Browser.split === this)) wake() }; return }; val v = Browser.makeWeb(this); val s = state; stepping = true
         if (s != null && s.size > 2) { val n = s[0].toInt(); val b = Bundle(); b.putByteArray(String(s, 1, n), s.copyOfRange(1 + n, s.size)); if (runCatching { v.restoreState(b) }.getOrNull() != null) { Shield.prime(v, url); return } }
         if (url.isNotEmpty()) v.go(url)
     }

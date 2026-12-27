@@ -1,4 +1,18 @@
 # 바뀐 점
+## 0.11.0 (2026-12-28)
+- **접속** 설정이 생겼습니다. 모두 처음에는 꺼져 있고, 켜도 이 브라우저만 씁니다. PC 와 휴대폰의 네트워크 설정, 다른 프로그램, VPN 은 건드리지 않습니다
+- **암호화 DNS**: 사이트 이름을 찾는 물음을 암호화해 보냅니다. Cloudflare · Google · Quad9 · AdGuard · Control D 가운데 고르거나 서버를 직접 적을 수 있습니다. AdGuard 와 Control D 는 광고 서버의 이름도 막습니다. 서버가 대답하지 않으면 보통 DNS 로 바꾸지 않고 멈춰서 알려 줍니다
+- **막힌 사이트 우회**: 사이트 이름을 보고 연결을 끊는 망에서, 이름을 나누어 보내 엽니다. 연결이 끊긴 화면에 **우회해서 열기** 가 나오고, 통하는 방법을 저절로 찾아 그 사이트에만 기억합니다. 비공개 창과 개인 탭에서 고른 것은 남기지 않습니다
+- 우회는 VPN 이 아닙니다. IP 주소는 그대로이고, 주소 자체가 막힌 사이트는 열리지 않습니다
+- PC: 켜거나 끌 때 웹 엔진을 다시 시작해 페이지를 다시 읽습니다. 쓰던 글이 있으면 먼저 묻습니다. 휴대폰은 바로 바뀝니다
+
+---
+- New **Connection** settings. Everything is off at first and is used by this browser only. The network settings of the PC and the phone, other programs and VPNs are not touched
+- **Encrypted DNS**: lookups of site names are sent encrypted. Choose Cloudflare, Google, Quad9, AdGuard or Control D, or enter your own server. AdGuard and Control D also block names of ad servers. If the server does not answer, ConNet stops and tells you instead of using normal DNS
+- **Bypass for blocked sites**: on networks that cut connections by the site's name, the name is sent in pieces. The page that says the connection was cut off offers **Open with bypass**. ConNet finds a way that works and remembers it for that site only. Nothing is kept from private windows and tabs
+- The bypass is not a VPN. Your IP address stays the same, and sites whose address itself is blocked do not open
+- PC: turning this on or off restarts the web engine and reloads the pages. If you have unsent text, it asks first. On the phone it changes at once
+
 ## 0.10.2 (2026-12-28)
 - **친 주소로 가지 않던 경우를 더 고쳤습니다.** 주소 칸에서 누른 Enter 가 떠나는 페이지로 흘러들어 옛 검색이 다시 보내지거나(PC), 뒤로 · 멈춤 단추가 눌리던 것(자판을 쓰는 휴대폰 · 태블릿), 치는 동안 페이지가 알림을 띄우면 주소 칸이 닫히던 것입니다. 이제 Enter 는 뗄 때까지 주소 칸의 것이고, 옛 페이지의 늦은 소식은 친 주소를 바꾸지 못합니다
 - **쿠팡 같은 쇼핑몰에서 "Access Denied" 가 뜨던 것을 고쳤습니다.** ConNet 의 보호 기능이 사이트의 접속 확인을 방해하고 있었습니다. 이제 쇼핑 · 은행 · 항공 · 예매 사이트 37곳에서는 사이트 자신의 요청과 스크립트를 건드리지 않습니다. 다른 회사의 광고는 전처럼 막습니다

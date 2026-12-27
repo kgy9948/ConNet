@@ -108,7 +108,13 @@ namespace ConNet
                     Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), ch), (I18n.T(ch ? "새 인증서로 기억하고 열기" : "이 기기가 맞으니 열기"), () => { if (Private && _bad != null) Allowed.Allow(_bad.Key, _bad.Print, _bad.Kind, J.Now); else NowWeb.Trust(key, sha); Notice = null; Go(u); }, !ch) } }; Offline = false; SetUrl(u); Touch("notice"); return;
             }
             if (cert) { CertNotice(u, CertError.Length > 0 ? CertError : st.ToString()); return; }
-            var b = new List<(string, Action, bool)> { (I18n.T("다시 시도"), () => { Notice = null; Go(u); }, true) }; if (CanBack || Past.Count > 0) b.Add((I18n.T("돌아가기"), () => Leave(), false)); if (name) b.Add((I18n.F("“{0}” 검색", h), () => { Notice = null; Go(Search.UrlFor(h)); }, false));
+            string road = Roads.Why(h); bool sec = u.StartsWith("https:", StringComparison.OrdinalIgnoreCase) && !Urls.IsLocal(h) && !off; (string, Action, bool)? extra = null, extra2 = null;
+            if (road == "dns") { t = "암호화 DNS 서버가 대답하지 않습니다"; x = "보통 DNS 로 몰래 바꾸지 않고 멈췄습니다. 다른 서버를 고르거나 잠시 뒤에 다시 시도하세요."; extra = (I18n.T("접속 설정"), () => Win?.Open("now://network", this, true), false); extra2 = (I18n.T("암호화 DNS 끄기"), () => { Notice = null; Opts.Set("net.dns", "off"); if (!Web.NeedsRestart) Go(u); }, false); }
+            else if (road == "blocked") { t = "고른 DNS 서버가 이 주소를 막았습니다"; x = "광고나 위험한 사이트로 등록된 이름입니다. 꼭 열어야 하면 다른 DNS 서버를 고르세요."; extra = (I18n.T("접속 설정"), () => Win?.Open("now://network", this, true), false); }
+            else if (road == "none") { t = "이 주소를 찾을 수 없습니다"; x = "주소를 잘못 적었거나 사이트가 없어졌을 수 있습니다."; name = true; }
+            else if (road == "cut" && Roads.Detours(h)) { t = "우회해도 열리지 않았습니다"; x = "아는 방법을 모두 써 보았지만 연결이 끊겼습니다. 사이트가 꺼져 있거나 주소 자체가 막혔을 수 있습니다."; }
+            else if (sec && !name && !Roads.Detours(h) && Opts.Str("proxy").Trim().Length == 0 && (st == CoreWebView2WebErrorStatus.ConnectionReset || st == CoreWebView2WebErrorStatus.ConnectionAborted || road == "cut")) { t = "연결이 중간에 끊겼습니다"; x = "사이트 이름을 보고 연결을 끊는 망에서 막힌 사이트로 보입니다. 우회하면 이름을 나누어 보내 열릴 수 있습니다. 내용은 암호화된 그대로입니다."; extra = (I18n.T("우회해서 열기"), () => { Notice = null; Touch("notice"); Roads.Detour(this, u); }, false); }
+            var b = new List<(string, Action, bool)> { (I18n.T("다시 시도"), () => { Notice = null; Go(u); }, true) }; if (extra != null) b.Add(extra.Value); if (extra2 != null) b.Add(extra2.Value); if (CanBack || Past.Count > 0) b.Add((I18n.T("돌아가기"), () => Leave(), false)); if (name) b.Add((I18n.F("“{0}” 검색", h), () => { Notice = null; Go(Search.UrlFor(h)); }, false));
             Notice = new Notice { Kind = "error", Icon = off ? Ic.Globe : Ic.Warn, Title = I18n.T(t), Text = (h.Length > 0 ? h + "\n" : "") + I18n.T(x) + "\n(" + st + ")", Buttons = b.ToArray() }; Offline = off && !Urls.IsLocal(h); _errNav = _navId; SetUrl(u); Touch("notice");
         }
         // 내려받기가 된 이동은 끊긴 것처럼 끝나고, 받기 시작 소식이 조금 늦게 올 수 있음

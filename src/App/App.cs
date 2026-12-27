@@ -17,7 +17,7 @@ using NowKit;
 
 namespace ConNet
 {
-    public static class App
+    public static partial class App
     {
         public static readonly List<BrowserForm> Windows = new List<BrowserForm>(); public static BrowserForm Active => _act != null && Windows.Contains(_act) ? _act : Windows.FirstOrDefault(w => !w.Private) ?? Windows.FirstOrDefault(); static BrowserForm _act;
         public static IEnumerable<Tab> Tabs => Windows.SelectMany(w => w.Tabs); public static Thread UiThread; public static bool Quitting, Quiet; public static Control Ui;
@@ -42,7 +42,7 @@ namespace ConNet
         {
             if (k == "now.on") NowWeb.Look(true); if (k == "path.words" && !Opts.On(k)) foreach (var p in Profile.All) p.History.ForgetWords(); if (!k.StartsWith("pip.") && !k.StartsWith("now.") && !k.StartsWith("follow.") && !k.StartsWith("path.")) Tab.Rev++; if (k == "theme" || k.StartsWith("theme.") || k.StartsWith("palette.") || k == "density" || k == "ui.scale" || k == "skin.custom") Skin.Load(); if (k == "lang") { I18n.Init(Opts.Str("lang")); foreach (var w in Windows) w.SkinChanged(); }
             if (k == "filters.mine") Task.Run(() => { ListStore.CompileMine(); Tab.Rev++; }); if (k == "lists.on" || k == "lists.custom" || k == "cookiebanner") Task.Run(() => ListStore.Update(false)); if (k == "dev.rules") DevRules.Load(); if (k == "keys") Keymap.Load(); if (k == "page.scheme" || k == "theme") foreach (var t in Tabs.Where(x => x.C != null)) try { t.W.Profile.PreferredColorScheme = Tab.Scheme(); } catch { }
-            foreach (var w in Windows.ToList()) w.OptChanged(k);
+            foreach (var w in Windows.ToList()) w.OptChanged(k); if (k.StartsWith("net.") || k == "proxy" && Roads.Now != null) Roads.Changed();
         }
         public static BrowserForm NewWindow(Profile p, bool priv, Rectangle? at = null, bool show = true) { var w = new BrowserForm(p, priv); if (at != null) { w.StartPosition = FormStartPosition.Manual; w.Bounds = at.Value; } Windows.Add(w); if (show) w.ShowSoon(); return w; }
         /// <summary>창이 닫힘. 마지막 창이면 끝냄 (그 창의 탭은 세션에 남겨 둠)</summary>

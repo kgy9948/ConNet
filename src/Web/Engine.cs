@@ -61,7 +61,7 @@ namespace ConNet
             if (!Opts.On("preload")) { off.Add("Prerender2"); off.Add("NavigationPredictor"); a.Add("--dns-prefetch-disable"); }
             if (!FlagsOn().ContainsKey("nobfc")) { on.Add("BackForwardCache"); on.Add("BackForwardCacheSize:cache_size/" + KeepPages + "/foreground_cache_size/" + Math.Min(3, KeepPages)); if (KeepPages >= 4) off.Add("BFCachePerformanceManagerPolicy"); }   // 떠난 페이지를 잠깐 그대로 두어 뒤로 · 앞으로가 바로 (WebView2 는 꺼 둔 채로 나옴). 램이 넉넉한 PC 에서는 엔진이 잠깐의 메모리 압박에 모두 버리지 않게 함
             string al = Langs(Opts.Str("page.langs")); if (al.Length > 0) a.Add("--accept-lang=" + al);
-            string px = Opts.Str("proxy").Trim(); if (px.Length > 0 && ProxyOk(px)) a.Add("--proxy-server=" + px);
+            string px = Opts.Str("proxy").Trim(); if (px.Length > 0 && ProxyOk(px)) a.Add("--proxy-server=" + px); else { string road = Roads.Arg(); if (road.Length > 0) a.Add(road); }
             foreach (var kv in FlagsOn()) { var f = Flags.First(x => x.Id == kv.Key); string s = string.Format(f.Arg, kv.Value); if (s[0] == '+') on.AddRange(s.Substring(1).Split(',')); else if (s.StartsWith("js:")) js.Add(s.Substring(3)); else if (s.StartsWith("scroll:")) { } else if (s[0] == '-' && s[1] != '-') off.AddRange(s.Substring(1).Split(',')); else a.Add(s); }
             if (Opts.On("labs.on")) foreach (var x in SplitArgs(Opts.Str("args"))) if (BadArg(x) == null) a.Add(x);
             if (App.Quiet) a.Add("--mute-audio"); if (on.Count > 0) a.Add("--enable-features=" + string.Join(",", on.Distinct())); if (off.Count > 0) a.Add("--disable-features=" + string.Join(",", off.Distinct())); if (js.Count > 0) a.Add("--js-flags=\"" + string.Join(" ", js) + "\"");

@@ -95,3 +95,21 @@ PAGES.risks = async (b, sub, g) => {
   };
   b.append(lead('경고 화면에서 "이 사이트를 영구적으로 신뢰함" 을 고른 주소입니다. 확인된 사이트라는 뜻은 아닙니다. 그때의 인증서와 문제에만 적용되고, 달라지면 다시 알립니다.'), bar, box, h('p.d', T('이 PC 에만 있습니다. 쿠키와 사이트 자료를 지우면 함께 지워지고, 비공개 탭에서 고른 것은 여기에 남지 않습니다.'))); await load();
 };
+PAGES.network = async (b, _, g) => {
+  let d = await call('net'); const again = async () => { d = await call('net'); if (alive(g)) draw(); }, box = h('div');
+  const own = h('input', { type: 'text', value: S.opts['net.dnsown'], placeholder: 'https://dns.example/dns-query', 'aria-label': T('서버 주소'), spellcheck: false, style: 'width:100%' }), note = h('span.d'), direct = h('input', { type: 'text', value: S.opts['net.direct'], placeholder: '*.office.example', 'aria-label': T('보통 길로 갈 이름'), spellcheck: false, style: 'width:100%' }), site = h('input', { type: 'text', placeholder: T('사이트 주소'), 'aria-label': T('사이트 주소'), spellcheck: false });
+  const pickDns = async id => { if (id === 'own' && !/^(https|tls):\/\/./.test(own.value.trim())) { note.textContent = T('먼저 서버 주소를 적으세요'); own.focus(); return; } if (id === 'own') await setOpt('net.dnsown', own.value.trim()); await setOpt('net.dns', id); setTimeout(again, 300); };
+  const test = async (id, out) => { out.textContent = T('확인하는 중…'); const r = await call('net.test', id, own.value.trim()); out.textContent = r.ok ? T('됩니다 · 처음 {0}ms, 다음부터 {1}ms', r.ms, r.ms2) : T('안 됩니다') + ' · ' + (r.why || ''); };
+  const one = (id, name, desc, ex) => { const out = h('span.d'); return h('label.it', { cls: S.opts['net.dns'] === id ? 'sel' : '' }, h('input', { type: 'radio', name: 'dns', checked: S.opts['net.dns'] === id, onchange: () => pickDns(id) }), h('div.g', h('div.t', name), desc ? h('div.d', desc) : null, ex || null, out), id === 'off' ? null : h('div.acts', btn('시험하기', e => { e.preventDefault(); test(id, out); }))); };
+  const draw = () => {
+    box.replaceChildren(d.proxy ? card(h('div.pad', T('직접 정한 프록시가 있어 여기의 기능은 쓰지 않습니다. 개발 설정에서 프록시를 지우면 다시 씁니다.'))) : h('p.d', { role: 'status' }, d.on ? T('지금 이 브라우저의 연결에 쓰는 중입니다.') : d.want ? T('엔진을 다시 시작하면 쓰기 시작합니다.') : T('지금은 아무것도 쓰지 않습니다.')),
+      h2('암호화 DNS'), h('p.d', T('사이트 이름을 찾는 물음을 암호화해 고른 회사에 보냅니다. 인터넷 회사는 어떤 이름을 찾는지 볼 수 없지만, 고른 회사는 볼 수 있습니다. 서버가 대답하지 않으면 보통 DNS 로 바꾸지 않고 멈춥니다. 영상 통화가 쓰는 중간 서버의 이름과, ConNet 이 필터와 업데이트를 받는 연결은 PC 의 DNS 를 씁니다.')),
+      h('div.card.list', one('off', T('쓰지 않기'), T('이 PC 의 DNS 를 그대로 씁니다')), d.servers.map(s => one(s.id, s.n, s.host + (s.ads ? ' · ' + T('광고와 추적 서버의 이름도 막음') : s.id === 'quad9' ? ' · ' + T('위험한 이름을 막음') : s.id.endsWith('family') ? ' · ' + T('위험하거나 성인용인 이름을 막음') : ''))), one('own', T('직접 적은 서버'), null, h('div', { style: 'margin-top:6px' }, own, note))),
+      h2('막힌 사이트 우회'), h('p.d', T('사이트 이름을 보고 연결을 끊는 망에서, 이름을 나누어 보내 여는 방법입니다. 내용은 그대로 암호화되고 IP 주소도 그대로입니다. VPN 이 아니며, 주소 자체가 막힌 곳은 열리지 않습니다.')),
+      rows([{ k: 'net.way', t: '모든 사이트에서 저절로', d: '첫 연결이 조금 느려질 수 있습니다. 끄면 아래에 있는 사이트에서만 합니다.' }]),
+      h('div.bar', site, btn('사이트 더하기', async () => { const r = await call('net.site', site.value, true); if (!r) { toast('사이트 주소를 적으세요'); return; } site.value = ''; setTimeout(again, 300); })),
+      d.sites.length ? h('div.card.list', d.sites.map(x => h('div.it', fav(x.s), h('div.g', h('div.t', x.s), h('div.d', x.v === 'off' ? T('우회하지 않음') : x.how ? T('통한 방법: {0}', T(x.how)) : T('열 때 방법을 찾음'))), h('div.acts', ib(G.del, '목록에서 빼기', async () => { await call('net.site', x.s, false); setTimeout(again, 300); }))))) : card(empty('우회할 사이트가 없습니다. 연결이 끊긴 화면에서도 더할 수 있습니다.')),
+      h2('보통 길로 갈 이름'), card(h('div.pad', h('p.d', { style: 'margin-top:0' }, T('집과 회사 안의 이름처럼 여기의 기능을 거치지 않을 이름입니다. 빈칸으로 나눕니다. 공유기 같은 내 네트워크의 주소와 .local, .lan, .ts.net 은 적지 않아도 됩니다.')), direct, h('div.bar', { style: 'margin:10px 0 0' }, btn('저장', async () => { await setOpt('net.direct', direct.value.trim()); toast('저장했습니다'); })))));
+  };
+  b.append(lead('이 브라우저에서만 쓰는 접속 방법입니다. PC 의 다른 프로그램과 네트워크 설정은 바꾸지 않습니다. 켜거나 끌 때 페이지를 다시 읽습니다.'), box); draw();
+};
