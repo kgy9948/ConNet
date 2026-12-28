@@ -1,4 +1,16 @@
 # 바뀐 점
+## 0.11.3 (2026-12-28)
+- PC: 유튜브 영상이 잘 나오는데도 **막혔다고 보고 다시 열던 것**을 고쳤습니다. 이제 영상이 실제로 나아가고 있으면 다시 열지 않습니다
+- 광고 차단 안내가 잠깐 떴다가 치워진 때, 짧은 광고가 이어질 때, 지난 오류 화면이 남아 있을 때, 직접 멈춰 둔 때가 그랬습니다
+- 광고 표시만 남고 본편이 나오는 때에 본편을 광고로 보던 것도 고쳤습니다
+- 영상은 준비되어 있는데 **오류 화면이 위를 덮고만 있을 때**는, 다시 열지 않고 그 화면을 걷은 뒤 이어서 틉니다
+
+---
+- PC: ConNet no longer **opens a YouTube video again as "blocked" while it is playing well**. A video that is really moving forward is left alone
+- This happened when the ad blocker notice came up only for a moment, when short ads followed each other, when an old error screen was left behind, and when you had paused the video yourself
+- The video itself is no longer taken for an ad when only the ad mark is left behind
+- When the video is ready and **only an error screen lies on top of it**, ConNet takes that screen away and plays on instead of opening the page again
+
 ## 0.11.2 (2026-12-28)
 - PC: **로그인한 유튜브에서 영상이 재생되지 않을 수 있던 원인을 고쳤습니다.** ConNet 이 다른 사이트의 쿠키를 막으면서, 유튜브 안에서 구글 로그인을 이어 주는 쿠키까지 막고 있었습니다. 그래서 이제 유튜브와 구글 페이지에서는 다른 사이트의 쿠키를 막지 않고, 추적 거부 표시(GPC)와 지문 보호도 쓰지 않습니다. 다른 사이트에서는 전과 같습니다. 유튜브에서도 막으려면 주소 옆 자물쇠에서 그 사이트의 쿠키 설정을 바꾸세요
 - PC: 유튜브 광고를 막는 방법을 고를 수 있습니다. **광고 차단기**는 지금까지의 방법이고, 새로 생긴 **광고 차단기 v2** 는 유튜브의 자료와 요청을 전혀 고치지 않고, 광고가 나오면 영상의 그림으로 덮고 소리를 끈 채 바로 넘깁니다. 유튜브에서 주소 옆 자물쇠를 누르거나 설정 › 유튜브 광고에서 고릅니다
