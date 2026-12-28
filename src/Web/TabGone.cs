@@ -12,7 +12,8 @@ namespace ConNet
 {
     public sealed class Vanish
     {
-        public readonly string Key = "gone-" + Guid.NewGuid().ToString("N").Substring(0, 10); public DateTime? Until; public bool Leave; public int Minutes; public DateTime AwayAt; public static readonly int[] Steps = { 5, 10, 30, 60, 180, 0 };
+        public readonly string Key = "gone-" + Guid.NewGuid().ToString("N").Substring(0, 10); public DateTime? Until; public bool Leave; /// <summary>시간을 정하지 않고 자기 안내도 띄우지 않음 (로그인 없이 보는 탭: 영상을 보는 중에 닫히지 않게)</summary>
+        public bool Hush; public int Minutes; public DateTime AwayAt; public static readonly int[] Steps = { 5, 10, 30, 60, 180, 0 };
         static Timer _t; IEnumerable<Tab> Mine => App.Tabs.Where(t => t.Gone == this);
         public Vanish() { Set(Opts.Int("gone.min")); Leave = Opts.On("gone.leave"); if (_t == null) { _t = new Timer { Interval = 1000 }; _t.Tick += (s, e) => Tick(DateTime.UtcNow); } _t.Start(); }
         public void Set(int min) { Minutes = min; Until = min > 0 ? DateTime.UtcNow.AddMinutes(min) : (DateTime?)null; }
@@ -24,7 +25,7 @@ namespace ConNet
         string Text => (Until != null ? I18n.F("사라지는 탭  ·  {0} 뒤에 닫힘", Left) : Leave ? I18n.T("사라지는 탭  ·  떠나면 닫힘") : I18n.T("사라지는 탭  ·  닫으면 모두 지워짐")) + (Until != null && Leave ? I18n.T(", 떠나도 닫힘") : "");
         public void Say(Tab t)
         {
-            string s = Text; var b = t.Bars.FirstOrDefault(x => x.Id == "keep-gone"); if (b != null && b.Text == s) return; if (b == null) t.Bars.Insert(0, b = new Bar { Id = "keep-gone", Icon = Ic.Timer, Closed = () => App.Post(() => { if (!t.Closed) t.Gone?.Say(t); }), Buttons = new (string, Action, bool)[] { (I18n.T("닫는 때"), () => Menu(t), false), (I18n.T("보통 탭으로 남기기"), () => _ = Keep(t), true) } }); b.Text = s; t.Touch("bars");
+            if (Hush) { if (t.Bars.RemoveAll(x => x.Id == "keep-gone") > 0) t.Touch("bars"); return; } string s = Text; var b = t.Bars.FirstOrDefault(x => x.Id == "keep-gone"); if (b != null && b.Text == s) return; if (b == null) t.Bars.Insert(0, b = new Bar { Id = "keep-gone", Icon = Ic.Timer, Closed = () => App.Post(() => { if (!t.Closed) t.Gone?.Say(t); }), Buttons = new (string, Action, bool)[] { (I18n.T("닫는 때"), () => Menu(t), false), (I18n.T("보통 탭으로 남기기"), () => _ = Keep(t), true) } }); b.Text = s; t.Touch("bars");
         }
         void Menu(Tab t)
         {

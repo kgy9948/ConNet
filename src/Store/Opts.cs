@@ -126,10 +126,13 @@ namespace ConNet
         // 전체 설정과 합친 값
         public bool Shield(string site) { var v = Get(site, "shield"); return v == null ? Opts.On("shield.on") : v == "on"; }
         public string Ads(string site) => !Shield(site) ? "off" : Get(site, "ads") ?? Opts.Str("shield.ads");
-        public string Cookies(string site) => !Shield(site) ? "all" : Get(site, "cookies") ?? Opts.Str("cookies");
-        public string Fp(string site) => !Shield(site) ? "off" : Get(site, "fp") ?? (Calm(site) ? "off" : Opts.Str("fp"));
+        /// <summary>한 회사의 로그인이 두 이름에 걸쳐 있는 곳: 유튜브의 로그인은 google.com 의 쿠키로 이어짐. 이것을 막으면 로그인이 새로 고쳐지지 않아 재생을 거절당함</summary>
+        static readonly HashSet<string> Twins = new HashSet<string> { "youtube.com", "google.com", "google.co.kr" };
+        public string Cookies(string site) { if (!Shield(site)) return "all"; string v = Get(site, "cookies"), d = Opts.Str("cookies"); return v ?? (d == "third" && Twins.Contains(site) ? "all" : d); }
+        public string Fp(string site) => !Shield(site) ? "off" : Get(site, "fp") ?? (Calm(site) || Twins.Contains(site) ? "off" : Opts.Str("fp"));
         /// <summary>까다로운 사이트: 사이트 자신의 요청 · 스크립트를 건드리지 않음 (목록에 있거나, 접속을 거부당해 배운 곳)</summary>
-        public bool Calm(string site) { var v = Get(site, "calm"); return v != null ? v == "on" : Filter.Calm.Has(site) || Tab.Calmed.Contains(site); }
+        /// <summary>표시(GPC)도 붙이지 않을 곳</summary>
+        public bool Plain(string site) => Calm(site) || Twins.Contains(site); public bool Calm(string site) { var v = Get(site, "calm"); return v != null ? v == "on" : Filter.Calm.Has(site) || Tab.Calmed.Contains(site); }
         public string Https(string site) => Get(site, "https") ?? Opts.Str("https");
         public bool Js(string site) { var v = Get(site, "js"); return v == null ? Opts.On("js.on") : v == "on"; }
         public bool Cosmetic(string site) { var v = Get(site, "cosmetic"); return Shield(site) && (v == null ? Opts.On("shield.cosmetic") : v == "on"); }

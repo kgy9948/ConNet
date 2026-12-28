@@ -25,7 +25,7 @@ namespace ConNet
             CalmBar(site, "refused", Ic.Warn, I18n.F("{0} 이(가) 접속을 거부했습니다 ({1})", site, code), l.ToArray());
         }
         void CalmBar(string site, string id, string icon, string text, params (string, Action, bool)[] buttons) { Bars.RemoveAll(x => x.Id == "calm" || x.Id == "refused"); Bars.Add(new Bar { Id = id, Icon = icon, Text = text, Buttons = buttons }); Touch("bars"); }
-        async Task SiteCookies(string site) { try { foreach (var k in await W.CookieManager.GetCookiesAsync(null)) { string d = k.Domain.TrimStart('.'); if (d == site || d.EndsWith("." + site)) W.CookieManager.DeleteCookie(k); } } catch (Exception ex) { Kit.Log("쿠키 지우기: " + ex.Message); } }
+        internal async Task SiteCookies(string site) { try { foreach (var k in await W.CookieManager.GetCookiesAsync(null)) { string d = k.Domain.TrimStart('.'); if (d == site || d.EndsWith("." + site)) W.CookieManager.DeleteCookie(k); } } catch (Exception ex) { Kit.Log("쿠키 지우기: " + ex.Message); } }
         /// <summary>이번에 켠 동안만 쉬게 한 사이트 (비공개 탭에서도 자료를 남기지 않음)</summary>
         public static readonly HashSet<string> Calmed = new HashSet<string>(); static bool Kit_Test => App.Quiet;
     }

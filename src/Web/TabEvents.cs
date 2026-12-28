@@ -61,7 +61,7 @@ namespace ConNet
             if (Aim.Length > 0 && !ours && !e.IsRedirected && Urls.Host(u) != Urls.Host(Aim)) Aim = "";   // 기다리는 동안 다른 곳으로 감
             if (_halt && Aim.Length > 0 && (u == Aim || u == Upgrade(Aim)) && Environment.TickCount - _haltAt < 3000) { e.Cancel = true; _dead = u; return; }   // 멈춘 바로 뒤에 늦게 온 그 이동의 소식
             _halt = false; WayOf(e); Keep(); _hist = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward; ScrollY = _toY; FixOff = Fixing = false; _dead = ""; _navUrl = u; _noErr = false; Loading = true; DropAsk(); if (_want.Length == 0) _noAsk = false; Error = ""; CertError = ""; _cert = _certSha = ""; _bad = null; Offline = false; Hits.Clear(); Blocked = 0; Bars.RemoveAll(b => !b.Id.StartsWith("keep")); Win?.FillB.Off(this);
-            if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site) && !Profile.Sites.Calm(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
+            if (web) { try { W.Settings.IsScriptEnabled = Profile.Sites.Js(site); ApplyUa(site); if (Opts.On("gpc") && Profile.Sites.Shield(site) && !Profile.Sites.Plain(site)) e.RequestHeaders.SetHeader("Sec-GPC", "1"); } catch { } }
             _ready = BeforeLoad(u); Touch("load");
         }
         static string Upgrade(string u) { try { var b = new UriBuilder(u); b.Scheme = "https"; if (b.Port == 80) b.Port = -1; return b.Uri.AbsoluteUri; } catch { return u; } }

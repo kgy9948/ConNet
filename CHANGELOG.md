@@ -1,4 +1,16 @@
 # 바뀐 점
+## 0.11.2 (2026-12-28)
+- PC: **로그인한 유튜브에서 영상이 재생되지 않을 수 있던 원인을 고쳤습니다.** ConNet 이 다른 사이트의 쿠키를 막으면서, 유튜브 안에서 구글 로그인을 이어 주는 쿠키까지 막고 있었습니다. 그래서 이제 유튜브와 구글 페이지에서는 다른 사이트의 쿠키를 막지 않고, 추적 거부 표시(GPC)와 지문 보호도 쓰지 않습니다. 다른 사이트에서는 전과 같습니다. 유튜브에서도 막으려면 주소 옆 자물쇠에서 그 사이트의 쿠키 설정을 바꾸세요
+- PC: 유튜브 광고를 막는 방법을 고를 수 있습니다. **광고 차단기**는 지금까지의 방법이고, 새로 생긴 **광고 차단기 v2** 는 유튜브의 자료와 요청을 전혀 고치지 않고, 광고가 나오면 영상의 그림으로 덮고 소리를 끈 채 바로 넘깁니다. 유튜브에서 주소 옆 자물쇠를 누르거나 설정 › 유튜브 광고에서 고릅니다
+- PC: 재생을 거절당하면 v2 로 저절로 한 번 다시 엽니다. 그래도 안 되면 로그인 없는 탭에서 보기, YouTube 자료만 지우고 다시 로그인하기, 다시 시도 가운데 고를 수 있습니다
+- PC: "이 영상만 광고 차단 없이" 를 고르면 그 영상에서는 정말로 아무것도 건드리지 않습니다
+
+---
+- PC: **fixed a cause of videos not playing on YouTube while signed in.** While blocking cookies of other sites, ConNet also blocked the cookies that keep the Google sign-in alive inside YouTube. So on YouTube and Google pages ConNet no longer blocks cookies of other sites, and no longer sends the do-not-track signal (GPC) or uses fingerprint protection. Nothing changes on other sites. To block them on YouTube too, change the cookie setting for that site from the lock beside the address
+- PC: you can choose how YouTube ads are blocked. **Ad blocker** is the way used so far. The new **Ad blocker v2** changes none of YouTube's data or requests: when an ad appears, it is covered with the video's picture, muted and skipped at once. Click the lock beside the address on YouTube, or go to Settings › YouTube ads
+- PC: if YouTube refuses to play, the video is opened once more with v2. If that fails too, you can watch in a tab without sign-in, clear only YouTube's data and sign in again, or try again
+- PC: "This video without ad blocking" now really leaves everything on that page alone
+
 ## 0.11.1 (2026-12-28)
 - PC: 유튜브 재생기에 **"문제가 발생했습니다. 나중에 다시 시도해 주세요."** 만 나오고 영상이 나오지 않을 때, ConNet 이 알아차리고 다른 방법으로 보던 곳부터 한 번 다시 엽니다. 통한 방법은 켜 둔 동안 기억합니다
 - 그래도 나오지 않으면 **간단 재생기로 보기 · 이 영상만 광고 차단 없이 · 다시 시도** 가운데 고를 수 있습니다. 오류 말 없이 검은 채로 멈춰 있을 때도 같습니다
