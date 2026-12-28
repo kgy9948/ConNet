@@ -1,0 +1,23 @@
+"""유튜브 재생기의 오류 화면: 저절로 한 번 다른 방법, 그래도 안 되면 고를 것을 보여 줌. 없는 영상 · 잘 나오는 영상은 건드리지 않음. 모두 우리 시험 페이지"""
+import sys
+from drv import *
+V, V2 = 'abcdefghijk', 'zzzzzzzzzz1'; SH = '--shot' in sys.argv; C = 'UC' + 'a' * 22; hits = []; kind = {'v': 'new', 'until': 99}; H = 'text/html; charset=utf-8'
+NEW = '<div id=player><yt-playability-error-supported-renderers id=error-screen><div id=container><yt-player-interstitial-renderer style="display:block"><yt-interstitial-view-model style="display:block"><h2>%s</h2><p>%s</p><button>자세히</button></yt-interstitial-view-model></yt-player-interstitial-renderer></div></yt-playability-error-supported-renderers></div>'
+def page(h):
+    hits.append(h.path); k = kind['v'] if len(hits) <= kind['until'] else 'play'; ps = {'status': 'ERROR', 'reason': 'x'} if k in ('gone', 'num') else {'status': 'UNPLAYABLE'} if k == 'region' else {'status': 'OK'}; r = {'adPlacements': [1], 'playabilityStatus': ps, 'streamingData': {'x': 1}}
+    if k != 'gone': r['videoDetails'] = {'videoId': V, 'channelId': C, 'author': 'a', 'title': '' if k == 'num' else '제목'}
+    er = {'new': NEW % ('문제가 발생했습니다. 나중에 다시 시도해 주세요.', '282054944'), 'other': NEW % ('Etwas ist schiefgelaufen', 'Fehler'), 'num': NEW % ('?', '282054944'), 'gone': NEW % ('이 동영상은 볼 수 없습니다.', ''), 'region': NEW % ('해당 국가에서 볼 수 없습니다', '')}.get(k, ''); old = '<div class="ytp-error" style="display:block">문제가 발생했습니다 (재생 ID: x)</div>' if k == 'old' else ''
+    return 200, {'Content-Type': H}, '<title>yt</title><body style="background:#000;color:#fff"><div id=movie_player class="html5-video-player"><video></video>%s</div>%s<script>var ytInitialPlayerResponse=%s;window.R=ytInitialPlayerResponse;window.k0="adPlacements" in R;const P=movie_player;P.getVideoData=()=>({video_id:/v=([\\w-]{11})/.exec(location.search)[1],author:"a"});P.getPlayerResponse=()=>window.R;P.getPlayerState=()=>%d;%s</script>' % (old, er, json.dumps(r, ensure_ascii=False), 1 if k == 'play' else -1, 'const v=P.querySelector("video");let t=0;Object.defineProperty(v,"paused",{get:()=>false});Object.defineProperty(v,"readyState",{get:()=>4});Object.defineProperty(v,"currentTime",{get:()=>t,set:x=>{t=x}});setInterval(()=>t+=.4,400)' if k == 'play' else '')
+s = Site({'/w': page}); RULES = 'redirect ||www.youtube.com/watch %s/w\nblock ||www.youtube.com/favicon.ico\nblock ||www.youtube.com/youtubei/' % s.a; U = 'https://www.youtube.com/watch?v='
+def new(n, **o): global b; b = Browser('yterr_' + n, opts={'dev.rules': RULES, 'style': 'connet', 'yt.wait': 3, 'yt.sb': False, **o}); b.cmd('t.ytnet', ok=True); hits.clear()
+bar = lambda: next((x for x in b.cur()['bars'] if x['id'] == 'yt'), None); st = lambda: b.cmd('t.ytstate')['r']
+for k in ('new', 'other', 'num', 'old', 'dead'):
+    kind.update(v=k, until=99); new(k); b.go(U + V); ok(b.until(lambda: len(hits) == 2, 16), k + ': 저절로 한 번 다시', len(hits)); ok(b.until(bar, 16) and [x[:6] for x in bar()['b']] == [x[:6] for x in ('간단 재생기로 보기', '이 영상만 광고 차단 없이', '다시 시도')], k + ': 그래도 안 되면 고를 것을 보여 줌', bar()); time.sleep(3); ok(len(hits) == 2, k + ': 되풀이하지 않음', len(hits)); ok(st()['at'] == 4, k + ': 재생기를 고치지 않는 방법으로', st()['mode'])
+    if k == 'new':
+        SH and b.shot('yterr.png'); ok(b.ev('k0') is True, '그 방법에서는 재생기의 자료를 고치지 않음'); b.cmd('t.bar', id='yt', i=1); ok(b.until(lambda: len(hits) == 3, 8), '이 영상만 광고 차단 없이'); time.sleep(4); ok(not bar() and len(hits) == 3 and b.ev("[...document.styleSheets].length") == 0, '그 영상에서는 아무것도 하지 않음', (bar(), len(hits))); b.go(U + V2); ok(b.until(lambda: len(hits) >= 4 and b.ev("[...document.styleSheets].length") > 0, 8), '다른 영상에서는 다시 막음')
+    if k == 'old': b.cmd('t.bar', id='yt', i=2); ok(b.until(lambda: len(hits) == 3, 8) and st()['at'] == 0, '다시 시도: 처음 고른 방법부터', st()['mode'])
+    b.quit()
+kind.update(v='new', until=1); new('fixed'); b.go(U + V); ok(b.until(lambda: len(hits) == 2, 14), '다른 방법이 통하면'); time.sleep(6); ok(not bar() and len(hits) == 2, '아무것도 묻지 않고 이어 봄', (bar(), len(hits))); kind.update(v='play', until=99); b.go(U + V2); time.sleep(2); ok(st()['at'] == 4, '이번에 켠 동안 통한 방법을 기억', st()['mode']); b.quit(); b = Browser('yterr_fixed', fresh=False); ok(st()['at'] == 0, '다음에 켜면 고른 방법부터', st()['mode']); b.quit()
+for k in ('gone', 'region', 'play'): kind.update(v=k, until=99); new(k); b.go(U + V); time.sleep(8); ok(len(hits) == 1 and not bar(), {'gone': '없는 영상', 'region': '나라 제한', 'play': '잘 나오는 영상'}[k] + '은 그대로 둠', (len(hits), bar())); b.quit()
+kind.update(v='new', until=99); new('force', **{'yt.force': False}); b.go(U + V); ok(b.until(bar, 10) and len(hits) == 1, '저절로 바꾸기를 꺼도 고를 것은 보여 줌', (bar(), len(hits))); b.quit()
+print('exit', OK); sys.exit(OK[1])

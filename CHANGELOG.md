@@ -1,4 +1,14 @@
 # 바뀐 점
+## 0.11.1 (2026-12-28)
+- PC: 유튜브 재생기에 **"문제가 발생했습니다. 나중에 다시 시도해 주세요."** 만 나오고 영상이 나오지 않을 때, ConNet 이 알아차리고 다른 방법으로 보던 곳부터 한 번 다시 엽니다. 통한 방법은 켜 둔 동안 기억합니다
+- 그래도 나오지 않으면 **간단 재생기로 보기 · 이 영상만 광고 차단 없이 · 다시 시도** 가운데 고를 수 있습니다. 오류 말 없이 검은 채로 멈춰 있을 때도 같습니다
+- 지워졌거나 비공개이거나 나라에서 막힌 영상은 전처럼 유튜브의 안내를 그대로 보여 줍니다
+
+---
+- PC: when the YouTube player shows only **"Something went wrong. Please try again later."**, ConNet now notices and opens the video once more in another way, from where you were. The way that works is kept until you close ConNet
+- If it still does not play, you can choose **Watch in the simple player, This video without ad blocking, or Try again**. The same goes for a player that stays black without any message
+- Videos that were removed, are private or are blocked in your country still show YouTube's own message
+
 ## 0.11.0 (2026-12-28)
 - **접속** 설정이 생겼습니다. 모두 처음에는 꺼져 있고, 켜도 이 브라우저만 씁니다. PC 와 휴대폰의 네트워크 설정, 다른 프로그램, VPN 은 건드리지 않습니다
 - **암호화 DNS**: 사이트 이름을 찾는 물음을 암호화해 보냅니다. Cloudflare · Google · Quad9 · AdGuard · Control D 가운데 고르거나 서버를 직접 적을 수 있습니다. AdGuard 와 Control D 는 광고 서버의 이름도 막습니다. 서버가 대답하지 않으면 보통 DNS 로 바꾸지 않고 멈춰서 알려 줍니다

@@ -106,7 +106,7 @@ namespace ConNet
         {
             string site = Psl.Site(host); if (host.Length == 0 || !p.Sites.Shield(site) || p.Sites.Calm(site) || p.Sites.Ads(site) == "off" || !Opts.On("shield.scriptlets")) return null;
             var q = new Req(); if (q.Set("https://" + host + "/", "", RType.Document) && (((ListStore.Current?.PageFlags(q) ?? 0) | (ListStore.Mine?.PageFlags(q) ?? 0)) & 8) != 0) return null;
-            var l = new[] { Yt.Runs(p, host) ? ListStore.Current : null, ListStore.Mine }.Where(e => e != null).SelectMany(e => e.ForHost(host).Scriptlets).Distinct().ToList(); var c = Scriptlets.Code(l); return c == null ? null : "if(location.hostname===" + MiniJson.Write(host) + (Yt.Is(host) && Opts.On("yt.guest") ? "&&!/(^|; )(__Secure-3PAPISID|SAPISID)=/.test(document.cookie)" : "") + "){" + c + "}";
+            var l = new[] { Yt.Runs(p, host) ? ListStore.Current : null, ListStore.Mine }.Where(e => e != null).SelectMany(e => e.ForHost(host).Scriptlets).Distinct().ToList(); var c = Scriptlets.Code(l); return c == null ? null : "if(location.hostname===" + MiniJson.Write(host) + (Yt.Is(host) && Opts.On("yt.guest") ? "&&!/(^|; )(__Secure-3PAPISID|SAPISID)=/.test(document.cookie)" : "") + (Yt.Is(host) ? Yt.FreeIf : "") + "){" + c + "}";
         }
         async Task Early()
         {
