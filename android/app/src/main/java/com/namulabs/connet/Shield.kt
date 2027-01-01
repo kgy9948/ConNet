@@ -84,7 +84,7 @@ object Shield {
     }
 
     // ── 페이지 안 ──
-    val worlds by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.JS_INJECTION_IN_FRAME_AND_WORLD) }
+    private val canWorld by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.JS_INJECTION_IN_FRAME_AND_WORLD) }; val worlds get() = canWorld && !Opts.on("engine.plain")
     val start by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) }; val listen by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) }
     private val ANY = setOf("*"); private val MD = "m" + java.util.UUID.randomUUID().toString().replace("-", "").take(12); private val seed = java.util.UUID.randomUUID().toString()
 
@@ -114,7 +114,9 @@ object Shield {
     }
     /** 그 호스트로 가기 전에: 전용 숨기기 규칙과 스크립틀릿을 문서 시작에 걸어 둠 */
     @Suppress("RequiresFeature")
-    fun prime(v: PageView, url: String) {
+    fun prime(v: PageView, url: String) { runCatching { hang(v, url) }.onFailure { Log.w("prime ${it.javaClass.simpleName}: ${Ends.clean(it.message.orEmpty())}") } }      // 이상한 이름의 사이트 하나 때문에 앱이 닫히지 않게
+    @Suppress("RequiresFeature")
+    private fun hang(v: PageView, url: String) {
         if (!start || !Urls.isWeb(url)) return; val o = Urls.origin(url); val host = Urls.host(url); val e = Lists.current ?: return; val c = cfg(Psl.site(host)); val yt = Yt.lists(host, v.tab.profile); val sc = Yt.scripts(host, v.tab.profile); val key = "$yt|$sc|${e.key}|${c.calm}|${c.on}|${c.ads}|${c.hide}|${Lists.mine != null}|${if (Yt.isYt(host)) Yt.freeVer else 0}"
         val old = v.primed[o]; if (old != null && old.first == key) { v.primed.remove(o); v.primed[o] = old; return }; old?.second?.forEach { runCatching { it.remove() } }; val l = ArrayList<ScriptHandler>()
         if (c.on && c.ads != "off" && yt) {
@@ -128,7 +130,8 @@ object Shield {
     }
     /** 자주 가는 사이트의 것은 미리 걸어 둠: 나중에 새로 걸면 엔진이 남겨 둔 앞 페이지를 모두 버림. 남겨 둔 것이 아직 없을 때만 */
     fun ahead(v: PageView) {
-        if (v.ahead || !start || Lists.current == null || v.copyBackForwardList().size > 1) return; v.ahead = true; App.pool.execute { val l = (listOf("m.youtube.com", "www.google.com", "m.naver.com", "m.search.naver.com") + Hist.often(36)).distinct(); App.main.post { if (!v.dead && v.copyBackForwardList().size <= 1) for (h in l) prime(v, "https://$h/") else v.ahead = false } }
+        if (v.ahead || !start || Opts.on("engine.plain") || Lists.current == null || v.copyBackForwardList().size > 1) return; v.ahead = true; App.pool.execute { val l = (listOf("m.youtube.com", "www.google.com", "m.naver.com", "m.search.naver.com") + Hist.often(36)).distinct(); // 몇 개씩 나누어: 화면을 맡은 줄이 한꺼번에 오래 잡히지 않게
+            fun some(i: Int) { App.main.postDelayed({ if (!v.dead && v.copyBackForwardList().size <= 1) { for (h in l.drop(i).take(4)) prime(v, "https://$h/"); if (i + 4 < l.size) some(i + 4) } else if (i == 0) v.ahead = false }, 30) }; some(0) }
     }
     private fun both(host: String): HostCos { val h = Lists.current?.forHost(host) ?: HostCos(); Lists.mine?.forHost(host)?.let { m -> h.hide.addAll(m.hide); h.proc.addAll(m.proc); h.style.addAll(m.style); h.js.addAll(m.js); h.except.addAll(m.except) }; return h }
     private fun flags(host: String, url: String): Int { val q = Req(); return if (q.set(url, host, RType.DOC)) (Lists.current?.pageFlags(q) ?: 0) or (Lists.mine?.pageFlags(q) ?: 0) else 0 }

@@ -1,4 +1,29 @@
 # 바뀐 점
+## 0.12.1 (2027-01-02)
+휴대폰에서 **새 탭으로 열리는 링크를 누르면 앱이 통째로 닫히던 것**을 고쳤습니다. 검색 결과나 뉴스처럼 새 탭으로 열리는 링크가 많은 곳에서 자주 일어났습니다
+
+- 까닭: 링크의 주소를 안전한 주소(https)로 바꾸거나 추적용 꼬리를 뗄 때, 페이지 엔진이 "이 주소로 가도 되나요" 하고 묻는 도중에 새 주소를 열었습니다. 새 탭에서는 그 순간 엔진이 앱까지 끝냈습니다. 이제 대답한 뒤에 엽니다. 0.12.0 에서도 쇼핑 · 은행 같은 사이트를 새 탭으로 열 때 일어났습니다
+- 휴대폰: 앱이 갑자기 닫히면 그 까닭을 기억했다가 다음에 켤 때 한 번 알려 줍니다. 설정 > 앱 > 정보 · 문제 알리기 > 갑자기 닫힌 기록에서도 봅니다. 기록은 휴대폰 안에만 있고, 직접 보낼 때만 나갑니다. 방문한 주소와 사이트 이름은 들어가지 않습니다
+- 휴대폰: 여는 사이에 앱이 닫혀도 열려던 주소를 잃지 않습니다. 다음에 켤 때 그 페이지를 열지 묻습니다
+- 휴대폰: 페이지가 멈추면 보던 자리로 다시 열고 알려 줍니다. 같은 페이지가 3분 안에 또 멈추면 되풀이하지 않고 고르게 합니다
+- 휴대폰: **엔진 부담 줄이기** (설정 > 메모리와 속도). 그래도 앱이 자꾸 닫히는 휴대폰에서 켭니다. 뒤로 갈 때 바로 보이기 같은 새 기능을 쓰지 않아 뒤로 가기가 조금 느립니다
+- 휴대폰: 바빠서 앱이 잠시 멈춘 것을 페이지가 멈춘 것으로 보고 다른 탭까지 다시 읽던 것을 고쳤습니다
+- 휴대폰: '뒤로 갈 때 바로 보이기'를 꺼도 꺼지지 않던 것을 고쳤습니다
+- PC: 업데이트 파일의 검사 값(SHA-256)이 맞을 때만 설치합니다. 그 밖에는 바뀐 것이 없습니다
+
+---
+
+Fixed **the phone app closing completely when a link opened in a new tab**. It happened often where many links open in new tabs, such as search results and news
+
+- Cause: when ConNet changed a link to the secure address (https) or cut off a tracking tail, it opened the new address while the page engine was still asking whether it may go there. In a new tab the engine then ended the whole app. ConNet now answers first and opens afterwards. In 0.12.0 it still happened with shops and banks opened in a new tab
+- Phone: if the app closes suddenly, it remembers the reason and tells you once at the next start. It is also in Settings > App > About and feedback > Sudden closes. The record stays on the phone and leaves it only when you send it. Visited addresses and site names are not in it
+- Phone: if the app closes while a page is opening, that address is not lost. The next start asks whether to open it
+- Phone: when a page stops, it is opened again where you were, with a note. If the same page stops again within 3 minutes, ConNet lets you choose instead of repeating
+- Phone: **Lighter engine use** (Settings > Memory and speed), for phones where the app still keeps closing. Newer features such as Instant back stay off, so going back is a little slower
+- Phone: fixed a busy phone being taken for a stuck page, which reloaded the other tabs too
+- Phone: fixed Instant back staying on after it was turned off
+- PC: updates are installed only when the file's check value (SHA-256) matches. Nothing else changed
+
 ## 0.12.0 (2027-01-01)
 사이트가 안 열리거나 뒤로 가기를 여러 번 눌러야 하던 원인을 찾아 고쳤습니다. 이름난 사이트 145곳을 두 가지 길로 열어 보고, 다른 것을 섞지 않은 같은 엔진과 견주었습니다
 

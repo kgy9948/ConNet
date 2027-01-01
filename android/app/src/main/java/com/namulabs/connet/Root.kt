@@ -41,7 +41,7 @@ val BAR = 58.dp
 fun Root(a: MainActivity) {
     val l = LocalLook.current; val d = LocalDensity.current; val conf = LocalConfiguration.current; Browser.changed
     if (!Opts.on("firstrun.done")) { Wizard(a); return }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(4000); Updater.quiet() }; UpdateDialog()
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(1200); while (Ui.asks.isNotEmpty() || NowBoot.showing) kotlinx.coroutines.delay(500); Ends.tell(a) { report(a) }; kotlinx.coroutines.delay(2800); Updater.quiet() }; UpdateDialog()
     val c = Browser.cur; val connet = Opts.str("style") == "connet"; val ltr = LocalLayoutDirection.current
     val sys = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues(); val top = sys.calculateTopPadding(); val nav = sys.calculateBottomPadding(); val left = sys.calculateLeftPadding(ltr); val right = sys.calculateRightPadding(ltr)
     val ime = with(d) { WindowInsets.ime.getBottom(d).toDp() }; val typing = ime > 80.dp && !Ui.inputOpen && Ui.page == null && Ui.sheet == null && Ui.asks.isEmpty(); val full = Ui.full

@@ -18,12 +18,12 @@ class App : Application() {
         super.onCreate(); ctx = this
         // WebView 는 화면 갈래마다 다른 프로세스를 띄우지 않으므로 여기는 주 프로세스뿐
         val old = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w("crash ${t.name}: " + android.util.Log.getStackTraceString(e)); Log.flush(); old?.uncaughtException(t, e) }
+        Thread.setDefaultUncaughtExceptionHandler { t, e -> Ends.crash(t.name, e); Log.w("crash ${t.name}: " + android.util.Log.getStackTraceString(e)); Log.flush(); old?.uncaughtException(t, e) }
         Psl.source = { assets.open("js/psl.txt").bufferedReader().readLines().asSequence() }
         com.namulabs.connet.filter.Calm.source = { asset("js/calm.txt") }; com.namulabs.connet.filter.Calm.file = File(filesDir, "lists/calm.txt")
         Scriptlets.lib = { asset("js/scriptlets.js") }
         Opts.load(); NowThemes.init(this, Look.simple(false, 0x1F5BD8), Look.simple(true, 0x6993EA)) { ko }
-        Updater.init(this)
+        Ends.open(); Updater.init(this)
         bg.execute { Hist.open(); Follows.load(); Lists.start() }
     }
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); Browser.trim(level) }

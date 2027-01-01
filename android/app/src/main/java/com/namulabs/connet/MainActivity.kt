@@ -40,12 +40,12 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(i: Intent) { FreeDroidWarn.newIntent(this, i); super.onNewIntent(i); setIntent(i); if (mark(i) == took.lastOrNull() && android.os.SystemClock.uptimeMillis() - tookAt < 1000) return; take(i); note(i); tookAt = android.os.SystemClock.uptimeMillis() }
     /** 업데이트 뒤처럼 저장된 화면과 함께 다시 만들어지면서 새 링크를 받은 때: 이미 연 것인지는 저장해 둔 표시로 앎 (최근 앱에서 되돌아온 것은 새 링크가 아님) */
-    private val took = ArrayList<String>(); private var tookAt = 0L; private fun note(i: Intent?) { val m = mark(i); took.remove(m); took.add(m); while (took.size > 30) took.removeAt(0) } private fun mark(i: Intent?) = i?.let { it.action + "|" + it.dataString + "|" + (it.extras?.getCharSequence(Intent.EXTRA_TEXT)?.toString()?.take(200) ?: "") }.orEmpty()
+    private val took = ArrayList<String>(); private var tookAt = 0L; private fun note(i: Intent?) { val m = mark(i); took.remove(m); took.add(m); while (took.size > 30) took.removeAt(0) } private fun mark(i: Intent?) = i?.let { it.action + "|" + it.dataString?.let { x -> if (x.length > 300) x.take(200) + x.hashCode() else x } + "|" + (it.extras?.getCharSequence(Intent.EXTRA_TEXT)?.toString()?.take(200) ?: "") }.orEmpty()
     private fun fresh(b: Bundle, i: Intent?): Boolean = i != null && i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 && i.action != Intent.ACTION_MAIN && b.containsKey("cn.took") && mark(i) !in took
     override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putStringArrayList("cn.took", took) }
-    override fun onStart() { super.onStart(); shown = true; Browser.resume() }
-    override fun onStop() { shown = false; Browser.pause(); super.onStop() }
-    override fun onDestroy() { Browser.detach(this); runCatching { unregisterReceiver(pipDo) }; Floats.host = null; pipWas = ""; Ui.stage = null; Ui.fullHost = null; super.onDestroy() }
+    override fun onStart() { super.onStart(); shown = true; Ends.step("front"); Browser.resume() }
+    override fun onStop() { shown = false; Ends.step("back"); Browser.pause(); super.onStop() }
+    override fun onDestroy() { Ends.step("destroy"); Browser.detach(this); runCatching { unregisterReceiver(pipDo) }; Floats.host = null; pipWas = ""; Ui.stage = null; Ui.fullHost = null; super.onDestroy() }
     override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); Ui.dp = resources.displayMetrics.density; for (t in Browser.tabs) t.web?.apply(t.host) }
     /** 주소 칸에서 누른 Enter 는 뗄 때까지 주소 칸의 것: 칸이 닫힌 뒤의 되풀이와 뗌을 다른 단추나 페이지에 넘기지 않음 */
     private var boxKey = 0

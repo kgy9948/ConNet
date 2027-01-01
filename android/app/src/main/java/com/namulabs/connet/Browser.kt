@@ -107,9 +107,13 @@ object Browser {
     private fun tick() { App.main.postDelayed({ if (act != null) { tempCheck(); governor(); Watch.tick(); Mem.sample { mb -> val lim = Opts.int("ram.mb"); if (lim > 0 && mb > lim) tabs.filter(::free).minByOrNull { it.used }?.let { it.unload(); Mem.note = T("한도 ${lim} MB 를 넘어 쉬는 탭 하나를 내렸습니다", "Over $lim MB: unloaded one tab") } }; Stat.save() }; tick() }, 20000) }
     fun trim(level: Int) { if (act == null) return; @Suppress("DEPRECATION") val bad = level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND; if (bad) { Pics.trim(); val l = tabs.filter(::free).sortedBy { it.used }; l.take(if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) (l.size + 1) / 2 else l.size).forEach { it.unload() } } }
     fun freeNow(): Int { val l = tabs.filter(::free); l.forEach { it.unload() }; Pics.trim(); return l.size }
-    private var goneAt = 0L
-    /** 페이지를 그리는 프로세스가 죽음: 보던 탭만 다시 엶. 짧은 사이에 또 죽으면 멈추고 알림 */
-    fun gone(t: Tab, crash: Boolean) { Media.gone(t); Floats.gone(t); if (t !== cur && t !== split) return; val now = System.currentTimeMillis(); if (now - goneAt < 15000) t.error = PageError("crash", t.url, if (crash) "" else "memory", go = { t.error = null; t.wake() }) else App.main.post { t.wake() }; goneAt = now }
+    /** 페이지를 그리는 프로세스가 죽음 (탭마다 불림): 보던 탭만 보던 자리로 다시 엶. 같은 페이지가 또 죽으면 멈추고 고르게 함 */
+    fun gone(t: Tab, crash: Boolean) {
+        Media.gone(t); Floats.gone(t); t.progress = 100; if (Ui.full?.tab === t) { Ui.fullHost?.removeAllViews(); Ui.full = null }; if (Ui.pick?.v?.tab === t) Ui.pick = null; Ui.asks.filterIsInstance<Ask.Js>().filter { it.tab === t }.forEach { Ui.asks.remove(it) }; if (Ui.find?.tab === t) Ui.find = null
+        if (t !== cur && t !== split) return; if (act?.shown != true) return      // 뒤에 있는 동안 기기가 거둔 것: 돌아올 때 읽음
+        if (t.died() > 1) { t.error = PageError("crash", t.url, if (crash) "" else "memory", go = { t.error = null; t.wake() }); return }
+        App.main.post { if (t.web == null && t in tabs && (t === cur || t === split)) t.wake() }; Ui.toast(if (crash) T("페이지가 멈춰 다시 열었습니다", "The page stopped, so it was opened again") else T("기기가 메모리를 거두어 페이지를 다시 열었습니다", "The device took back memory, so the page was opened again"))
+    }
     fun pause() { val on = Media.leave(); for (t in tabs) if (t !== on) t.web?.onPause(); save(true); runCatching { android.webkit.CookieManager.getInstance().flush() } }
     fun resume() { tempCheck(); Media.back(); cur?.let { it.web?.onResume(); it.resting = false; if (it.web == null) it.wake() }; split?.web?.onResume(); Floats.tab?.web?.onResume() }
 

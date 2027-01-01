@@ -79,7 +79,7 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     fun load(raw: String, typed: Boolean = false, how: String = "typed") {
         halted = false; var u = Shield.clean(raw); this.typed = typed; this.how = how; error = null; reader = false; upgraded = null
         if (Urls.isWeb(u)) { val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (u.startsWith("http://", true) && c.https != "off" && !Urls.isLocal(h) && !plain(u, c.https)) { u = "https://" + u.substring(7); upgraded = u } }
-        val v = web ?: Browser.makeWeb(this); aim = if (url.isNotEmpty() && u != url && Urls.isWeb(u)) u else ""; if (url.isEmpty()) url = u; progress = 5; Arrive.go(this, v, u); v.go(u); if (upgraded == u) v.upgradeWatch(u)      // 먼저 적어 두고 보냄: 엔진의 다른 줄이 요청을 바로 내보냄
+        val v = web ?: Browser.makeWeb(this); Ends.going(this, u); aim = if (url.isNotEmpty() && u != url && Urls.isWeb(u)) u else ""; if (url.isEmpty()) url = u; progress = 5; Arrive.go(this, v, u); v.go(u); if (upgraded == u) v.upgradeWatch(u)      // 먼저 적어 두고 보냄: 엔진의 다른 줄이 요청을 바로 내보냄
     }
     fun back(): Boolean { web?.leave(); Arrive.drop(this, "back"); error?.let { if (it.back != null) { it.back.invoke(); return true }; error = null; val w = web; if (w?.url == null) { url = ""; return true }; if (w.url == it.url && w.canBack()) { stepping = true; w.step(-1) } else { url = w.url!!; title = w.title.orEmpty() }; return true }; val v = web ?: return false; if (!v.canBack()) return false; Ui.probe?.invoke("go"); Ui.stage?.hop(this, -1); stepping = true; v.step(-1); return true }
     fun forward() { Arrive.drop(this, "forward"); web?.takeIf { it.canGoForward() }?.let { Ui.stage?.hop(this, 1); stepping = true; it.step(1) } }
@@ -90,15 +90,22 @@ class Tab(val id: String = java.util.UUID.randomUUID().toString().replace("-", "
     var halted = false
     fun stop() { web?.leave(); halted = true; Arrive.drop(this, "stop"); web?.stopLoading(); progress = 100 }
     fun saveState() { val v = web ?: return; val b = Bundle(); runCatching { v.saveState(b) }; for (k in b.keySet()) { val x = b.getByteArray(k) ?: continue; if (x.size < 2_000_000) state = k.toByteArray().let { n -> byteArrayOf(n.size.toByte()) + n + x } }; savedY = v.scrollY }
+    /** 다시 살린 페이지에서 갈 자리 · 페이지가 죽은 때들 (같은 주소) */ private var backY = 0; private val deaths = ArrayList<Pair<String, Long>>()
+    /** 이 페이지가 3분 안에 몇 번째 죽었나 */ fun died(): Int { val n = android.os.SystemClock.elapsedRealtime(); deaths.removeAll { n - it.second > 180_000 || it.first != url }; deaths.add(url to n); return deaths.size }
+    fun calmDown() = deaths.clear()
+    /** 다 읽음: 엔진이 읽던 자리로 돌려놓지 못했으면 우리가 */
+    fun settle(v: PageView) { val y = backY; backY = 0; if (y < 40 || v !== web) return; App.main.postDelayed({ if (!v.dead && v === web && !v.turns.touched && v.scrollY < y / 2) @Suppress("DEPRECATION") v.js("scrollTo(0,${(y / v.scale).toInt()})") }, 250) }
     /** 다시 살리기: 저장해 둔 앞뒤 기록까지 */
     fun wake() {
-        if (web != null || (url.isEmpty() && state == null)) return; if (Roads.pending) { Roads.run { if (this in Browser.tabs && (Browser.cur === this || Browser.split === this)) wake() }; return }; val v = Browser.makeWeb(this); val s = state; stepping = true
+        if (web != null || (url.isEmpty() && state == null)) return; if (Roads.pending) { Roads.run { if (this in Browser.tabs && (Browser.cur === this || Browser.split === this)) wake() }; return }; val v = Browser.makeWeb(this); val s = state; stepping = true; backY = savedY
         if (s != null && s.size > 2) { val n = s[0].toInt(); val b = Bundle(); b.putByteArray(String(s, 1, n), s.copyOfRange(1 + n, s.size)); if (runCatching { v.restoreState(b) }.getOrNull() != null) { Shield.prime(v, url); return } }
         if (url.isNotEmpty()) v.go(url)
     }
     /** 메모리에서 내리기: 주소 · 앞뒤 기록 · 그림은 남음 */
     fun unload() { val v = web ?: return; saveState(); web = null; sound = false; resting = false; v.end(); if (state != null && mode == Mode.NORMAL) { val s = state!!; App.bg.execute { App.write(App.file("state/$id"), s) } } }
     fun rest(on: Boolean) { val v = web ?: return; if (resting == on) return; resting = on; if (on) v.onPause() else v.onResume() }
+    /** 자꾸 죽는 페이지를 두고 그 앞 페이지로 */
+    fun wakeBack() { error = null; wake(); web?.let { if (it.canGoBack()) { backY = 0; stepping = true; it.step(-1) } } }
     fun readState() { if (state == null) state = runCatching { File(App.dir, "state/$id").readBytes() }.getOrNull() }
 
     // 그림: 지금 모습 하나 + 지나온 페이지 몇 장

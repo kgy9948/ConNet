@@ -6,7 +6,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.namulabs.connet.filter.Urls
 
-class Trip(val url: String, val view: PageView) { /** 넘겨진 곳까지 */ @Volatile var last = url; /** 되살린 옛 페이지처럼, 이 이동이 아닌 줄 아는 주소 */ var other = ""; var back = 0; val at = SystemClock.uptimeMillis(); /** 엔진이 받으러 나섬 */ @Volatile var sent = false; /** 떠나는 페이지가 대답 없음 */ var late = false; var step = 0; /** 갓 만든 화면: 엔진이 켜지는 중이라 더 기다림 */ val new = view.url.isNullOrEmpty() }
+class Trip(val url: String, val view: PageView) { /** 넘겨진 곳까지 */ @Volatile var last = url; /** 되살린 옛 페이지처럼, 이 이동이 아닌 줄 아는 주소 */ var other = ""; var back = 0; val at = SystemClock.uptimeMillis(); /** 엔진이 받으러 나섬 */ @Volatile var sent = false; /** 떠나는 페이지가 대답 없음 */ var late = false; /** 그동안 우리 화면 줄이 멈춰 있던 시간: 페이지 탓으로 세지 않음 */ var lost = 0L; var step = 0; /** 갓 만든 화면: 엔진이 켜지는 중이라 더 기다림 */ val new = view.url.isNullOrEmpty() }
 
 object Arrive {
     var last = ""      // 시험용
@@ -21,14 +21,14 @@ object Arrive {
     fun late(t: Tab, u: String): Boolean { val p = t.trip ?: return false; val x = !mine(p, u); if (x) Log.w("late news of an older page ignored (${age(p)} ms)"); return x }
     /** 사용자가 스스로 그만둠 */
     fun drop(t: Tab, why: String) { val p = t.trip ?: return; t.trip = null; Log.w("typed address given up: $why after ${age(p)} ms") }
-    fun age(p: Trip) = SystemClock.uptimeMillis() - p.at
+    fun age(p: Trip) = SystemClock.uptimeMillis() - p.at - p.lost
     /** 가기로 함. 도착할 때까지 지켜봄 */
     fun go(t: Tab, v: PageView, u: String, step: Int = 0) {
         t.trip = null; if (!Urls.isWeb(u) || v.preview || v.quiet != null) return; val p = Trip(u, v); p.step = step; t.trip = p
         Ui.asks.filterIsInstance<Ask.Js>().filter { it.tab === t }.forEach { Ui.asks.remove(it); it.done(false, "") }      // 떠나는 페이지가 띄운 알림
         if (!v.url.isNullOrEmpty() && step == 0) { p.late = true; v.evaluateJavascript("1") { p.late = false } }; look(t, p)
     }
-    private fun look(t: Tab, p: Trip) { App.main.postDelayed({ if (t.trip === p) runCatching { check(t, p) }.onFailure { Log.w("arrive $it") } }, 700) }
+    private fun look(t: Tab, p: Trip) { val s = SystemClock.uptimeMillis(); App.main.postDelayed({ val over = SystemClock.uptimeMillis() - s - 700; if (over > 300) p.lost += over; if (t.trip === p) runCatching { check(t, p) }.onFailure { Log.w("arrive $it") } }, 700) }
     private fun check(t: Tab, p: Trip) {
         val v = p.view; if (t.error != null || t.web !== v || v.dead || age(p) > 60_000) { t.trip = null; return }
         if (Ui.asks.any { it.tab === t && it is Ask.Yes }) { look(t, p); return }      // 쓰던 글을 두고 떠날지 묻는 중

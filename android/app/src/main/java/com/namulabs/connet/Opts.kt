@@ -24,7 +24,7 @@ object Opts {
         t("search.engine", "google"); t("search.engines"); b("search.suggest", false); b("suggest.history", true); b("suggest.marks", true); b("learn.words", true); b("learn.sites", true)
         // 차단
         b("shield.on", true); p("shield.ads", "std", "off std strict"); b("shield.cosmetic", true); b("shield.scriptlets", true); p("cookies", "third", "all third"); p("fp", "off", "off std strict"); p("https", "try", "off try only"); b("clean.url", true); b("gpc", false); p("net.dns", "off", "off cloudflare google quad9 adguard controld cloudflare-family own"); t("net.dnsown"); b("net.way", false); b("popup.block", true); p("autoplay", "sound", "allow sound"); b("safebrowsing", true)
-        t("lists.on"); t("lists.custom"); b("lists.auto", true); t("filters.mine"); b("cookiebanner", false); b("js.on", true)
+        t("lists.on"); t("lists.custom"); b("lists.auto", true); b("engine.plain", false); t("filters.mine"); b("cookiebanner", false); b("js.on", true)
         // 유튜브 광고 (열쇠와 기본값은 PC 판과 같음)
         b("yt.on", true); p("yt.level", "std", "weak std strong"); for (k in listOf("video", "overlay", "feed", "premium", "still", "notice")) b("yt.$k", true); b("yt.shelf", false); b("yt.sb", false); t("yt.sbcats", "sponsor selfpromo interaction"); t("yt.allow", "{}"); b("yt.guest", false); b("yt.force", true); n("yt.wait", 8.0, 3.0, 60.0); n("yt.mode", 0.0, 0.0, 9.0); t("yt.front")
         // 소리: 앱을 나가도 이어서
