@@ -1,6 +1,7 @@
 // 유튜브 광고 차단의 휴대폰 화면(m.youtube.com) 몫: PC 판 yt.js 가 다루지 않는 ytm-* 조각. CFG 는 앱이 넣음
 (() => {
   'use strict'; if (!/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(location.hostname)) return; const CFG = /*CFG*/{}, M = CFG.m || {}, B = CFG.b || {}; if (CFG.guest && /(^|; )(__Secure-3PAPISID|SAPISID)=/.test(document.cookie)) return;
+  if ((CFG.free || []).includes((/[?&]v=([\w-]{11})/.exec(location.search) || [])[1])) return;
   const D = document, CSS = {
     feed: 'ad-slot-renderer,ytm-ad-slot-renderer,ytm-rich-item-renderer:has(ad-slot-renderer),ytm-item-section-renderer:has(>lazy-list>ad-slot-renderer:only-child),ytm-promoted-sparkles-text-search-renderer,ytm-promoted-video-renderer,ytm-compact-promoted-video-renderer,ytm-in-feed-ad-layout-renderer,ytm-search-pyv-renderer,ytm-statement-banner-renderer,ytm-display-ad-renderer,ytm-brand-video-singleton-renderer',
     overlay: 'ytm-companion-slot,ytm-companion-slot-renderer,ytm-action-companion-ad-renderer,.ytp-ad-action-interstitial',

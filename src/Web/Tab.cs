@@ -13,7 +13,8 @@ using NowKit;
 namespace ConNet
 {
     public enum TabState { Empty, Live, Asleep, Off }
-    public sealed class Hop { public string Url, Title; }
+    public sealed class Hop { public string Url, Title; /// <summary>엔진의 번호 · 스스로 넘어간 자리 (뒤로 갈 때 건너뜀)</summary>
+        public double Id; public bool Skip; }
     public sealed class Group { public string Id = Guid.NewGuid().ToString("N").Substring(0, 8), Name = ""; public Color Color; public bool Folded; }
     /// <summary>페이지 위에 덮는 안내 (막은 페이지 · HTTPS 없음 · 페이지 멈춤)</summary>
     public sealed class Notice { public string Kind, Icon, Title, Text; public bool Danger, Stay; public (string text, Action act, bool primary)[] Buttons; }   // Stay: 보던 페이지는 그대로 있고 새 이동만 막음
@@ -63,7 +64,7 @@ namespace ConNet
         public bool CanBack => EngBack || Past.Count > 0; public bool CanNext => EngNext || Next.Count > 0;
         // 엔진이 막 죽은 뒤에는 물어보기만 해도 예외가 나므로 '없음' 으로 침
         bool EngBack { get { try { return C != null && W.CanGoBack; } catch { return false; } } } bool EngNext { get { try { return C != null && W.CanGoForward; } catch { return false; } } }
-        public void Back() { Aim = ""; _goNo++; GiveUp("뒤로"); if (Notice?.Stay == true && Uncover()) return; Notice = null; if (EngBack) { W.GoBack(); return; } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
+        public void Back() { Aim = ""; _goNo++; GiveUp("뒤로"); if (Under && Uncover()) return; Notice = null; if (EngBack) { int n = StepsBack(); if (n == 1) { W.GoBack(); return; } if (n > 1) { _ = Jump(-n, _live[_at - n]); return; } } if (Past.Count == 0) return; if (Unshelve(Past[Past.Count - 1], true)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Past[Past.Count - 1]; Past.RemoveAt(Past.Count - 1); Next.Insert(0, new Hop { Url = Url, Title = Title }); Jump(h); }
         public void Forward() { Aim = ""; _goNo++; GiveUp("앞으로"); Notice = null; if (EngNext) { W.GoForward(); return; } if (Next.Count == 0) return; if (Unshelve(Next[0], false)) return; var p0 = Past.ToList(); var n0 = Next.ToList(); Bank(); Shelve(p0, n0); var h = Next[0]; Next.RemoveAt(0); Past.Add(new Hop { Url = Url, Title = Title }); Jump(h); }
         /// <summary>기록에서 여러 칸 한 번에 (메뉴에서 고른 곳)</summary>
         public async Task Jump(int delta, Hop h) { int k = _at + delta; if (C != null && k >= 0 && k < _live.Count) { var r = await Cdp("Page.getNavigationHistory"); var e = r?.Objs("entries").ToList(); int cur = (int)(r?.N("currentIndex") ?? -1) + delta; if (e != null && cur >= 0 && cur < e.Count) { await Cdp("Page.navigateToHistoryEntry", MiniJson.O("entryId", e[cur].N("id"))); return; } } Go(h.Url); }
@@ -86,14 +87,14 @@ namespace ConNet
         }
         internal void DropShelf() { var s = _shelf; if (s == null) return; _shelf = null; _shelfT?.Stop(); try { s.Pane.Detach(); Downloads.Close(s.C); } catch { } try { s.Pane.Dispose(); } catch { } }
         /// <summary>엔진 안의 이전/다음 목록을 우리 목록으로 옮김 (엔진을 버리기 전)</summary>
-        void Bank() { if (C == null || _live.Count == 0) return; for (int i = 0; i < _at && i < _live.Count; i++) Past.Add(_live[i]); for (int i = _live.Count - 1; i > _at; i--) Next.Insert(0, _live[i]); _live = new List<Hop>(); _at = 0; if (Past.Count > 60) Past.RemoveRange(0, Past.Count - 60); }
+        void Bank() { if (C == null || _live.Count == 0) return; for (int i = 0; i < _at && i < _live.Count; i++) if (!_live[i].Skip) Past.Add(_live[i]); for (int i = _live.Count - 1; i > _at; i--) Next.Insert(0, _live[i]); _live = new List<Hop>(); _at = 0; if (Past.Count > 60) Past.RemoveRange(0, Past.Count - 60); }
         public List<Hop> AllPast() { var l = new List<Hop>(Past); for (int i = 0; i < _at && i < _live.Count; i++) l.Add(_live[i]); return l; }
         public List<Hop> AllNext() { var l = new List<Hop>(); for (int i = _at + 1; i < _live.Count; i++) l.Add(_live[i]); l.AddRange(Next); return l; }
         async void PullHistory()
         {
-            var r = await Cdp("Page.getNavigationHistory"); if (r == null || C == null) return; int at = (int)r.N("currentIndex"); var l = r.Objs("entries").Select(e => new Hop { Url = Pages.Outer(e.S("url")), Title = e.S("title") }).ToList();
+            var r = await Cdp("Page.getNavigationHistory"); if (r == null || C == null) return; int at = (int)r.N("currentIndex"); var l = r.Objs("entries").Select(e => new Hop { Url = Pages.Outer(e.S("url")), Title = e.S("title"), Id = e.N("id") }).ToList();
             // 처음의 about:blank 는 뺌
-            while (l.Count > 0 && l[0].Url == "about:blank" && at > 0) { l.RemoveAt(0); at--; } int was = _at, n0 = _live.Count; _live = l; _at = at; Touch("hist"); if (n0 > 0 && !Inside) SoftMove(was, n0, at, l.Count);
+            while (l.Count > 0 && l[0].Url == "about:blank" && at > 0) { l.RemoveAt(0); at--; } int was = _at, n0 = _live.Count; if (!Inside && at < l.Count) MarkHops(l, at); _live = l; _at = at; Touch("hist"); if (n0 > 0 && !Inside) SoftMove(was, n0, at, l.Count);
         }
 
         // ── 엔진 만들기 · 재우기 · 버리기 ──
@@ -118,7 +119,7 @@ namespace ConNet
         }
         /// <summary>엔진만 닫음. 주소 · 제목 · 기록은 남음</summary>
         void Drop() { Float?.Lost(); _kids.Clear(); _kidsOn = false; _vf = null; DropAsk(); var c = C; C = null; if (_setting) { _setting = false; _making = null; }   // 준비하던 엔진을 닫으면 그 답은 오지 않으므로 새로 만들게
-             _content = 0; _gen++; _primed.Clear(); _early.Clear(); _earlyRev = -1; _auto = _wall = _net = _dark = false; _late = null; if (Audible) App.Post(Sound.Duck); Audible = false; Loading = false; Aim = ""; Dirty = false; Full = false; if (c != null) { try { Pane?.Detach(); Downloads.Close(c); } catch { } } State = IsStart ? TabState.Empty : TabState.Off; }
+             _content = 0; _gen++; _primed.Clear(); _early.Clear(); _earlyRev = -1; _auto = _wall = _net = _dark = false; _late = null; if (Audible) App.Post(Sound.Duck); Audible = false; Loading = false; Aim = ""; Dirty = false; Full = false; if (c != null) { try { Pane?.Detach(); Downloads.Close(c); } catch { } } _hops.Clear(); _leftBy = ""; State = IsStart ? TabState.Empty : TabState.Off; }
         /// <summary>메모리에서 내림 (탭은 남음). 다시 보면 읽어 옴</summary>
         public void Discard() { DropShelf(); if (C == null) return; Bank(); Drop(); Touch("state"); }
         public bool CanRest => C != null && Gone == null && !Floating && !Downloads.Busy(C) && !Loading && !Full && !(Audible && !Muted) && !Dirty && Profile.Sites.Get(Site, "sleep") != "never" && !Opts.Words("sleep.never").Any(h => Site == h);

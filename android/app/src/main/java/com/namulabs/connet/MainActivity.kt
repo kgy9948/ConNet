@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
     // ── 뒤로 (예측 뒤로 손짓이면 페이지가 손을 따라 움직임) ──
     private var sliding = false
     val back = object : OnBackPressedCallback(true) {
-        private fun page() = !Ui.covered && Browser.cur?.let { it.error == null && (it.web?.canGoBack() == true || Browser.tab(it.parent) != null) } == true && Browser.split == null
+        private fun page() = !Ui.covered && Browser.cur?.let { it.error == null && (it.web?.canBack() == true || Browser.tab(it.parent) != null) } == true && Browser.split == null
         override fun handleOnBackStarted(e: BackEventCompat) { sliding = page() && Opts.str("hand.edgeL") == "back"; if (sliding) Ui.stage?.backStart() }
         override fun handleOnBackProgressed(e: BackEventCompat) { if (sliding) Ui.stage?.backMove(e.progress) }
         override fun handleOnBackCancelled() { if (sliding) Ui.stage?.backEnd(false); sliding = false }

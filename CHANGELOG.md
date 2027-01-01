@@ -1,4 +1,44 @@
 # 바뀐 점
+## 0.12.0 (2027-01-01)
+사이트가 안 열리거나 뒤로 가기를 여러 번 눌러야 하던 원인을 찾아 고쳤습니다. 이름난 사이트 145곳을 두 가지 길로 열어 보고, 다른 것을 섞지 않은 같은 엔진과 견주었습니다
+
+- **뒤로 가기를 눌러도 그 자리로 되돌아오던 것**: 주소에서 추적용 꼬리를 떼거나 http 를 https 로 바꿀 때 이동을 끊고 새로 가면서 기록이 한 칸 더 생겼고, 뒤로 가면 그 칸이 다시 앞으로 보냈습니다. 이제 같은 이동 안에서 주소만 바꿉니다
+- **끝없이 여는 중이던 것**: https 로 가면 사이트가 http 로 되돌려 보내는 곳에서 서로 되풀이하며 열리지 않았습니다. 이제 사이트가 정한 대로 엽니다. "https 만" 으로 정했으면 먼저 묻습니다
+- **인증서 경고로 막히던 것**: www 를 빼고 친 주소의 인증서만 낡은 사이트가 있습니다. ConNet 이 https 로 바꿔 본 것이면 원래 주소로 엽니다. 직접 https 로 연 주소의 경고는 전과 같습니다
+- 사용자가 손대기 전에 스스로 다른 곳으로 넘어간 페이지는 뒤로 갈 때 건너뜁니다. 탭을 쉬게 했다가 다시 열어도 같습니다
+- 링크의 꼬리를 떼도 어디서 왔는지(Referer)와 연 페이지와의 연결이 그대로입니다. 그래서 로그인 · 결제 창이 결과를 돌려줄 수 있습니다
+- 넘겨받은 곳이 열리지 않을 때 빈 화면만 나오던 것을 고쳐 까닭을 보여 줍니다
+- PC: 접속을 거부한 사이트를 한 번 다시 열어 보는 기능이, 주소를 친 때에는 거의 돌지 않던 것을 고쳤습니다
+- PC: 대답이 늦은 https 사이트를 4초 만에 http 로 바꾸지 않고, 서버가 정말 대답하지 않을 때만 바꿉니다. 휴대폰은 대답하지 않는 곳에서 오래 기다리던 것을 4초로 줄였습니다
+- 휴대폰: **쿠팡 · 무신사 · 은행 · 항공사처럼 까다로운 사이트로 가는 링크를 눌러도 열리지 않던 것**을 고쳤습니다. 그 사이트에 맞게 브라우저 이름표를 바꾸는 순간 엔진이 보던 페이지를 다시 읽으면서, 막 떠나려던 이동이 사라졌습니다
+- 휴대폰: 누르지 않았는데 사이트가 다른 앱을 열려고 묻는 창은 사이트마다 한 번만 나옵니다
+- 휴대폰: 주소를 쳐서 연 페이지가 곧바로 다른 곳으로 넘겨줄 때, 가끔 그 이동을 막아 중간 페이지에 멈춰 있던 것을 고쳤습니다
+- 막은 페이지의 안내에서 뒤로 가면 보던 페이지가 바로 나옵니다
+- 휴대폰: 유튜브 안의 구글 로그인 쿠키를 막던 것을 PC 와 같이 고쳤습니다. **광고 차단기 v2** 를 고를 수 있고, 잘 나오는 영상을 막혔다고 보고 다시 열던 것도 고쳤습니다
+
+- 견준 결과(PC, 로그인하지 않은 첫 화면, 290번): 뒤로 가기를 두 번 이상 눌러야 하거나 아예 돌아가지 못한 것이 0.11.3 은 6번, 이번 판은 0번입니다. 0.11.3 은 chosun.com · jejuair.net 을 열지 못했고 이제 열립니다. 남은 16번은 사이트가 대답하지 않거나 사람인지 확인하는 곳으로, 같은 엔진만으로 열어도 14번은 똑같이 열리지 않았고 2번은 몇 초 뒤 확인이 끝나면 열립니다
+- 견준 결과(휴대폰 흉내 기기, 사이트 24곳을 48번): 뒤로 가기가 한 번에 되지 않은 것이 0.11.0 은 15번(그 가운데 8번은 돌아가지 못함), 이번 판은 3번이고 모두 사이트가 띄운 물음(앱 열기 · 위치)을 먼저 닫는 것이었습니다. 열리지 않은 것은 9번에서 4번으로 줄었고, 남은 둘은 이름을 찾지 못한 것입니다. nhis.or.kr 은 www 를 붙여야 하는 주소이고, kbstar.com 은 암호화 DNS 를 켜면 열려 시험에 쓴 망의 문제였습니다
+
+---
+Found and fixed why some sites did not open, or needed Back several times. 145 well-known sites were opened in two ways each and compared with the same engine with nothing added
+
+- **Back returned you to the same place**: when ConNet removed tracking parts from an address or changed http to https, it stopped the navigation and started a new one. That left an extra step in the history, and going back to it sent you forward again. The address is now changed within the same navigation
+- **Loading that never ended**: on sites that send https back to http, ConNet and the site kept undoing each other. The site's choice is now followed. With "https only" you are asked first
+- **Stopped by a certificate warning**: some sites let the certificate of the address without www expire. If it was ConNet that tried https, the original address is opened. Warnings for https addresses you open yourself are unchanged
+- Pages that moved on by themselves before you touched them are skipped when you go back, also after a tab was asleep
+- Removing tracking parts from a link keeps the referrer and the tie to the page that opened it, so sign-in and payment windows can return their result
+- When a site forwards you to an address that does not open, the reason is shown instead of an empty page
+- PC: opening a site once more after it refused access hardly ever worked for typed addresses. Fixed
+- PC: a slow https site is no longer changed to http after 4 seconds, only a server that really does not answer. On the phone the long wait for such servers is cut to 4 seconds
+- Phone: **links to sites that check visitors strictly, such as Coupang, Musinsa, banks and airlines, did not open.** Changing the browser name for such a site made the engine reload the page you were on, and the navigation that had just begun was lost. Fixed
+- Phone: when a site tries to open another app without a tap from you, you are asked once per site
+- Phone: when a page opened by typing its address forwarded you at once, ConNet sometimes stopped that step and left you on the page in between. Fixed
+- Going back from the notice of a blocked page shows the page you were on at once
+- Phone: Google sign-in cookies inside YouTube are no longer blocked, as on the PC. You can choose **Ad blocker v2**, and videos that play well are no longer reopened as blocked
+
+- Result of the comparison (PC, signed out, front pages, 290 openings): Back had to be pressed more than once, or never got back, 6 times with 0.11.3 and 0 times with this version. 0.11.3 could not open chosun.com and jejuair.net; both open now. Of the 16 openings that still fail, 14 fail in the plain engine as well, because the site does not answer or turns automated visits away. The other 2 are a check for robots that lets you in after a few seconds
+- Result on the phone (emulator, 24 sites, 48 openings): one press of Back was not enough 15 times with 0.11.0, and 8 of those never got back. With this version it is 3 times, each because the site had opened a question (open the app, use your location) that Back closes first. Openings that failed went from 9 to 4. The remaining two sites fail because their name is not found: nhis.or.kr needs www, and kbstar.com opens with encrypted DNS, so the network used for the test was the reason
+
 ## 0.11.3 (2026-12-28)
 - PC: 유튜브 영상이 잘 나오는데도 **막혔다고 보고 다시 열던 것**을 고쳤습니다. 이제 영상이 실제로 나아가고 있으면 다시 열지 않습니다
 - 광고 차단 안내가 잠깐 떴다가 치워진 때, 짧은 광고가 이어질 때, 지난 오류 화면이 남아 있을 때, 직접 멈춰 둔 때가 그랬습니다

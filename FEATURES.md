@@ -19,6 +19,7 @@ State: **tested** = automatic test on Windows · **works** = written and seen wo
 | Pen lasso | | planned | |
 | Ad and tracker blocking, scriptlets, hiding | per site | tested | |
 | Third-party cookies, fingerprint noise, GPC, link cleaning, https first | per site | tested | |
+| One navigation per visit | tracking parts and http → https are changed by an internal redirect (PC) or by the page itself (phone), loop guard, Back skips pages that moved on by themselves; `src/Web/TabHop.cs`, `android/…/Turn.kt` | tested (`tests/navsite.py`, 145 real sites on the PC, 24 on the phone) | |
 | YouTube ads: switch, strength, kinds, channel exception, automatic and manual workaround, sponsor segments | Settings › 유튜브 광고, site menu on YouTube; `src/Scripts/yt.js`, `src/Web/Yt.cs` | tested (own copies of the data; real videos signed out: start and mid-roll, Shorts, playlist, embedded) | |
 | CPU limit | whole engine, hard | tested | |
 | Memory limit | hard per page, soft for all tabs | tested | |

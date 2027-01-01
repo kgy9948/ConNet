@@ -24,15 +24,15 @@ namespace ConNet
             s.IsPasswordAutosaveEnabled = false; s.IsGeneralAutofillEnabled = Opts.On("autofill") && !Private && !Inside; s.IsReputationCheckingRequired = Opts.On("smartscreen");
             try { w.Profile.PreferredColorScheme = Scheme(); w.Profile.DefaultDownloadFolderPath = Paths.Downloads; if (!Inside) { w.Profile.IsPasswordAutosaveEnabled = false; w.Profile.IsGeneralAutofillEnabled = Opts.On("autofill"); w.Profile.PreferredTrackingPreventionLevel = Opts.Str("cookies") == "all" ? CoreWebView2TrackingPreventionLevel.Basic : CoreWebView2TrackingPreventionLevel.Balanced; } } catch { }
             w.IsMuted = Muted; C.AcceleratorKeyPressed += OnKey; C.GotFocus += (o, e) => Win?.PageFocused(this); C.ZoomFactorChanged += (o, e) => { if (C != null && Math.Abs(C.ZoomFactor - Zoom) > 0.004) SetZoom(C.ZoomFactor); };
-            w.NavigationStarting += (o, e) => { if (C == my) OnStarting(o, e); }; w.SourceChanged += (o, e) => { if (C != my) return; string u = Pages.Outer(W.Source); if (u.Length == 0 || u == "about:blank" && Url != u && _navUrl != u) return; SetUrl(u); };
-            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; if (_want.Length > 0 && e.NavigationId == _wantNav) Unwant(); Touched = Dirty = Editing = false; try { bool au = W.IsDocumentPlayingAudio; if (Audible != au) { Audible = au; Sound.Changed(this); Touch("audio"); } } catch { } if (Aim.Length > 0) { Aim = ""; Touch("url"); } SiteZoom(); if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
+            w.NavigationStarting += (o, e) => { if (C == my) OnStarting(o, e); }; w.SourceChanged += (o, e) => { if (C != my) return; if (!e.IsNewDocument && !Inside) { SelfMove(Url); if (_leftBy.Length > 0) Acted(_leftBy); } string u = Pages.Outer(W.Source); if (u.Length == 0 || u == "about:blank" && Url != u && _navUrl != u) return; SetUrl(u); };
+            w.DOMContentLoaded += (o, e) => { if (C != my) return; Frames(); if (Loading && e.NavigationId == _navId) Usable(e.NavigationId); }; w.FrameNavigationCompleted += (o, e) => { if (C == my) FramesSoon(); }; w.ContentLoading += (o, e) => { if (C != my) return; _landed = e.NavigationId; _landedAt = DateTime.UtcNow; if (!Inside) _ours = ""; if (_want.Length > 0 && e.NavigationId == _wantNav) Unwant(); Touched = Dirty = Editing = false; try { bool au = W.IsDocumentPlayingAudio; if (Audible != au) { Audible = au; Sound.Changed(this); Touch("audio"); } } catch { } if (Aim.Length > 0) { Aim = ""; Touch("url"); } SiteZoom(); if (!e.IsErrorPage) Attach(); RiskCommit(e.IsErrorPage); if (Notice != null && Notice.Kind != "crash") { Notice = null; Touch("notice"); } }; w.HistoryChanged += (o, e) => { if (C == my) PullHistory(); }; w.DocumentTitleChanged += (o, e) => { if (C != my) return; Title = Inside ? Pages.Title(Url) : Trim(W.DocumentTitle); Touch("title"); if (!Private && !Inside) { Profile.History.Title(Url, Title); if (Node.Length > 0 && NoHash(Url) == NodeUrl && !Loading) Profile.History.StepTitle(Node, Title); } };
             w.NavigationCompleted += (o, e) => { if (C == my) OnDone(o, e); }; w.FaviconChanged += (o, e) => { if (C == my) OnIcon(o, e); }; w.StatusBarTextChanged += (o, e) => { if (C != my) return; Status = C == null ? "" : W.StatusBarText; Touch("status"); };
             w.IsDocumentPlayingAudioChanged += (o, e) => { if (C != my) return; Audible = C != null && W.IsDocumentPlayingAudio; Sound.Changed(this); Touch("audio"); }; w.ContainsFullScreenElementChanged += (o, e) => { Full = C != null && W.ContainsFullScreenElement; Win?.PageFull(this, Full); };
             w.NewWindowRequested += OnNewWindow; w.WindowCloseRequested += (o, e) => { if (_opened) Win?.CloseNow(this); }; w.ProcessFailed += (o, e) => { if (C == my) OnFail(o, e); else if (_shelf?.C == my) Win?.BeginInvoke((Action)DropShelf); }; w.ContextMenuRequested += (o, e) => Win?.PageMenu(this, e);
             w.WebResourceRequested += OnRequest; w.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
             if (Inside) { w.WebMessageReceived += OnMessage; w.PermissionRequested += (o, e) => { e.State = CoreWebView2PermissionState.Deny; e.Handled = true; }; w.DownloadStarting += (o, e) => e.Cancel = true; return; }
             w.ScriptDialogOpening += OnDialog; w.PermissionRequested += OnPermission; w.DownloadStarting += (o, e) => { _noErr = true; Unwant(); if (Notice != null && Notice.Kind == "error" && _errNav == _navId) { Notice = null; SetUrl(Pages.Outer(W.Source)); Touch("notice"); }   /* 받기 소식이 늦게 와서 이미 오류로 보였으면 되돌림 */ if (Aim.Length > 0) { Aim = ""; Touch("url"); } if (Silent) { e.Cancel = true; return; } Downloads.Take(this, e); }; w.LaunchingExternalUriScheme += OnExternal; w.ServerCertificateErrorDetected += OnCert; w.NotificationReceived += (o, e) => { if (GameMode.Active && Opts.On("game.mute")) e.Handled = true; };
-            w.BasicAuthenticationRequested += OnAuth; w.WebResourceResponseReceived += OnResponse; w.WebResourceResponseReceived += (o, e) => { if (C == my && Loading && _answered != _navId && Same(e.Request.Uri, _navUrl)) _answered = _navId; };
+            w.BasicAuthenticationRequested += OnAuth; w.WebResourceResponseReceived += OnResponse; w.WebResourceResponseReceived += (o, e) => { if (C == my && Loading && _answered != _navId && Same(e.Request.Uri, _navUrl)) try { int sc = e.Response.StatusCode; if (sc < 300 || sc > 399 || sc == 304) _answered = _navId; } catch { _answered = _navId; } };
         }
         public static CoreWebView2PreferredColorScheme Scheme() { string p = Opts.Str("page.scheme"); return p == "light" ? CoreWebView2PreferredColorScheme.Light : p == "dark" || (p == "auto" && Skin.Cur.Dark) ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light; }
         static string Trim(string s) { s = (s ?? "").Replace('\n', ' ').Trim(); return s.Length > 300 ? s.Substring(0, 300) : s; }
@@ -42,19 +42,16 @@ namespace ConNet
         {
             if (!Inside && Phone(e.Uri)) { e.Cancel = true; if (_want == e.Uri) Unwant(); PhoneBar(e.Uri); return; }   // 휴대폰 앱 전용 주소: 보던 페이지는 그대로
             if (!Inside && Elsewhere(e.Uri)) return;   // 다른 프로그램을 여는 주소는 페이지 이동이 아님: 물어보는 것은 OnExternal, 보던 페이지에 오류를 덮지 않음
-            string u = e.Uri; bool ours = u == _ours; if (!Inside && Cuts(e, ours)) { e.Cancel = true; return; } _navId = e.NavigationId; _redirecting = e.IsRedirected; 
+            string u = e.Uri; bool ours = u == _ours; if (!Inside && Cuts(e, ours)) { e.Cancel = true; return; } if (e.IsRedirected && e.NavigationId == _navId) { _answered = 0; _wantGot = DateTime.MaxValue; } /* 넘겨준 곳의 답은 아직 */ _navId = e.NavigationId; _redirecting = e.IsRedirected; if (!Inside && !e.IsRedirected && !ours && !e.IsUserInitiated && e.NavigationKind == CoreWebView2NavigationKind.NewDocument) SelfMove(Pages.Outer(Src)); else if (!e.IsRedirected && !(ours && _redo == u)) _leftBy = ""; _redo = "";
             if (Inside && _diag.Length > 0 && u.StartsWith(_diag, StringComparison.OrdinalIgnoreCase)) { Loading = true; Touch("load"); return; } if (Inside && _diag.Length > 0 && u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) _diag = "";
             if (Inside) { if (!u.StartsWith(Root, StringComparison.OrdinalIgnoreCase)) { e.Cancel = true; if (Urls.IsWeb(u)) Win?.Open(u, this, true); } return; }
             if (Urls.Host(u) == Host || (u.StartsWith("file:", StringComparison.OrdinalIgnoreCase) && !ours && Urls.IsWeb(Url))) { e.Cancel = true; return; }
             if (Own.Inner(u)) { e.Cancel = true; OwnAsk(u); return; }   // 페이지나 엔진이 우리 화면 · 엔진 화면을 스스로 열지 못함
-            bool web = Urls.IsWeb(u), post = false; string site = Urls.Site(u), host = Urls.Host(u);
+            _turnFrom = _turnTo = ""; bool web = Urls.IsWeb(u), post = false; string site = Urls.Site(u), host = Urls.Host(u);
             try { post = e.RequestHeaders.Contains("Content-Type"); } catch { }
             if (web && !post)
             {
-                string v = u, mode = Profile.Sites.Https(site);
-                if (mode != "off" && u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !Urls.IsLocal(host) && !(HttpOk.Contains(host) && (mode == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok"))) { v = Upgrade(u); _upFrom = u; }
-                if (Profile.Sites.Shield(site) && Opts.On("clean.url")) v = CleanUrl(v, site);
-                if (v != u) { if (e.NavigationKind == CoreWebView2NavigationKind.NewDocument) _way = _way ?? (e.IsUserInitiated ? "link" : "moved"); e.Cancel = true; _dead = u; string t = v; int no = _goNo; _wantNav = 0; if (_want.Length > 0) Watch0(); App.Post((Action)(() => { if (C != null && no == _goNo) { try { Drive(t); } catch { } StartUpTimer(); } })); return; }
+                string v = Turn(u, e, site, host, ours); if (v == null) { e.Cancel = true; _dead = u; Unwant(); HttpNotice(u); return; } if (v != u && u.StartsWith("http:", StringComparison.OrdinalIgnoreCase)) StartUpTimer();
                 if (Profile.Sites.Shield(site) && !BlockOk.Contains(host) && BlockedPage(u, out string rule)) { e.Cancel = true; _dead = u; Loading = false; Unwant(); ShowBlocked(u, host, rule); return; }
             }
             if (web && RiskHeld(u)) { e.Cancel = true; _dead = u; Unwant(); RiskStop(u); return; }
@@ -67,30 +64,31 @@ namespace ConNet
         static string Upgrade(string u) { try { var b = new UriBuilder(u); b.Scheme = "https"; if (b.Port == 80) b.Port = -1; return b.Uri.AbsoluteUri; } catch { return u; } }
         void StartUpTimer()
         {
-            // 'https 먼저' 인데 443 이 대답하지 않는 서버: 4초 뒤 http 로 되돌림
-            _upTimer?.Stop(); if (_upFrom.Length == 0) return; if (_upTimer == null) { _upTimer = new Timer { Interval = 4000 }; _upTimer.Tick += (s, e) => { _upTimer.Stop(); if (Loading && _upFrom.Length > 0 && C != null && Urls.Host(_navUrl) == Urls.Host(_upFrom) && W.Source != _navUrl) { try { W.Stop(); } catch { } NoHttps(); } }; } _upTimer.Start();
+            // 'https 먼저' 인데 443 이 대답하지 않는 서버: 4초 뒤 http 로 되돌림. 문은 열렸는데 느린 곳은 더 기다림
+            _upTimer?.Stop(); if (_upFrom.Length == 0) return; if (_upTimer == null) { _upTimer = new Timer(); _upTimer.Tick += async (s, e) => { _upTimer.Stop(); ulong nav = _navId; bool Stuck() => Loading && nav == _navId && _upFrom.Length > 0 && C != null && _landed != nav && _answered != nav && Urls.Host(_navUrl) == Urls.Host(_upFrom); if (!Stuck()) return; if (_upTimer.Interval < 9000 && await Answers(Urls.Host(_upFrom))) { if (Stuck()) { _upTimer.Interval = 12000; _upTimer.Start(); } return; } if (!Stuck()) return; _noErr = true; try { W.Stop(); } catch { } NoHttps(); }; } _upTimer.Interval = 4000; _upTimer.Start();
         }
         void NoHttps()
         {
             string u = _upFrom, h = Urls.Host(u); _upFrom = ""; _upTimer?.Stop(); if (u.Length == 0) return; HttpOk.Add(h);
-            if (Profile.Sites.Https(Urls.Site(u)) == "try" || Judge(Risks.KeyOf(u), "", "http", out _) == "ok") { _wantNav = 0; if (_want.Length > 0) Watch0(); Drive(u); return; }
+            if (PlainOk(u, Profile.Sites.Https(Urls.Site(u)))) { _wantNav = 0; if (_want.Length > 0) Watch0(); Redo(u); return; }
             Unwant(); HttpNotice(u);
         }
         bool Uncover() { string u = C == null ? "" : W.Source; if (!Urls.IsWeb(u)) return false; Notice = null; SetUrl(u); RiskCommit(false); Touch("notice"); return true; }
-        void Leave() { if (Notice?.Stay == true && Uncover()) return; Notice = null; if (CanBack) Back(); else Go(Start); }
+        void Leave() { _goNo++; GiveUp("돌아가기"); if (Under && Uncover()) return; Notice = null; if (CanBack) Back(); else Go(Start); }
         void ShowBlocked(string u, string host, string rule) { Notice = new Notice { Kind = "blocked", Icon = Ic.Shield, Danger = true, Title = I18n.F("{0} 을(를) 막았습니다", host), Text = I18n.T("켜 둔 필터 목록이 이 페이지를 위험하거나 원하지 않는 곳으로 봅니다.") + "\n" + rule, Buttons = new (string, Action, bool)[] { (I18n.T("돌아가기"), () => Leave(), true), (I18n.T("그래도 열기"), () => { BlockOk.Add(host); Notice = null; Go(u); }, false) } }; Touch("notice"); }
 
         void OnDone(object o, CoreWebView2NavigationCompletedEventArgs e)
         {
-            if (C != null) WantDone(e.NavigationId, e.IsSuccess, e.HttpStatusCode, e.WebErrorStatus);
+            int code = !e.IsSuccess && e.HttpStatusCode >= 300 && e.HttpStatusCode < 400 && e.HttpStatusCode != 304 ? 0 : e.HttpStatusCode;   // 넘겨준 답의 번호만 남고 넘겨받은 곳이 열리지 않음: 열리지 않은 것으로 침
+            if (C != null) WantDone(e.NavigationId, e.IsSuccess, code, e.WebErrorStatus);
             if (C == null || e.NavigationId != _navId) return; var st = e.WebErrorStatus; if (_dead.Length > 0 && !e.IsSuccess && st == CoreWebView2WebErrorStatus.OperationCanceled) return;   // 우리가 멈추고 다른 주소로 바꾼 이동의 끝: 이것을 실패로 치면 http 로 되돌아가는 길이 끊김
-            Code = e.HttpStatusCode; RefuseCheck(Code, _navId);
-            if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted) { NoHttps(); return; }
+            Code = code; RefuseCheck(Code, _navId);
+            if (!e.IsSuccess && _upFrom.Length > 0 && Urls.Host(_navUrl) == Urls.Host(_upFrom) && code == 0 && (CertError.Length > 0 || st != CoreWebView2WebErrorStatus.OperationCanceled && st != CoreWebView2WebErrorStatus.ConnectionAborted)) { NoHttps(); return; }   /* 우리가 https 로 바꾼 것이면 그 인증서가 낡았어도 원래 주소로 */
             if (st == CoreWebView2WebErrorStatus.OperationCanceled && !e.IsSuccess && Notice != null) return;
-            if (!e.IsSuccess && e.HttpStatusCode == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (CertError.Length == 0 && (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown)) Later0(st, _navId); else NetError(st); }
-            if (!_halt && _want.Length == 0) Aim = ""; _softWas = NoHash(Url); _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || e.HttpStatusCode > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
+            if (!e.IsSuccess && code == 0 && st != CoreWebView2WebErrorStatus.OperationCanceled && !Inside && Notice == null && !_noErr) { if (CertError.Length == 0 && (st == CoreWebView2WebErrorStatus.ConnectionAborted || st == CoreWebView2WebErrorStatus.Unknown)) Later0(st, _navId); else NetError(st); }
+            if (!_halt && _want.Length == 0) Aim = ""; _softWas = NoHash(Url); _upFrom = ""; _upTimer?.Stop(); Loading = false; Error = e.IsSuccess || code > 0 ? "" : st.ToString(); if (e.IsSuccess && !Private && !Inside && !Silent && Notice == null && Profile.HasFollows) Watch.Visit(this); if (e.IsSuccess && !Private && !Inside && !Silent && Opts.On("history.on") && Notice == null) { Profile.History.Add(Url, Title, Typed); StepOn(_how); } Typed = false; Marked = Profile.Marks.Has(Url);
             if (_toY > 0 && !Inside) { int y = _toY; _toY = 0; _ = Eval("scrollTo(0," + y + ")"); } SiteZoom();
-            if (SpotNow != null && !Inside && e.IsSuccess) SpotSoon(); if (Compare.All.Count > 0) Compare.Loaded(this); Touch("done"); if (e.IsSuccess || e.HttpStatusCode > 0) LoginNav();
+            if (SpotNow != null && !Inside && e.IsSuccess) SpotSoon(); if (Compare.All.Count > 0) Compare.Loaded(this); Touch("done"); if (e.IsSuccess || code > 0) LoginNav();
         }
         /// <summary>이 사이트에 정해 둔 크기. 페이지가 그려지기 전에(내용이 오기 시작할 때) 맞춤</summary>
         void SiteZoom()

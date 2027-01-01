@@ -50,5 +50,8 @@ object Arrive {
         App.main.postDelayed({ v.end(); if (t.trip !== mark || t !in Browser.tabs) return@postDelayed; val was = t.url; t.wake(); val n = t.web ?: Browser.makeWeb(t); t.stepping = false; t.aim = p.url; t.progress = 5; go(t, n, p.url, 2); t.trip?.other = was; n.go(p.url); Ui.stage?.sync() }, if (killed) 200 else 0)
     }
     /** 페이지가 스스로 옮겨 가려 함: 친 주소가 아직 도착하지 않았으면 그쪽이 먼저 */
-    fun cuts(t: Tab, gesture: Boolean, redirect: Boolean): Boolean { val p = t.trip ?: return false; if (redirect) return false; if (gesture && age(p) > 700) { drop(t, "a link was tapped"); return false }; if (age(p) < 15_000) { Log.w("the page tried to move while a typed address was on its way"); return true }; return false }
+    fun cuts(t: Tab, gesture: Boolean, redirect: Boolean): Boolean { val p = t.trip ?: return false; if (redirect) return false
+        // 친 주소의 페이지가 이미 자리 잡고 스스로 옮겨 가는 것: '시작했다' 는 소식은 이보다 늦게 오기도 함. 막으면 넘겨주는 페이지에 멈춰 있게 됨
+        if (p.sent && mine(p, p.view.copyBackForwardList().currentItem?.url.orEmpty())) { t.trip = null; return false }
+        if (gesture && age(p) > 700) { drop(t, "a link was tapped"); return false }; if (age(p) < 15_000) { Log.w("the page tried to move while a typed address was on its way"); return true }; return false }
 }

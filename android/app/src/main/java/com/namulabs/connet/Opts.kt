@@ -114,6 +114,9 @@ object Sites {
     fun all(): Map<String, Map<String, String>> = d.toSortedMap()
     fun forget(site: String) { for (k in d[site]?.keys?.toList() ?: return) set(site, k, null) }
     fun dropTemp() = temp.clear()
+    /** 한 회사의 로그인이 두 이름에 걸쳐 있는 곳: 유튜브의 로그인은 google.com 의 쿠키로 이어짐. 이것을 막으면 로그인이 새로 고쳐지지 않아 재생을 거절당함 */
+    val twins = setOf("youtube.com", "google.com", "google.co.kr")
+    fun cookies(site: String): String = get(site, "cookies") ?: if (site in twins) "all" else Opts.str("cookies")
     /** 설정과 합친 값 */
     fun eff(site: String, k: String, opt: String): String = get(site, k) ?: Opts[opt].let { if (it is Boolean) (if (it) "on" else "off") else it.toString() }
 }

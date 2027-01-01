@@ -12,6 +12,7 @@
 - **입력 칸 하나**: 주소, 검색, 열린 탭, 기록, 기능을 한곳에서. Enter 를 누르면 무엇이 되는지 글로 보여 줌
 - **한눈에 보기**: 탭을 미리 보기로 펼쳐 옮기고, 묶고, 찾고, 옆에 붙여 분할
 - **차단**: 광고, 추적, 다른 사이트 쿠키, 지문 수집을 사이트마다 정함. 접속을 까다롭게 살피는 쇼핑몰 · 은행에서는 사이트 자신의 요청을 건드리지 않음. 유튜브 광고도 막음 (아래 '알아 둘 점')
+- **바로 열리고 바로 돌아감**: 추적용 꼬리를 떼거나 https 로 바꿔도 이동은 한 번. 스스로 넘어가는 페이지는 뒤로 갈 때 건너뛰고, https 가 안 되는 사이트는 원래 주소로 엶
 - **바뀐 곳**: 가격이나 공지처럼 페이지의 한 부분을 골라 두면 가끔 다시 보고 달라진 것을 알려 줌
 - **페이지 고치기**: 부분을 숨기고, 옮기고, 크기와 글을 바꿔 두면 다음에 열어도 그대로
 - **방문 경로**: 어느 페이지에서 어느 페이지로 갔는지 이어서 보고, 한 가지를 탭 묶음으로 다시 열기
@@ -50,6 +51,7 @@ Pages are drawn by the engine already on your device (Microsoft Edge WebView2 on
 - **Overview**: spread out tab previews to move, group, find or split them
 - **Connection**: encrypted DNS and a bypass for blocked sites. Off until you choose it, for this browser only. Not a VPN
 - **Blocking** of ads, trackers, third-party cookies and fingerprinting, set per site. On shops and banks that check visitors strictly, the site's own requests are left alone. YouTube ads too (see below)
+- **Straight in, straight back**: removing tracking parts or trying https stays one navigation. Pages that move on by themselves are skipped when you go back, and a site that does not work over https opens at its own address
 - **Changes**: pick a price or a notice on a page and be told when it is different
 - **Change page**: hide, move, resize or reword parts of a page; it stays that way next time
 - **Paths**: see how you got from page to page and reopen a branch as a tab group

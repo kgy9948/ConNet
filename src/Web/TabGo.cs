@@ -75,7 +75,7 @@ namespace ConNet
         /// <summary>이동이 끝날 때. 페이지가 끼어들어 끊긴 것이면 다시 감</summary>
         void WantDone(ulong nav, bool good, int code, CoreWebView2WebErrorStatus st)
         {
-            if (_want.Length == 0 || nav != _wantNav) return; bool cut = !good && code == 0 && (st == CoreWebView2WebErrorStatus.OperationCanceled || st == CoreWebView2WebErrorStatus.ConnectionAborted); if (!cut || _wantBack >= 3) { if (cut) Kit.Log("친 주소가 여러 번 끊김"); Unwant(); return; }
+            if (_want.Length == 0 || nav != _wantNav) return; bool cut = !good && code == 0 && CertError.Length == 0 && (st == CoreWebView2WebErrorStatus.OperationCanceled || st == CoreWebView2WebErrorStatus.ConnectionAborted); if (!cut || _wantBack >= 3) { if (cut) Kit.Log("친 주소가 여러 번 끊김"); Unwant(); return; }
             if (_wantHits == 0) { _wantDead = nav; _wantNav = 0; _wantCut = true; _wantT.Stop(); _wantT.Interval = 600; _wantT.Start(); return; }   // 엔진은 '끊겼다' 를 먼저, 끼어든 이동의 시작을 나중에 알림
             Redrive();
         }
