@@ -206,7 +206,9 @@ class PageView(val pc: PageCtx, var tab: Tab) : WebView(pc) {
         if (Arrive.cuts(tab, gesture, redirect)) return true; if (redirect) tab.trip?.let { if (it.view === this) it.last = u }
         val h = Urls.host(u); val c = Shield.cfg(Psl.site(h)); if (!redirect && turns.own != u) { byUser = gesture; turns.stay() }; val skip = !redirect && !gesture && turns.own != u && turns.hasty && tab.trip == null && !firstUrl   // 스스로 넘어가는 페이지: 기록에 남지 않게 갈아 끼움
         val x = turns.next(u, gesture, redirect, c, h) ?.also { if (it.startsWith("https:") && u.startsWith("http:")) upgradeWatch(it) } ?: run { askPlain("https://" + u.substring(7), u); return true }
-        if (firstUrl) { firstUrl = false; if (Opts.on("popup.block") && c.on && Shield.popup(x, Browser.tab(tab.parent)?.pageHost ?: "")) { val t = tab; post { Browser.close(t, undo = false); Ui.toast(T("광고 창을 막았습니다", "Blocked an ad window")) }; return true } }
+        if (firstUrl) { firstUrl = false; val parent = Browser.tab(tab.parent)
+            if (parent != null && Opts.on("popup.block") && c.on && c.ads != "off" &&
+                Sites.get(parent.site, "popup") != "allow" && Shield.popup(x, parent.pageHost)) { val t = tab; post { Browser.close(t, undo = false); Ui.toast(T("광고 창을 막았습니다", "Blocked an ad window")) }; return true } }
         tab.held(x)?.let { tab.riskPage(x, it); return true }; if (x != u || skip || flips(h)) { Ends.going(tab, x); Ends.step("turn" + (if (flips(h)) " name" else "") + if (skip) " skip" else ""); val g = byUser; later { turn(x, g) }; return true }; if (tab.trip == null) Ends.going(tab, x); apply(h); tab.going = x; tab.pageHost = h; tab.cfg = c; Shield.prime(this, x); return false
     }
 

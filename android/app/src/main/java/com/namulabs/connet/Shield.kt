@@ -74,11 +74,12 @@ object Shield {
         val dt = android.os.Debug.threadCpuTimeNanos() - t0; Stat.time(dt); return out
     }
     /** 새 창으로 열려는 주소를 막을지 */
-    fun popup(url: String, from: String): Boolean { val e = Lists.current ?: return false; val q = Req(); return q.set(url, from, RType.POPUP) && e.check(q).block }
+    fun popup(url: String, from: String): Boolean { if (from.isEmpty()) return false; val source = cfg(Psl.site(from)); if (!source.on || source.ads == "off") return false; val e = Lists.current ?: return false; val q = Req(); return q.set(url, from, RType.POPUP) && e.check(q).block }
     /** 갈 주소에서 추적용 꼬리표 떼기 */
     fun clean(url: String): String {
         if (!Opts.on("clean.url") || '?' !in url) return url; var p: List<String>? = null
-        Lists.current?.let { e -> val q = Req(); if (q.set(url, Urls.host(url), RType.DOC)) p = e.params(q) }
+        val target = cfg(Psl.site(Urls.host(url)))
+        if (target.on && target.ads != "off") Lists.current?.let { e -> val q = Req(); if (q.set(url, Urls.host(url), RType.DOC)) p = e.params(q) }
         val rx = p?.filter { it.length > 2 && it[0] == '/' && it.last() == '/' }?.mapNotNull { runCatching { Regex(it.substring(1, it.length - 1)) }.getOrNull() }; val names = p?.toHashSet()
         return Urls.clean(url) { k -> names != null && (k in names || rx!!.any { it.containsMatchIn(k) }) }
     }

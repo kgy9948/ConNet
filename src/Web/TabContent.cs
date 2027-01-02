@@ -77,7 +77,7 @@ namespace ConNet
         bool BlockedPage(string u, out string rule) { rule = ""; if (Profile.Sites.Ads(Urls.Site(u)) == "off" || !_q2.Set(u, "", RType.Document)) return false; foreach (var e in new[] { ListStore.Mine, ListStore.Current }) { if (e == null) continue; var h = e.Check(_q2); if (!h.Block || (e.PageFlags(_q2) & 8) != 0) continue; rule = ListStore.RuleText(e, h.Rule); return true; } return false; }
         string CleanUrl(string u, string site)
         {
-            List<string> p = null; if (ListStore.Current != null && _q2.Set(u, Urls.Host(u), RType.Document)) p = ListStore.Current.Params(_q2);
+            List<string> p = null; if (Profile.Sites.Ads(site) != "off" && ListStore.Current != null && _q2.Set(u, Urls.Host(u), RType.Document)) p = ListStore.Current.Params(_q2);
             return Urls.Clean(u, p == null ? null : (Func<string, bool>)(k => p.Any(x => x == k || (x.Length > 2 && x[0] == '/' && Rx(x, k)))));
         }
         static bool Rx(string x, string k) { int e = x.LastIndexOf('/'); if (e <= 0) return false; try { return System.Text.RegularExpressions.Regex.IsMatch(k, x.Substring(1, e - 1), System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(20)); } catch { return false; } }
@@ -175,6 +175,7 @@ namespace ConNet
             {
                 case "cos":
                 {
+                    Shields(); if (!_shOn || _shAds == "off" || !Profile.Sites.Cosmetic(_shSite) || (_page & 11) != 0) return;
                     var e = ListStore.Current; if (e == null) return; if (_ctxOrigin.TryGetValue(ctx, out var og) && !Yt.Hides(Profile, Urls.Host(og))) e = null; _exc.TryGetValue(ctx, out var ex); var l = new List<string>(); var keys = m.Strs("k"); e?.Generic(keys, ex, l); if (ListStore.Mine != null) { ListStore.Mine.Generic(keys, ex, l); }
                     if (m.B("first")) { e?.GenericComplex(ex, l); ListStore.Mine?.GenericComplex(ex, l); } if (l.Count > 0) _ = Eval("__hn.hide(" + MiniJson.Write(J.List(l)) + ")", false, false, ctx); break;
                 }

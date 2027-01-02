@@ -1,4 +1,12 @@
 # 바뀐 점
+## 0.14.1
+
+광고 차단을 끄면 필터 목록으로 링크에서 값을 지우지 않습니다. Windows에서 뒤늦은 숨김 처리를 막고 Android에서는 새 창을 연 사이트의 설정도 확인합니다.
+
+---
+
+Disabled ad filtering no longer strips link parameters using filter lists. Windows ignores late hiding requests and Android respects popup source preferences.
+
 ## 0.14.0
 
 - 유튜브 광고 차단기 v2.5는 광고 재생 중에만 소리를 끄고 건너뛰기를 찾습니다. 자동 재시도는 선택한 방법을 덮어쓰지 않습니다.
