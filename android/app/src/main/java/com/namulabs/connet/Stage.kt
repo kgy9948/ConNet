@@ -31,7 +31,11 @@ class PicView(c: Context) : View(c) {
 @SuppressLint("ViewConstructor")
 class Stage(val a: MainActivity) : FrameLayout(a) {
     private val dp = resources.displayMetrics.density; private val under = PicView(a); private val pages = FrameLayout(a); var one = FrameLayout(a); var two = FrameLayout(a); private val cover = PicView(a); private var coverFor: Tab? = null
-    private val edge = Paint().apply { color = 0x33000000 }; private val th = HandlerThread("pix").apply { start() }; private val pix = Handler(th.looper); var ratio = .5f; val wide get() = width > height
+    private val edge = Paint().apply { color = 0x33000000 }; private val th = HandlerThread("pix").apply { start() }; private val pix = Handler(th.looper); var ratio by androidx.compose.runtime.mutableFloatStateOf(.5f)
+    var horizontal by androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+        private set
+    val wide get() = horizontal ?: (width > height)
+    fun orient(sideBySide: Boolean?) { horizontal = sideBySide; split(.5f) }
     var sysBack = false          // 기기가 가장자리 손짓을 쓰는가
     init { addView(under, LayoutParams(-1, -1)); addView(pages, LayoutParams(-1, -1)); pages.addView(one); pages.addView(two); pages.addView(cover, LayoutParams(-1, -1)); under.visibility = INVISIBLE; cover.visibility = GONE; clipChildren = true; setWillNotDraw(true); Ui.stage = this }
 

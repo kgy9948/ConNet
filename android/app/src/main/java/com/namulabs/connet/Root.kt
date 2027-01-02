@@ -198,11 +198,11 @@ private fun TabStrip() { val l = LocalLook.current; val st = rememberLazyListSta
         item { IconBtn(Icons.Outlined.Add, T("새 탭", "New tab"), size = 40.dp) { Browser.newTab() } } } }
 
 @Composable
-private fun BoxScope.SplitHandle() { val l = LocalLook.current; val s = Ui.stage; var r by remember { mutableFloatStateOf(s?.ratio ?: .5f) }
-    BoxWithConstraints(Modifier.fillMaxSize()) { val wide = maxWidth > maxHeight; val k = if (wide) constraints.maxWidth else constraints.maxHeight
+private fun BoxScope.SplitHandle() { val l = LocalLook.current; val s = Ui.stage; val r = s?.ratio ?: .5f
+    BoxWithConstraints(Modifier.fillMaxSize()) { val wide = s?.horizontal ?: (maxWidth > maxHeight); val k = if (wide) constraints.maxWidth else constraints.maxHeight
         // 막대가 가리키는 쪽: 위에 가는 줄
         val second = s?.flip == true; Box((if (wide) Modifier.width(maxWidth * (if (second) 1 - r else r)).offset(x = if (second) maxWidth * r else 0.dp) else Modifier.fillMaxWidth().offset(y = if (second) maxHeight * r else 0.dp)).height(3.dp).background(l.accent))
-        Box((if (wide) Modifier.fillMaxHeight().width(28.dp).offset(x = maxWidth * r - 14.dp) else Modifier.fillMaxWidth().height(28.dp).offset(y = maxHeight * r - 14.dp)).draggable(rememberDraggableState { d -> r = (r + d / k).coerceIn(.2f, .8f); s?.split(r) }, if (wide) Orientation.Horizontal else Orientation.Vertical).semantics { contentDescription = T("두 페이지의 크기 조절", "Resize split view") }, Alignment.Center) { Box((if (wide) Modifier.size(5.dp, 46.dp) else Modifier.size(46.dp, 5.dp)).background(l.ctl, CircleShape)) } } }
+        Box((if (wide) Modifier.fillMaxHeight().width(28.dp).offset(x = maxWidth * r - 14.dp) else Modifier.fillMaxWidth().height(28.dp).offset(y = maxHeight * r - 14.dp)).draggable(rememberDraggableState { d -> if (k > 0 && s != null) s.split(s.ratio + d / k) }, if (wide) Orientation.Horizontal else Orientation.Vertical).semantics { contentDescription = T("두 페이지의 크기 조절", "Resize split view") }, Alignment.Center) { Box((if (wide) Modifier.size(5.dp, 46.dp) else Modifier.size(46.dp, 5.dp)).background(l.ctl, CircleShape)) } } }
 
 @Composable
 fun ToastView(m: Modifier) { val l = LocalLook.current; val t = Ui.toast ?: return

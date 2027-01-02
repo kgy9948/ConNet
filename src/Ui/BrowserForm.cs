@@ -184,6 +184,35 @@ namespace ConNet
 
         // ── 분할 ──
         public void SplitWith(Tab a, Tab b, bool rows = false) { if (a == b || a == null || b == null) return; var s = SplitOf(a); if (s == null) Splits.Add(s = new Split { L = { a }, Rows = rows }); if (!s.L.Contains(b) && s.L.Count >= 4) { Toast(I18n.T("한 번에 4칸까지 나란히 볼 수 있습니다")); return; } var o = SplitOf(b); if (o != null && o != s) { o.L.Remove(b); if (o.L.Count < 2) Splits.Remove(o); } if (!s.L.Contains(b)) { s.L.Add(b); } if (Cur != a) Select(a); ShowCur(); Strip.Relayout(); App.Touch(); }
+        public void LayoutPanes(int count, bool rows)
+        {
+            var active = Cur;
+            if (active == null || Small || count < 2 || count > 4) return;
+            var group = SplitOf(active);
+            if (Entry.Visible) Entry.Shut(false);
+            if (Bar.Addr.Editing) Bar.Addr.End(false);
+            var panes = group == null ? new List<Tab> { active } : group.L.ToList();
+            // Keep the current page even when it was the last pane in a larger grid.
+            while (panes.Count > count) panes.RemoveAt(panes.FindLastIndex(t => t != active));
+            var visible = VisibleTabs();
+            foreach (var t in visible.Where(Strip.Sel.Contains).Concat(_recent).Concat(visible))
+            {
+                if (panes.Count >= count) break;
+                if (!panes.Contains(t) && visible.Contains(t) && !t.Floating && SplitOf(t) == null && t != Side.WebTab)
+                    panes.Add(t);
+            }
+            while (panes.Count < count) panes.Add(Open(Tab.Start, active, false));
+            if (group == null) Splits.Add(group = new Split());
+            foreach (var t in group.L.Except(panes)) t.SetShown(false);
+            group.L.Clear();
+            group.L.AddRange(panes);
+            group.Rows = rows;
+            group.A = group.B = .5;
+            Unpick();
+            ShowCur();
+            Strip.Relayout();
+            App.Touch();
+        }
         public void SplitMenuOrToggle() { if (SplitOf(Cur) != null) { Unsplit(); return; } if (Strip.Sel.Count > 1) { var l = Tabs.Where(Strip.Sel.Contains).Take(4).ToList(); foreach (var t in l.Skip(1)) SplitWith(l[0], t); Unpick(); return; } var b = _recent.FirstOrDefault(t => t != Cur && SplitOf(t) == null && t.Space == SpaceId) ?? Open(Tab.Start, Cur, false); SplitWith(Cur, b); }
         public void CompareToggle() => Compare.Toggle(this, _recent.FirstOrDefault(t => t != Cur && Urls.IsWeb(t.Url) && t.Space == SpaceId));
         public void Unsplit() { var s = SplitOf(Cur); if (s == null) return; var l = s.L.ToList(); Splits.Remove(s); foreach (var t in l) if (t != Cur) t.SetShown(false); ShowCur(); Strip.Relayout(); App.Touch(); } public void TurnSplit() { var s = SplitOf(Cur); if (s != null) { s.Rows = !s.Rows; _stage.Arrange(); } } public void NextPane() { var s = SplitOf(Cur); if (s == null) return; FocusIn(s.L[(s.L.IndexOf(Cur) + 1) % s.L.Count]); FocusPage(); }
@@ -257,6 +286,6 @@ namespace ConNet
         protected override void OnPaint(PaintEventArgs e) { var g = e.Graphics; g.Clear(S.Dark || S.Claude ? S.Surface : Color.White); var s = _w.SplitOf(_w.Cur); if (s == null) return; g.Clear(S.Window); var c = Cells(s); int i = s.L.IndexOf(_w.Cur); if (i >= 0 && i < c.Length) G.Box(g, S.Accent, c[i], 0, D(2)); }
         int Hit(Point p) { var s = _w.SplitOf(_w.Cur); if (s == null) return 0; int x = (int)(Width * s.A), y = (int)(Height * s.B); if (s.L.Count == 2) return s.Rows ? (Math.Abs(p.Y - (int)(Height * s.A)) < D(6) ? 1 : 0) : Math.Abs(p.X - x) < D(6) ? 1 : 0; return (Math.Abs(p.X - x) < D(6) ? 1 : 0) | (Math.Abs(p.Y - y) < D(6) ? 2 : 0); }
         protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); var s = _w.SplitOf(_w.Cur); if (s == null) { Cursor = Cursors.Default; return; } int h = _grab != 0 ? _grab : Hit(e.Location); bool two = s.L.Count == 2 && s.Rows; Cursor = h == 3 ? Cursors.SizeAll : h == 2 || (h == 1 && two) ? Cursors.SizeNS : h == 1 ? Cursors.SizeWE : Cursors.Default; if (_grab == 0) return; double fx = Math.Max(.15, Math.Min(.85, (double)e.X / Width)), fy = Math.Max(.15, Math.Min(.85, (double)e.Y / Height)); if (s.L.Count == 2) s.A = s.Rows ? fy : fx; else { if ((_grab & 1) != 0) s.A = fx; if ((_grab & 2) != 0) s.B = fy; } Arrange(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _grab = Hit(e.Location); } protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _grab = 0; App.Touch(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _grab = e.Button == MouseButtons.Left ? Hit(e.Location) : 0; } protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _grab = 0; if (e.Button == MouseButtons.Right && Hit(e.Location) != 0) _w.MultiViewPicker(); App.Touch(); }
     }
 }

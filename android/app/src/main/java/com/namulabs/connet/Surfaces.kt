@@ -271,6 +271,12 @@ fun MenuSheet() = Panel({ Ui.sheet = null }) {
             }
 
         }
+        if (Browser.split != null) Row(horizontalArrangement = gap) {
+            val stage = Ui.stage
+            Tile(T("2분할 좌우", "Side by side"), Icons.Outlined.VerticalSplit, Modifier.weight(1f), on = stage?.horizontal == true) { stage?.orient(true); Ui.sheet = null }
+            Tile(T("2분할 상하", "Stacked"), Icons.Outlined.HorizontalSplit, Modifier.weight(1f), on = stage?.horizontal == false) { stage?.orient(false); Ui.sheet = null }
+            Tile(T("자동 배치", "Automatic"), Icons.Outlined.ScreenRotation, Modifier.weight(1f), on = stage?.horizontal == null) { stage?.orient(null); Ui.sheet = null }
+        }
         Row(horizontalArrangement = gap) { A("find", T("찾기", "Find")); A("reader"); A("translate"); A("share") }
         Row(horizontalArrangement = gap) { A("marks"); A("history"); A("downloads", if (Downloads.busy > 0) T("받는 중 ${Downloads.busy}", "Getting ${Downloads.busy}") else null, Downloads.busy > 0); A("settings") }
         Row(horizontalArrangement = gap) { A("follow", T("바뀌면 알리기", "Tell me")); Follows.ver; A("follows", T("바뀐 곳", "Changes") + Follows.fresh.let { if (it > 0) " $it" else "" }, Follows.fresh > 0); A("fix", T("페이지 고치기", "Change page"), pg && t!!.let { Fixes.ver; !it.fixOff && Fixes.forUrl(it.url).isNotEmpty() }); A("path") }

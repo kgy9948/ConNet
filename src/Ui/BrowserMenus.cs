@@ -29,15 +29,29 @@ namespace ConNet
             MultiView(m, true);
             m.Pop(System.Windows.Forms.Cursor.Position);
         }
-        void MultiView(Menu m, bool direct = false)
+        void MultiView(Menu m, bool direct = false, Tab target = null)
         {
-            var active = Cur;
-            if (active == null) return;
+            var active = target ?? Cur;
+            if (active == null || Small) return;
             var menu = direct ? null : m.Sub("멀티 뷰", Ic.Split);
             var group = SplitOf(active);
+            void Choice(string id, int n, bool rows)
+            {
+                var command = Actions.Get(id);
+                m.Add(command.Name, () => {
+                    if (!Tabs.Contains(active)) return;
+                    if (Cur != active) Select(active);
+                    LayoutPanes(n, rows);
+                }, Ic.Split, Keymap.Show(id), true, group?.L.Count == n && (n != 2 || group.Rows == rows), menu);
+            }
+            Choice("splitlr", 2, false);
+            Choice("splittb", 2, true);
+            Choice("splitthree", 3, false);
+            Choice("splitfour", 4, false);
+            if (target != null && target != Cur) return;
             if (group != null)
             {
-                if (group.L.Count < 4) m.Add("가로 · 세로 전환", () => { TurnSplit(); App.Touch(); }, to: menu);
+                if (group.L.Count == 3) m.Add("가로 · 세로 전환", () => { TurnSplit(); App.Touch(); }, to: menu);
                 m.Add("칸 크기 균등하게", () => { group.A = group.B = .5; ShowCur(); App.Touch(); }, to: menu);
                 m.Add("멀티 뷰 끝내기", Unsplit, to: menu);
             }
@@ -87,7 +101,7 @@ namespace ConNet
         // ── 탭 · 막대 메뉴 ──
         public void TabMenu(Tab t, Control on, Point p)
         {
-            var sel = PickOf(t); var m = new Menu(this); if (sel.Count > 1) m.Head(I18n.F("탭 {0}개", sel.Count)); m.Add("새로 고침", () => sel.ForEach(x => x.Reload()), Ic.Reload); m.Add("복제", () => sel.ForEach(x => Duplicate(x, false)), Ic.Copy); m.Add(t.Pinned ? "고정 풀기" : "고정", () => { bool v = !t.Pinned; foreach (var x in sel) if (x.Pinned != v) Pin(x); }, Ic.Pin); m.Add(t.Muted ? "소리 켜기" : "소리 끄기", () => { bool v = !t.Muted; sel.ForEach(x => x.SetMute(v)); }, t.Muted ? Ic.Sound : Ic.Mute); if (sel.Count == 1 && (t.Audible || t.HeardAt != default || t.SndOn)) m.Add("소리 조절", () => ToggleSide("sound", true), Ic.Sound); if (sel.Count == 1 && t.C != null && Urls.IsWeb(t.Url)) m.Add(t.Floating ? "작은 창을 탭으로 되돌리기" : "영상을 작은 창으로", () => FloatTab(t), Ic.Pip); m.Sep();
+            var sel = PickOf(t); var m = new Menu(this); MultiView(m, target: t); if (sel.Count > 1) m.Head(I18n.F("탭 {0}개", sel.Count)); m.Add("새로 고침", () => sel.ForEach(x => x.Reload()), Ic.Reload); m.Add("복제", () => sel.ForEach(x => Duplicate(x, false)), Ic.Copy); m.Add(t.Pinned ? "고정 풀기" : "고정", () => { bool v = !t.Pinned; foreach (var x in sel) if (x.Pinned != v) Pin(x); }, Ic.Pin); m.Add(t.Muted ? "소리 켜기" : "소리 끄기", () => { bool v = !t.Muted; sel.ForEach(x => x.SetMute(v)); }, t.Muted ? Ic.Sound : Ic.Mute); if (sel.Count == 1 && (t.Audible || t.HeardAt != default || t.SndOn)) m.Add("소리 조절", () => ToggleSide("sound", true), Ic.Sound); if (sel.Count == 1 && t.C != null && Urls.IsWeb(t.Url)) m.Add(t.Floating ? "작은 창을 탭으로 되돌리기" : "영상을 작은 창으로", () => FloatTab(t), Ic.Pip); m.Sep();
             m.Add("묶음으로 만들기", () => { GroupTabs(sel); Unpick(); }, Ic.Folder, null, !t.Pinned); var gs = Tabs.Select(x => x.Group).Where(g => g != null && g != t.Group).Distinct().ToList(); if (gs.Count > 0 && !t.Pinned) { var s = m.Sub("묶음에 넣기", Ic.Folder); foreach (var g in gs) { var gg = g; m.Add(g.Name.Length > 0 ? g.Name : I18n.T("묶음"), () => { foreach (var x in sel) x.Group = gg; Tidy(); Strip.Relayout(); }, null, null, true, false, s); } } if (t.Group != null) m.Add("묶음에서 빼기", () => { foreach (var x in sel) x.Group = null; Tidy(); Strip.Relayout(); }, Ic.Folder);
             if (sel.Count > 1 && sel.Count <= 4) m.Add("분할", () => { foreach (var x in sel.Skip(1)) SplitWith(sel[0], x); Unpick(); }, Ic.Split); else if (t != Cur) m.Add("지금 탭과 나란히", () => SplitWith(Cur, t), Ic.Split); if (sel.Count == 2 && sel.All(x => Urls.IsWeb(x.Url))) m.Add("둘을 비교", () => { Unpick(); Compare.Start(this, sel[0], sel[1]); }, Ic.Compare); else if (sel.Count == 1 && t != Cur && Cur != null && Urls.IsWeb(t.Url) && Urls.IsWeb(Cur.Url)) m.Add("지금 탭과 비교", () => Compare.Start(this, Cur, t), Ic.Compare); else if (sel.Count == 1 && Urls.IsWeb(t.Url)) m.Add("새로 받은 것과 비교", () => Compare.Fresh(this, t), Ic.Compare); if (SplitOf(t) != null) m.Add("분할 끝내기", () => { var s = SplitOf(t); Splits.Remove(s); foreach (var x in s.L) if (x != Cur) x.SetShown(false); ShowCur(); }, Ic.Split);
             { var s = m.Sub("다른 곳으로 옮기기", Ic.Window); m.Add("새 창", () => TearOff(sel, new Point(Location.X + D(200), Location.Y + D(60))), Ic.Window, null, Tabs.Count > sel.Count, false, s); foreach (var w in App.Windows.Where(w => w != this && w.Private == Private && w.Profile == Profile && !w.Small)) { var ww = w; m.Add(ww.Cur?.ShownTitle ?? "?", () => { foreach (var x in sel) ww.TakeOver(x, ww.Tabs.Count); }, Ic.Window, null, true, false, s); } foreach (var q in Spaces.Where(q => q.Id != t.Space)) { var qq = q; m.Add(I18n.F("작업 공간: {0}", SpaceName(q.Id)), () => { bool cur = sel.Contains(Cur); var nx = cur ? VisibleTabs().FirstOrDefault(x => !sel.Contains(x)) : null; foreach (var x in sel) { x.Space = qq.Id; x.Group = null; x.Parent = null; } if (nx != null) Select(nx); else if (cur) Open(Tab.Start, null, true); Strip.Relayout(); }, Ic.Box, null, true, false, s); } }

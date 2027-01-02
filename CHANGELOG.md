@@ -1,4 +1,13 @@
 # 바뀐 점
+## 0.13.1
+- PC의 탭 또는 분할선을 오른쪽 클릭해 좌우 2분할, 상하 2분할, 3분할, 4분할을 고릅니다. Ctrl+Shift+F2부터 F5까지 순서대로 대응합니다. 화면에서 빠진 탭은 닫지 않습니다.
+- 휴대폰은 두 탭을 연 뒤 메뉴에서 좌우, 상하, 자동 배치를 고릅니다. 반반 보기로 돌아갈 때 손잡이도 가운데로 옮깁니다.
+
+---
+
+- Right-click a tab or divider to switch between side-by-side, stacked, three and four panes on Windows. Ctrl+Shift+F2 through F5 select those layouts. Extra tabs stay open.
+- On Android, choose side-by-side, stacked or automatic orientation for two tabs. Equalizing the panes now resets the divider too.
+
 ## 0.13.0
 - PC 메뉴의 멀티 뷰에서 탭을 네 개까지 추가하고 칸 크기를 균등하게 맞출 수 있습니다. 두세 칸에서는 방향도 바꿀 수 있습니다.
 - 휴대폰 메뉴에서 같은 모드의 웹페이지 두 개를 함께 보고, 옆 탭을 바꾸거나 반반 보기로 되돌릴 수 있습니다.
