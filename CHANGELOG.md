@@ -1,4 +1,15 @@
 # 바뀐 점
+## 0.13.0
+- PC 메뉴의 멀티 뷰에서 탭을 네 개까지 추가하고 칸 크기를 균등하게 맞출 수 있습니다. 두세 칸에서는 방향도 바꿀 수 있습니다.
+- 휴대폰 메뉴에서 같은 모드의 웹페이지 두 개를 함께 보고, 옆 탭을 바꾸거나 반반 보기로 되돌릴 수 있습니다.
+- PC 설정에 분류별 바로가기를 추가하고 휴대폰은 빠른 설정과 전체 설정으로 나눴습니다.
+
+---
+
+- Choose up to four tabs in Multi-view on Windows, equalize pane sizes or rotate a two- or three-pane layout.
+- Pair two pages in the same mode on Android, replace the second tab or reset the divider.
+- Jump to settings sections on Windows and switch between Quick settings and All settings on Android.
+
 ## 0.12.1 (2027-01-02)
 휴대폰에서 **새 탭으로 열리는 링크를 누르면 앱이 통째로 닫히던 것**을 고쳤습니다. 검색 결과나 뉴스처럼 새 탭으로 열리는 링크가 많은 곳에서 자주 일어났습니다
 

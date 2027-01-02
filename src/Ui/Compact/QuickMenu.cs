@@ -33,7 +33,7 @@ namespace ConNet
     public sealed class QuickMenu : Layer
     {
         // 위에서부터 시계 방향으로 여덟 자리 (늘 같은 곳)
-        public static readonly (string act, string icon, string ko)[] Slots = { ("overview", "\uE8A9", "한눈에 보기"), ("splitright", Ic.Split, "분할"), ("forward", Ic.Fwd, "앞으로"), ("side", Ic.Side, "옆 칸"), ("newtab", Ic.Add, "새 탭"), ("closetab", Ic.Stop, "탭 닫기"), ("back", Ic.Back, "뒤로"), ("palette", Ic.More, "모든 기능") };
+        public static readonly (string act, string icon, string ko)[] Slots = { ("overview", "\uE8A9", "한눈에 보기"), ("splitright", Ic.Split, "멀티 뷰"), ("forward", Ic.Fwd, "앞으로"), ("side", Ic.Side, "옆 칸"), ("newtab", Ic.Add, "새 탭"), ("closetab", Ic.Stop, "탭 닫기"), ("back", Ic.Back, "뒤로"), ("palette", Ic.More, "모든 기능") };
         readonly BrowserForm _w; public int At = -1; public bool Sticky; Point _c; readonly Timer _lab = new Timer { Interval = 250 }; bool _names; float K => Dpi.Of(_w); int R => (int)(150 * K);
         public QuickMenu(BrowserForm w) { _w = w; Owner = w; _lab.Tick += (s, e) => { _lab.Stop(); _names = true; Draw(); }; }
         public bool On => Visible;
@@ -43,7 +43,7 @@ namespace ConNet
         public void Aim(int dx, int dy) { int n = Dir(dx, dy, 26 * K); if (n != At) { At = n; Draw(); } }
         public static int Dir(int dx, int dy, double dead) { if (dx * (double)dx + dy * (double)dy < dead * dead) return -1; double a = Math.Atan2(dx, -dy); if (a < 0) a += Math.PI * 2; return (int)Math.Round(a / (Math.PI / 4)) % 8; }
         public void Shut(bool run) { _lab.Stop(); int i = At; At = -1; Capture = false; Hide(); if (run && i >= 0) Run(_w, i); }
-        public static void Run(BrowserForm w, int i) => Actions.Run(w, Slots[i].act);
+        public static void Run(BrowserForm w, int i) { if (Slots[i].act == "splitright") w.MultiViewPicker(); else Actions.Run(w, Slots[i].act); }
         public bool Key(Keys k) { if (!Visible) return false; if (k == Keys.Escape) { Shut(false); return true; } if (k == Keys.Enter || k == Keys.Space) { Shut(true); return true; } int n = k == Keys.Up ? 0 : k == Keys.Right ? 2 : k == Keys.Down ? 4 : k == Keys.Left ? 6 : -1; if (n < 0) { Shut(false); return false; } At = At < 0 ? n : (At + (n == 2 || n == 4 ? 1 : 7)) % 8; Draw(); return true; }
         bool Can(int i) { var t = _w.Cur; switch (Slots[i].act) { case "back": return t != null && t.CanBack; case "forward": return t != null && t.CanNext; default: return true; } }
         void Draw()

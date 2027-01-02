@@ -250,11 +250,32 @@ fun MenuSheet() = Panel({ Ui.sheet = null }) {
     Column(verticalArrangement = gap) {
         Row(horizontalArrangement = gap) { A("back", en = t?.canBack == true); A("forward", en = t?.canForward == true); A("reload", if (t != null && t.progress < 100) T("멈춤", "Stop") else null); A("star", if (t != null && Marks.has(t.url)) T("모음에 있음", "In collection") else T("모음에 넣기", "Collect"), t != null && Marks.has(t.url)) }
         Row(horizontalArrangement = gap) { A("newtab"); A("private"); A("temp"); A("reopen", en = Browser.undos.isNotEmpty()) }
+        Row(horizontalArrangement = gap) {
+            Tile(T("멀티 뷰", "Multi-view"), Icons.Outlined.VerticalSplit, Modifier.weight(1f), on = Browser.split != null) {
+                Ui.sheet = null
+                val c = Browser.cur
+                val choices = Browser.tabs.filter { it !== c && it !== Browser.split && it.mode == c?.mode && !it.start && it !== Floats.tab }
+                if (c == null || c.start || choices.isEmpty()) {
+                    Ui.toast(T("같은 모드에서 웹페이지를 두 개 이상 열어 주세요", "Open at least two pages in the same mode"))
+                } else {
+                    val title = if (Browser.split == null) T("함께 볼 탭", "Choose another tab") else T("옆 탭 바꾸기", "Replace the other tab")
+                    Ui.ask(Ask.Pick(null, title, "", choices.map { it.id to it.name }) { id ->
+                        val other = choices.find { it.id == id }
+                        if (Browser.cur === c && other != null && other in Browser.tabs && !other.start && other !== Floats.tab) Browser.pair(c, other)
+                    })
+                }
+            }
+            if (Browser.split != null) {
+                Tile(T("반반 보기", "Equal panes"), Icons.Outlined.VerticalSplit, Modifier.weight(1f)) { Ui.stage?.split(.5f); Ui.sheet = null }
+                A("unpair", T("멀티 뷰 끝내기", "End multi-view"))
+            }
+
+        }
         Row(horizontalArrangement = gap) { A("find", T("찾기", "Find")); A("reader"); A("translate"); A("share") }
         Row(horizontalArrangement = gap) { A("marks"); A("history"); A("downloads", if (Downloads.busy > 0) T("받는 중 ${Downloads.busy}", "Getting ${Downloads.busy}") else null, Downloads.busy > 0); A("settings") }
         Row(horizontalArrangement = gap) { A("follow", T("바뀌면 알리기", "Tell me")); Follows.ver; A("follows", T("바뀐 곳", "Changes") + Follows.fresh.let { if (it > 0) " $it" else "" }, Follows.fresh > 0); A("fix", T("페이지 고치기", "Change page"), pg && t!!.let { Fixes.ver; !it.fixOff && Fixes.forUrl(it.url).isNotEmpty() }); A("path") }
         Row(horizontalArrangement = gap) { A("later"); A("laterlist"); A("pinnote"); A("board") }
-        Row(horizontalArrangement = gap) { A("desktop", T("PC 화면", "Desktop site"), pg && Sites.eff(t!!.site, "desktop", "desktop") == "on"); A("capture", T("전체 캡처", "Capture")); A("print"); if (Browser.split != null) A("unpair", T("나란히 끝", "End split")) else Tile(T("나란히 보기", "Side by side"), Icons.Outlined.VerticalSplit, Modifier.weight(1f), enabled = Browser.tabs.size > 1) { Ui.sheet = null; val c = Browser.cur!!; Ui.ask(Ask.Pick(null, T("함께 볼 탭", "Which tab beside this?"), "", Browser.tabs.filter { it !== c && it.mode == c.mode }.takeLast(12).map { it.id to it.name }) { id -> Browser.tab(id)?.let { Browser.pair(c, it) } }) } }
+        Row(horizontalArrangement = gap) { A("desktop", T("PC 화면", "Desktop site"), pg && Sites.eff(t!!.site, "desktop", "desktop") == "on"); A("capture", T("전체 캡처", "Capture")); A("print") }
     }
     Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { Ui.open("settings"); Ui.settingAt = "ram.mb" }.padding(horizontal = 8.dp, vertical = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { LaunchedEffect(Unit) { Mem.sample() }; Icon(Icons.Outlined.Memory, null, Modifier.size(18.dp), tint = l.sub); Sub(T("메모리 사용량 ", "Memory ") + (if (Mem.mb > 0) T("약 ${Mem.mb} MB", "about ${Mem.mb} MB") else "…") + T("  ·  살아 있는 탭 ${Browser.live}  ·  쉬는 탭 ${Browser.resting}", "  ·  ${Browser.live} live  ·  ${Browser.resting} resting"), Modifier.weight(1f)) }
 }

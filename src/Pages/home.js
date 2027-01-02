@@ -22,8 +22,16 @@ const MORE = { mem: () => [...sets('perf'), rows([{ t: '작업 관리자', d: '�
 PAGES.settings = async (b, _, g) => {
   const d = { tasks: await call('tasks'), shield: await call('shield') }, says = []; const said = id => { const p = h('p.say', { 'aria-live': 'polite' }); says.push(() => { p.textContent = SAY[id](d); }); return p; }, upd = () => says.forEach(f => f());
   const panel = (id, title, ctl, say) => { const more = h('div.more', { hidden: true }), tg = h('button.q', { type: 'button', 'aria-expanded': 'false', onclick: () => { const open = more.hidden; more.hidden = !open; tg.setAttribute('aria-expanded', String(open)); tg.replaceChildren(T(open ? '접기' : '자세히'), ic(open ? G.up : G.down)); if (open && !more.childNodes.length) more.append(...MORE[id]().filter(Boolean)); } }, T('자세히'), ic(G.down)); return h('section.panel', { id: 'p-' + id }, h('div.top', h('h2', T(title)), ctl, tg), say, more); };
+  const shortcuts = [...Object.keys(LEVELS).map(id => [id, LEVELS[id][0]]), ['look','모양'], ['other','그 밖에']];
+  b.append(h('div.settingsNav', {role:'navigation', 'aria-label': T('설정 바로가기')}, shortcuts.map(([id,title]) =>
+    h('button', {type:'button', onclick: () => {
+      const target = b.querySelector('#p-' + id);
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    }}, T(title)))));
   for (const id in LEVELS) { const p = said(id); b.append(panel(id, LEVELS[id][0], scale(id, upd), p)); }
   const th = h('select', { 'aria-label': T('테마'), onchange: () => setOpt('theme', th.value) }, Object.entries(TNAME).map(([v, t]) => h('option', { value: v, selected: v === S.opts.theme }, T(t)))); b.append(panel('look', '모양', h('div.scale', { style: 'background:none;border:0;padding:0' }, th, ...[['글자와 단추', 'ui.scale']].map(([t, k]) => { const n = h('span.d.num', S.opts[k] + '%'); const st = s => btn(s > 0 ? '크게' : '작게', async () => { const v = Math.max(80, Math.min(200, S.opts[k] + s * 10)); await setOpt(k, v); n.textContent = v + '%'; }); return h('span', { style: 'display:inline-flex;gap:6px;align-items:center' }, st(-1), n, st(1)); })), styleCards()));
-  b.append(h('section.panel', h('div.top', h('h2', T('그 밖에'))), h('div.tiles', [['start', '시작과 탭'], ['dl', '내려받기'], ['page', '페이지와 번역'], ['app', '기본 브라우저와 처음 설정']].map(([k, t], i) => { const x = h('details', { 'data-s': k }, h('summary', T(t))); x.addEventListener('toggle', () => { if (x.open && x.childNodes.length === 1) x.append(rows(SETS.settings[i].slice(1))); }); return x; }), [['search', '검색 엔진'], ['keys', '단축키와 제스처'], ['privacy', '연결과 개인 정보'], ['profiles', '프로필과 컨테이너'], ['sync', '휴대폰과 맞추기'], ['about', '정보']].map(([p, t]) => h('a.tile', { href: '#' + p }, T(t), ic('\uE76C'))))));
+  b.append(h('section.panel', {id:'p-other'}, h('div.top', h('h2', T('그 밖에'))), h('div.tiles', [['start', '시작과 탭'], ['dl', '내려받기'], ['page', '페이지와 번역'], ['app', '기본 브라우저와 처음 설정']].map(([k, t], i) => { const x = h('details', { 'data-s': k }, h('summary', T(t))); x.addEventListener('toggle', () => { if (x.open && x.childNodes.length === 1) x.append(rows(SETS.settings[i].slice(1))); }); return x; }), [['search', '검색 엔진'], ['keys', '단축키와 제스처'], ['privacy', '연결과 개인 정보'], ['profiles', '프로필과 컨테이너'], ['sync', '휴대폰과 맞추기'], ['about', '정보']].map(([p, t]) => h('a.tile', { href: '#' + p }, T(t), ic('\uE76C'))))));
   upd(); every(3000, async () => { d.tasks = await call('tasks'); d.shield = await call('shield'); if (alive(g)) upd(); });
 };

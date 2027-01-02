@@ -22,10 +22,39 @@ namespace ConNet
         }
         static string Paste() { if (App.Quiet) return LastCopy; try { return Clipboard.ContainsText() ? Clipboard.GetText().Trim() : ""; } catch { return ""; } }
 
+        public void MultiViewPicker()
+        {
+            if (Cur == null) return;
+            var m = new Menu(this);
+            MultiView(m, true);
+            m.Pop(System.Windows.Forms.Cursor.Position);
+        }
+        void MultiView(Menu m, bool direct = false)
+        {
+            var active = Cur;
+            if (active == null) return;
+            var menu = direct ? null : m.Sub("멀티 뷰", Ic.Split);
+            var group = SplitOf(active);
+            if (group != null)
+            {
+                if (group.L.Count < 4) m.Add("가로 · 세로 전환", () => { TurnSplit(); App.Touch(); }, to: menu);
+                m.Add("칸 크기 균등하게", () => { group.A = group.B = .5; ShowCur(); App.Touch(); }, to: menu);
+                m.Add("멀티 뷰 끝내기", Unsplit, to: menu);
+            }
+            if (group?.L.Count == 4) return;
+            m.Add("새 탭 추가", () => SplitWith(active, Open(Tab.Start, active, false)), to: menu);
+            foreach (var tab in VisibleTabs().Where(x => x != active && SplitOf(x) == null))
+            {
+                var title = tab.ShownTitle;
+                m.Add(title.Length > 55 ? title.Substring(0, 54) + "…" : title, () => {
+                    if (Cur == active && Tabs.Contains(tab) && SplitOf(tab) == null) SplitWith(active, tab);
+                }, to: menu);
+            }
+        }
         public void MainMenu(Point p)
         {
             var hide = new HashSet<string>(Opts.Words("menu.hide")); var m = new Menu(this); void A(string id, bool on = true, bool check = false, ToolStripMenuItem to = null) { if (!hide.Contains(id)) m.Act(this, id, on, check, to); } bool web = Cur != null && Cur.C != null && !Cur.Inside;
-            A("newtab"); A("newwindow"); A("private"); if (!Private) A("gone"); m.Sep(); A("bookmarks"); A("history"); A("downloads"); A("board"); A("laterlist"); { int fn = !Private && Profile.HasFollows ? Profile.Follows.NewCount : 0; if (!hide.Contains("followlist")) m.Add(I18n.T("바뀐 곳") + (fn > 0 ? "  " + fn : ""), () => Actions.Run(this, "followlist"), Ic.Bell, Keymap.Show("followlist")); } A("cleardata"); m.Sep(); m.Add(I18n.F("크기 {0}%", (int)Math.Round((Cur?.Zoom ?? 1) * 100)), () => Cur?.SetZoom(Opts.Num("zoom.def") / 100), Ic.Zoom, Keymap.Show("zoomreset"), web); var z = (ToolStripMenuItem)m.Items[m.Items.Count - 1]; z.DropDown.BackColor = Skin.Cur.Surface; ((ToolStripDropDownMenu)z.DropDown).Renderer = m.Renderer; z.DropDown.Font = m.Font; foreach (var v in new[] { 50, 75, 90, 100, 110, 125, 150, 200, 300 }) { int vv = v; m.Add(v + "%", () => Cur?.SetZoom(vv / 100.0), null, null, true, Cur != null && (int)Math.Round(Cur.Zoom * 100) == v, z); } A("fullscreen"); m.Sep();
+            A("newtab"); MultiView(m); A("newwindow"); A("private"); if (!Private) A("gone"); m.Sep(); A("bookmarks"); A("history"); A("downloads"); A("board"); A("laterlist"); { int fn = !Private && Profile.HasFollows ? Profile.Follows.NewCount : 0; if (!hide.Contains("followlist")) m.Add(I18n.T("바뀐 곳") + (fn > 0 ? "  " + fn : ""), () => Actions.Run(this, "followlist"), Ic.Bell, Keymap.Show("followlist")); } A("cleardata"); m.Sep(); m.Add(I18n.F("크기 {0}%", (int)Math.Round((Cur?.Zoom ?? 1) * 100)), () => Cur?.SetZoom(Opts.Num("zoom.def") / 100), Ic.Zoom, Keymap.Show("zoomreset"), web); var z = (ToolStripMenuItem)m.Items[m.Items.Count - 1]; z.DropDown.BackColor = Skin.Cur.Surface; ((ToolStripDropDownMenu)z.DropDown).Renderer = m.Renderer; z.DropDown.Font = m.Font; foreach (var v in new[] { 50, 75, 90, 100, 110, 125, 150, 200, 300 }) { int vv = v; m.Add(v + "%", () => Cur?.SetZoom(vv / 100.0), null, null, true, Cur != null && (int)Math.Round(Cur.Zoom * 100) == v, z); } A("fullscreen"); m.Sep();
             if (!hide.Contains("page")) { var s = m.Sub("이 페이지", Ic.Page); foreach (var id in new[] { "find", "print", "pdf", "savepage", "capture", "reader", "speak", "pip", "qr", "darkpage", "fixpage" }) m.Act(this, id, web, false, s); m.Act(this, "share", web && Shell.FindApp("ShareNow") != null, false, s); m.Act(this, "clearsite", web, false, s); }
             if (!hide.Contains("tabs")) { var s = m.Sub("탭과 창", Ic.Tabs); foreach (var id in new[] { "splitright", "compare", "comparefresh", "workspaces", "grouptab", "groupsite", "closedup", "sleepothers", "discardothers", "reopen", "searchtabs", "tabsside", "sessions" }) m.Act(this, id, true, false, s); }
             if (!hide.Contains("tools")) { var s = m.Sub("도구", Ic.Dev); foreach (var id in new[] { "tasks", "sound", "soundstop", "shields", "extensions", "scripts", "translate", "picker" }) m.Act(this, id, true, false, s); m.Sep(s); m.Act(this, "game", true, GameMode.Active, s); m.Act(this, "saver", true, Governor.Saver, s); if (Opts.On("dev.menu")) { m.Sep(s); foreach (var id in new[] { "devtools", "source", "devpage", "emulate", "flags" }) m.Act(this, id, id == "flags" || id == "devpage" || web, false, s); } }
