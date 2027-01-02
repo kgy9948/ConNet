@@ -16,8 +16,8 @@ android {
         applicationId = "com.namulabs.connet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "0.14.1"
+        versionCode = 26
+        versionName = "0.14.2"
         buildConfigField("String", "UPDATE_BASE", "\"" + ((findProperty("updateBase") as String?) ?: "") + "\"")   // 업데이트 시험용 주소 (배포판은 빈칸)
         buildConfigField("boolean", "SELF_UPDATE", "true")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

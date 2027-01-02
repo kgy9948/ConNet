@@ -1,4 +1,12 @@
 # 바뀐 점
+## 0.14.2
+
+유튜브 안내창의 내용만 숨기지 않습니다. Windows에서 다른 창의 배경이나 스크롤 설정을 강제로 지우지 않습니다.
+
+---
+
+Keep YouTube modal content visible and let dialogs release their own backdrop and scroll lock.
+
 ## 0.14.1
 
 광고 차단을 끄면 필터 목록으로 링크에서 값을 지우지 않습니다. Windows에서 뒤늦은 숨김 처리를 막고 Android에서는 새 창을 연 사이트의 설정도 확인합니다.

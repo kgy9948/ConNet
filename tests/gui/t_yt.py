@@ -20,6 +20,17 @@ go(); ok(E('r0') == ['videoDetails,streamingData', 2], '처음 자료에서 광�
 d = lambda q: E("getComputedStyle(document.querySelector('%s')).display" % q); ok(d('ytd-ad-slot-renderer') == d('.ytp-ad-overlay-container') == 'none' and d('ytd-merch-shelf-renderer') == 'block' and d('#k') == 'block', '광고 칸만 가림'); b.cmd('t.set', k='yt.shelf', v=True)
 E("movie_player.classList.add('ad-showing')"); ok(b.until(lambda: E('window.sk') == 1, 4), '남은 광고는 건너뛰기를 누름'); ok(b.until(lambda: E("document.querySelector('video').muted") is False, 4), '소리를 원래대로')
 b.cmd('t.set', k='yt.level', v='strong'); body.clear(); go(); ok(len(body) == 2 and all('"isInlinePlaybackNoAd":true' in x for x in body), '세게: 요청도 바꿈', body[:1]); ok(d('ytd-merch-shelf-renderer') == 'none', '상품 칸 끄고 켜기'); b.cmd('t.set', k='yt.level', v='weak'); go(); ok('adPlacements' in E('r0')[0], '약하게: 자료는 그대로'); b.cmd('t.set', k='yt.level', v='std')
+go()
+E('''(()=>{
+const modal=document.createElement('tp-yt-paper-dialog'); modal.id='test-dialog';
+modal.innerHTML='<ytd-enforcement-message-view-model style="display:block">notice</ytd-enforcement-message-view-model>';
+const back=document.createElement('tp-yt-iron-overlay-backdrop');back.id='other-backdrop';
+document.body.style.overflow='hidden';
+modal.close=()=>{window.closedModal=true;modal.remove();document.body.style.overflow='auto'};
+document.body.append(back,modal);
+})()''')
+ok(b.until(lambda:E("!!window.closedModal"), 2), 'dialog uses close')
+ok(E("!!document.getElementById('other-backdrop') && document.body.style.overflow==='auto'"),'unrelated backdrop and restored scroll preserved')
 go(); E("document.body.insertAdjacentHTML('beforeend','<tp-yt-paper-dialog><ytd-enforcement-message-view-model>x</ytd-enforcement-message-view-model></tp-yt-paper-dialog>')"); G = lambda k_: b.cmd('t.ytstate')['r']['at']; ok(b.until(lambda: G('yt.mode') == 1, 8), '안내가 뜨면 저절로 다음 방법', (G('yt.mode'), b.st()['toast'])); ok(b.until(lambda: E('window.r0') and E("!document.querySelector('ytd-enforcement-message-view-model')"), 8), '다시 열림')
 for i in range(9):
     if b.cur()['bars']: break
