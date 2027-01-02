@@ -52,7 +52,7 @@ namespace ConNet
             {
                 // 표준: 다른 사이트에서 오는 것만 막음 (사이트 자신의 기능이 깨지지 않게) · 엄격: 모두
                 var hit = default(Hit); var eng = ListStore.Mine; bool mine = false; if (eng != null) { hit = eng.Check(_q); mine = hit.Rule >= 0; if (hit.Allow >= 0) goto pass; }
-                if (!hit.Block && ListStore.Current != null && Yt.Nets(this, src)) { eng = ListStore.Current; hit = eng.Check(_q); mine = false; }
+                if (!hit.Block && ListStore.Current != null && (_shAds == "strict" || _q.Third || Yt.Is(src)) && Yt.Nets(this, src)) { eng = ListStore.Current; hit = eng.Check(_q); mine = false; }
                 if (hit.Block)
                 {
                     string res = hit.Redirect; var alt = res != null ? Neutral.Response(res) : ty == RType.Frame ? Neutral.Response("noopframe") : null; if (alt != null) e.Response = alt; else Refuse(e); Count(_q.HostName, u, hit.Rule); if (row != null) { row.Act = res != null ? "neutral" : "block"; row.Rule = ListStore.RuleText(eng, hit.Rule); } Tick(t0); return;

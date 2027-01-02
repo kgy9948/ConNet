@@ -61,7 +61,7 @@ object Shield {
             if (q.set(url, from, type) && !(!main && Calm.guard(url, q.hostName, Psl.site(q.hostName) == Psl.site(t.pageHost), c.calm)) && !(!main && Yt.vital(q.hostName, url))) {
                 var h: Hit? = null
                 if (mine != null) { val x = mine.check(q); if (x.block || x.allow >= 0) { h = x; by = mine } }
-                if (h == null && eng != null) { h = eng.check(q); by = eng }
+                if (h == null && eng != null && (main || c.ads == "strict" || q.third || Yt.isYt(t.pageHost))) { h = eng.check(q); by = eng }
                 if (h != null && h.block) {
                     if (main) { if (t.passHost != q.hostName) { t.blockedPage(url, Lists.ruleText(by, h.rule)); out = resp("text/html", "<!DOCTYPE html><title></title>".toByteArray()); act = "block"; rule = h.rule } }
                     else { out = h.redirect?.let { Neutral.of(it) } ?: refuse(type); act = if (h.redirect != null) "neutral" else "block"; rule = h.rule }

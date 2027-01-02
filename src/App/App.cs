@@ -40,6 +40,7 @@ namespace ConNet
         public static void Post(Action a) { try { Ui.BeginInvoke(a); } catch { } }
         static void OnOpt(string k)
         {
+            if (k == "yt.on" || k == "yt.mode" || k == "shield.on") Yt.ResetRetry();
             if (k == "now.on") NowWeb.Look(true); if (k == "path.words" && !Opts.On(k)) foreach (var p in Profile.All) p.History.ForgetWords(); if (!k.StartsWith("pip.") && !k.StartsWith("now.") && !k.StartsWith("follow.") && !k.StartsWith("path.")) Tab.Rev++; if (k == "theme" || k.StartsWith("theme.") || k.StartsWith("palette.") || k == "density" || k == "ui.scale" || k == "skin.custom") Skin.Load(); if (k == "lang") { I18n.Init(Opts.Str("lang")); foreach (var w in Windows) w.SkinChanged(); }
             if (k == "filters.mine") Task.Run(() => { ListStore.CompileMine(); Tab.Rev++; }); if (k == "lists.on" || k == "lists.custom" || k == "cookiebanner") Task.Run(() => ListStore.Update(false)); if (k == "dev.rules") DevRules.Load(); if (k == "keys") Keymap.Load(); if (k == "page.scheme" || k == "theme") foreach (var t in Tabs.Where(x => x.C != null)) try { t.W.Profile.PreferredColorScheme = Tab.Scheme(); } catch { }
             foreach (var w in Windows.ToList()) w.OptChanged(k); if (k.StartsWith("net.") || k == "proxy" && Roads.Now != null) Roads.Changed();

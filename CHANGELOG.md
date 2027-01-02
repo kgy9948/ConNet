@@ -1,4 +1,14 @@
 # 바뀐 점
+## 0.14.0
+
+- 유튜브 광고 차단기 v2.5는 광고 재생 중에만 소리를 끄고 건너뛰기를 찾습니다. 자동 재시도는 선택한 방법을 덮어쓰지 않습니다.
+- 표준 차단에서 일반 사이트 자체 요청을 보호하고 시작 화면과 창 아이콘을 바꿨습니다.
+
+---
+
+- YouTube ad blocker v2.5 handles ads without seeking the content video. Retries preserve the selected method.
+- Standard blocking protects first-party requests on ordinary sites. Updated launch and window artwork.
+
 ## 0.13.2
 - Windows에서 소리를 재생할 때 볼륨 믹서에 ConNet 이름과 아이콘을 표시하도록 요청합니다.
 

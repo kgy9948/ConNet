@@ -48,23 +48,73 @@
   let hid = [], hidAt = 0, bare = ''; const back = () => { for (const x of hid) x.style.removeProperty('display'); hid = []; hidAt = 0; }, lift = now => { for (const e of errs()) { const x = e.closest('#error-screen,#player-error-message-container') || e; x.style.setProperty('display', 'none', 'important'); hid.push(x); } count.note++; hidAt = now; };
   let needs = ''; const need = p => { try { return /LOGIN_REQUIRED|AGE_|CONTENT_CHECK/.test(p.getPlayerResponse().playabilityStatus.status); } catch (e) { return false; } }; let wrongN = 0, deadAt = 0, runs = '';
   // 손님 재생기를 쓰는 페이지: 어느 영상인지만 알리고 안내 상자를 치움
-  const lean = () => { if (vid && vid !== segV) { segV = vid; segs = []; say({ t: 'video', v: vid, c: '', cn: '', n: count }); } const en = $('ytd-enforcement-message-view-model'); if (en && B.notice) { (en.closest('tp-yt-paper-dialog') || en).remove(); D.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach(x => x.remove()); if (D.body) D.body.style.removeProperty('overflow'); count.note++; } };
+  const lean = () => { if (vid && vid !== segV) { segV = vid; segs = []; say({ t: 'video', v: vid, c: '', cn: '', n: count }); } const en = $('ytd-enforcement-message-view-model'); if (!M.veil && en && B.notice) { (en.closest('tp-yt-paper-dialog') || en).remove(); D.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach(x => x.remove()); if (D.body) D.body.style.removeProperty('overflow'); count.note++; } };
   // v2: 광고가 나오는 동안 재생기 위에 그 영상의 정지 그림을 덮고, 끝나면 걷음. 재생기의 것은 고치지 않음
   let cover = null; const veil = (p, on) => { if (!on) { if (cover) { cover.remove(); cover = null; } return; } if (cover && cover.isConnected) return; cover = D.createElement('div'); cover.setAttribute('aria-hidden', 'true'); cover.style.cssText = 'position:absolute;inset:0;z-index:58;background:#000 center/contain no-repeat;pointer-events:none'; if (vid) cover.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg")'; p.append(cover); };
+  // v2.5 owns only the active ad. Never seek a reused content video.
+  let activeAd = null;
+  function releaseAd() {
+    const a = activeAd;
+    activeAd = null;
+    veil(null, false);
+    if (!a) return;
+    a.observer.disconnect();
+    a.v.removeEventListener('emptied', releaseAd);
+    try { if (a.v.playbackRate === a.speed) a.v.playbackRate = a.rate; } catch (_) {}
+    if (a.v.muted && !a.muted) a.v.muted = false;
+    adAt = 0;
+  }
+  function handleAd(p, v, now) {
+    if (activeAd && (activeAd.v !== v || activeAd.p !== p || activeAd.src !== v.currentSrc)) releaseAd();
+    if (!v) return;
+    if (!activeAd) {
+      const observer = new MutationObserver(() => {
+        if (activeAd && activeAd.p === p && (!p.isConnected || !p.contains(v) ||
+            !(p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')))) releaseAd();
+      });
+      activeAd = {p, v, src:v.currentSrc, muted:v.muted, rate:v.playbackRate, speed:0, observer, next:0, at:v.currentTime, moved:now};
+      observer.observe(p, {attributes:true, attributeFilter:['class'], childList:true, subtree:true});
+      v.addEventListener('emptied', releaseAd);
+      adAt = now;
+      v.muted = true;
+      if (M.fast && !v.paused && Number.isFinite(v.duration) && v.duration > 0 && v.duration < 400 && v.playbackRate < 8) {
+        try { v.playbackRate = 8; activeAd.speed = 8; count.fast++; } catch (_) {}
+      }
+      veil(p, true);
+    }
+    const a = activeAd;
+    if (!a) return;
+    const waiting = !v.paused || (!v.currentSrc && v.readyState === 0);
+    if (!waiting || v.currentTime !== a.at) { a.at = v.currentTime; a.moved = now; }
+    if (now - adAt > Math.max(5, CFG.wait || 8) * 1000) veil(p, false);
+    if (waiting && now - a.moved > (CFG.wait || 8) * 1000) report('ad');
+    if (now < a.next) return;
+    const buttons = p.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text');
+    for (const el of buttons) {
+      const b = el.closest('button') || el;
+      if (!vis(b) || b.disabled || b.getAttribute('aria-disabled') === 'true' || getComputedStyle(b).visibility === 'hidden') continue;
+      a.next = now + 750;
+      b.click(); count.skip++; break;
+    }
+  }
+  if (M.veil) {
+    window.addEventListener('pagehide', releaseAd);
+    D.addEventListener('yt-navigate-start', releaseAd);
+  }
   const tick = () => {
     const p = pick(), v = p && p.querySelector('video'), now = Date.now(); if (p && p.getVideoData) try { const d = p.getVideoData(); if (d && d.video_id && !p.classList.contains('ad-showing') && d.video_id !== vid) { vid = d.video_id; chan = ''; chanName = d.author || ''; } } catch (e) { }
     if ((allow.size || !chan) && p && p.getPlayerResponse) try { const d = p.getPlayerResponse().videoDetails; if (d && d.videoId === vid && d.channelId) chan = d.channelId; } catch (e) { }
-    if (vid && vid !== segV) { segV = vid; segC = ''; segs = []; told = ''; ran = 0; wrongN = 0; deadAt = 0; noteN = 0; pend = null; movedAt = 0; back(); bare = ''; } if (vid && segC !== vid + chan) { segC = vid + chan; say({ t: 'video', v: vid, c: chan, cn: chanName, n: count }); } const see = seeing(); if (sheet && sheet.disabled !== see) sheet.disabled = see; if (see) return; const ad = !!p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')) && !(v && main(p, v));
+    if (vid && vid !== segV) { segV = vid; segC = ''; segs = []; told = ''; ran = 0; wrongN = 0; deadAt = 0; noteN = 0; pend = null; movedAt = 0; back(); bare = ''; } if (vid && segC !== vid + chan) { segC = vid + chan; say({ t: 'video', v: vid, c: chan, cn: chanName, n: count }); } const see = seeing(); if (sheet && sheet.disabled !== see) sheet.disabled = see; if (see) { if (activeAd) releaseAd(); return; } const ad = !!p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')) && !(v && main(p, v));
     if (v !== lastV) { lastV = v; lastT = -1; } if (v && !ad && lastT >= 0 && v.currentTime > lastT) movedAt = now;
-    if (M.veil && p) veil(p, ad && B.video && !see);
+    if (M.veil) { if (ad && B.video) { handleAd(p, v, now); return; } if (activeAd) releaseAd(); }
     if (ad && B.video) {
       // 여러 광고가 이어지면 하나씩 셈 (길이가 바뀜 · 처음으로 돌아감). 되감기만 되풀이하면 모두 합쳐 네 배까지
       const key = v ? v.currentSrc + Math.round(v.duration || 0) : '', at = v ? v.currentTime : 0; if (!adAt) { adAt = adFrom = now; } else if ((key !== adKey || at < adT - 1) && now - adFrom < CFG.wait * 4000) { adAt = now; } adKey = key; adT = at; if (M.skip) { const b = p.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button'); if (vis(b)) { b.click(); count.skip++; } }
       if (M.fast && v) { if (!kept) kept = { v, m: v.muted, r: v.playbackRate }; v.muted = true; if (isFinite(v.duration) && v.duration > 0 && v.duration < 400) { if (v.currentTime < v.duration - .3) { v.currentTime = v.duration - .1; count.jump++; } } else if (v.playbackRate < 8) { try { v.playbackRate = 16; count.fast++; } catch (e) { } } }
       if (now - adAt > CFG.wait * 1000) { report('ad'); if (!v || v.readyState < 3) { adAt = now; told = ''; } }
     } else { adAt = 0; if (kept) { kept.v.muted = kept.m; kept.v.playbackRate = kept.r; kept = null; } }
-    const en = $('ytd-enforcement-message-view-model'); if (en && B.notice) { (en.closest('tp-yt-paper-dialog') || en).remove(); D.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach(x => x.remove()); if (D.body) D.body.style.removeProperty('overflow'); count.note++; if (v && v.paused) v.play().catch(() => { }); if (now - noteAt > 4000) { noteAt = now; noteN++; stuck('notice'); } }
-    if (B.still) { window._lact = now; const c = $('yt-confirm-dialog-renderer'); if (v && v.paused && vis(c)) { const k = c.querySelector('#confirm-button button,#confirm-button'); if (k) k.click(); } }
+    const en = $('ytd-enforcement-message-view-model'); if (!M.veil && en && B.notice) { (en.closest('tp-yt-paper-dialog') || en).remove(); D.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach(x => x.remove()); if (D.body) D.body.style.removeProperty('overflow'); count.note++; if (v && v.paused) v.play().catch(() => { }); if (now - noteAt > 4000) { noteAt = now; noteN++; stuck('notice'); } }
+    if (!M.veil && B.still) { window._lact = now; const c = $('yt-confirm-dialog-renderer'); if (v && v.paused && vis(c)) { const k = c.querySelector('#confirm-button button,#confirm-button'); if (k) k.click(); } }
     if (p && !ad && /^\/(watch|embed|shorts)/.test(location.pathname)) { if (hidAt && now - hidAt > 3000) { if (movedAt > hidAt) hidAt = 0; else back(); }
       if (wrong(p)) { if (B.notice && v && vis(p) && now - movedAt < 2000) lift(now); else if (B.notice && v && vis(p) && v.readyState > 2 && bare !== vid) { bare = vid; lift(now); v.play().catch(() => { }); } else if (++wrongN > 2) stuck('refused'); } else if (CFG.gone && needs !== vid && need(p)) { needs = vid; say({ t: 'need', v: vid }); } else wrongN = 0;
       // 오류 화면조차 없이 검은 채로 시작하지 않음 (누르기를 기다리는 것 · 예고된 방송 · 못 트는 영상은 빼고): 연결이 느린 것인지는 앱이 확인

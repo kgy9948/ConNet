@@ -15,7 +15,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.13.2</Version>
+    <Version>0.14.0</Version>
     <Product>ConNet</Product>
     <Company>NAMU.LABS</Company>
     <AssemblyTitle>ConNet</AssemblyTitle>
@@ -48,6 +48,7 @@
     <EmbeddedResource Include="src\i18n_en.tsv" LogicalName="i18n_en.tsv" />
     <EmbeddedResource Include="src\Kit\kit.i18n_en.tsv" LogicalName="kit.i18n_en.tsv" />
     <EmbeddedResource Include="src\Pages\**\*" LogicalName="pages/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="app.ico" LogicalName="ConNet.ico" />
     <EmbeddedResource Include="src\Scripts\**\*" LogicalName="js/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

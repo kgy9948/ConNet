@@ -15,11 +15,13 @@ namespace ConNet
         public static readonly string Ev = "y" + Guid.NewGuid().ToString("N").Substring(0, 12); public const string Host = "player.connet.internal"; public static bool Is(string host) => Regex.IsMatch(host ?? "", @"(^|\.)(youtube\.com|youtube-nocookie\.com)$");
         public static bool On => Opts.On("yt.on") && Opts.On("shield.on");
         // 방법 묶음. 0 = 고른 세기 그대로, 막히면 차례로
-        static readonly (string name, string use, bool lists)[] Modes = { ("고른 세기", "", true), ("자료와 요청 함께", "data req hide skip fast", true), ("요청만 바꾸기", "req hide skip fast", true), ("필터 목록 빼고 자료만", "data hide skip fast", false), ("광고 차단기 v2", "hide skip fast veil", false), ("손님 재생기", "data hide skip fast guest", false) };
+        static readonly (string name, string use, bool lists)[] Modes = { ("고른 세기", "", true), ("자료와 요청 함께", "data req hide skip fast", true), ("요청만 바꾸기", "req hide skip fast", true), ("필터 목록 빼고 자료만", "data hide skip fast", false), ("광고 차단기 v2.5", "hide skip fast veil", false), ("손님 재생기", "data hide skip fast guest", false) };
         /// <summary>Light: v2 (유튜브의 자료 · 요청 · 머리글 · 목록을 전혀 건드리지 않고 나온 광고를 겉에서 덮고 넘김) · Guest: 로그인하지 않은 재생기 (저절로 돌아가는 차례에는 넣지 않음)</summary>
         const int Light = 4, Guest = 5;
         static int _now = -1;   // 거절당한 뒤 이번에 켠 동안만 쓰는 방법 (통하면 그대로, 다음에 켜면 다시 고른 것부터)
-        public static int Mode => _now >= 0 ? _now : Math.Min(Modes.Length - 1, Opts.Int("yt.mode")); public static bool Lists => Modes[Mode].lists; static string Use => Mode > 0 ? Modes[Mode].use : Opts.Str("yt.level") == "weak" ? "hide skip" : Opts.Str("yt.level") == "strong" ? "data req hide skip fast" : "data hide skip fast";
+        internal static void ResetRetry() { _now = -1; _tries.Clear(); Tab.Rev++; }
+        static int Preferred => Math.Min(Modes.Length - 1, Opts.Int("yt.mode"));
+        public static int Mode => _now >= 0 ? _now : Preferred; public static bool Lists => Modes[Mode].lists; static string Use => Mode > 0 ? Modes[Mode].use : Opts.Str("yt.level") == "weak" ? "hide skip" : Opts.Str("yt.level") == "strong" ? "data req hide skip fast" : "data hide skip fast";
         static string _allowS; static Dictionary<string, object> _allow; static Dictionary<string, object> Allow { get { string s = Opts.Str("yt.allow"); if (_allow != null && (object)s == _allowS) return _allow; _allowS = s; try { return _allow = MiniJson.Obj(MiniJson.Parse(s)) ?? new Dictionary<string, object>(); } catch { return _allow = new Dictionary<string, object>(); } } }
         // ── 필터 목록과 함께 쓰기: 유튜브를 막지 않기로 한 때에는 목록도 유튜브에서 아무것도 지우지 않음 (내가 만든 규칙은 그대로) ──
         static readonly HashSet<Profile> _signed = new HashSet<Profile>();
@@ -39,7 +41,7 @@ namespace ConNet
         static string At(Tab t, int s) { string u = Regex.Replace(t.Url.Split('#')[0], @"([?&])t=[^&]*&?", "$1").TrimEnd('&', '?'); return s > 3 && u.Contains("watch") ? u + (u.Contains("?") ? "&" : "?") + "t=" + s + "s" : u; }
         public static string Code(Profile p, bool away = false)
         {
-            if (!On || p.Sites.Ads("youtube.com") == "off") return null; var u = (away && Mode == Guest ? "data hide skip fast" : Use).Split(' ');   /* 비공개 · 사라지는 탭은 이미 로그인이 없으므로 손님 재생기가 필요 없음 */ Dictionary<string, object> F(IEnumerable<string> on, params string[] all) => all.ToDictionary(k => k, k => (object)on.Contains(k)); var kinds = new[] { "video", "overlay", "feed", "shelf", "premium", "still", "notice" };
+            if (!On || !p.Sites.Shield("youtube.com") || p.Sites.Ads("youtube.com") == "off") return null; var u = (away && Mode == Guest ? "data hide skip fast" : Use).Split(' ');   /* 비공개 · 사라지는 탭은 이미 로그인이 없으므로 손님 재생기가 필요 없음 */ Dictionary<string, object> F(IEnumerable<string> on, params string[] all) => all.ToDictionary(k => k, k => (object)on.Contains(k)); var kinds = new[] { "video", "overlay", "feed", "shelf", "premium", "still", "notice" };
             return Res.Text("js/yt.js").Replace("/*GUEST*/", Res.Text("js/yt_guest.js")).Replace("/*CFG*/{}", MiniJson.Write(MiniJson.O("ev", Ev, "m", F(u, "data", "req", "hide", "skip", "fast", "guest", "veil"), "b", F(kinds.Where(k => Opts.On("yt." + k)), kinds), "allow", J.List(Allow.Keys), "guest", Opts.On("yt.guest"), "wait", Opts.Num("yt.wait"), "free", J.List(_free), "gone", _gone.Count > 0)));
         }
         // ── 페이지가 알려 오는 것 (페이지도 흉내 낼 수 있는 말이므로 모양을 확인하고, 할 수 있는 일은 다시 읽기뿐) ──
@@ -47,8 +49,8 @@ namespace ConNet
         static readonly Dictionary<string, string> Why = new Dictionary<string, string> { { "ad", "광고가 넘어가지 않음" }, { "notice", "광고 차단 안내가 뜸" }, { "refused", "재생을 거절함" }, { "dead", "재생이 시작되지 않음" }, { "buffer", "재생이 멈춰 있음" }, { "hand", "직접 누름" } };
         /// <summary>재생기와 로그인이 돌아가는 데 쓰는 요청: 어느 방법에서도 목록으로 막지 않음 (광고 요청은 아님)</summary>
         public static bool Vital(string host, string u) => Is(host) ? Regex.IsMatch(u, @"^https://[^/]+/(youtubei/v1/(player|next|att|log_event|guide|browse|search|get_watch|verify_session)\b(?!/ad)|api/stats/(qoe|playback|watchtime|delayplay)\b|ptracking\b|s/|sw\.js|generate_204)") : host.EndsWith(".googlevideo.com") || host == "accounts.google.com" || host == "accounts.youtube.com" || host == "jnn-pa.googleapis.com" || host == "www.google.com" && u.Contains(".com/js/");
-        /// <summary>설정과 메뉴에서 고르는 것: off · 1 광고 차단기 · 2 광고 차단기 v2 · 3 손님 재생기</summary>
-        public static string Way { get { return !On ? "off" : Mode == Guest ? "3" : Mode == Light ? "2" : "1"; } set { _now = -1; _tries.Clear(); if (value == "off") { Opts.Set("yt.on", false); return; } Opts.Set("yt.mode", value == "2" ? (double)Light : 0); Opts.Set("yt.on", true); if (!Opts.On("shield.on")) Opts.Set("shield.on", true); Tab.Rev++; } }
+        /// <summary>설정과 메뉴에서 고르는 것: off · 1 광고 차단기 · 2 광고 차단기 v2.5 · 3 손님 재생기</summary>
+        public static string Way { get { return !Opts.On("yt.on") ? "off" : Preferred == Guest ? "3" : Preferred == Light ? "2" : "1"; } set { _now = -1; _tries.Clear(); if (value == "off") { Opts.Set("yt.on", false); Tab.Rev++; return; } Opts.Set("yt.mode", value == "2" ? (double)Light : 0); Opts.Set("yt.on", true); if (!Opts.On("shield.on")) Opts.Set("shield.on", true); Tab.Rev++; } }
         public static bool IdOk(string v) => Regex.IsMatch(v ?? "", @"^[\w-]{11}$");
         public static void Take(Tab t, string json)
         {
@@ -75,8 +77,8 @@ namespace ConNet
         public static async void Next(Tab t, string why)
         {
             var m = Last(t); string v = m?.S("v") ?? Regex.Match(t.Url, @"[?&]v=([\w-]{11})").Groups[1].Value; if (!IdOk(v)) { t.Win?.Toast(I18n.T("동영상을 튼 뒤에 눌러 주세요")); return; } _tries.TryGetValue(v, out int n); if (_tries.Count > 200) _tries.Clear();
-            if (n >= Light) { _tries.Remove(v); _now = -1; Opts.Set("yt.mode", 0.0); Note(I18n.T("모든 방법이 막힘")); Offer(t, v, (int)(m?.N("s") ?? 0)); return; }
-            _tries[v] = n + 1; int next = Mode >= Light ? 0 : Mode + 1; _now = -1; Opts.Set("yt.mode", (double)next); Note("→ " + I18n.T(Modes[next].name)); int s = (int)Math.Max(0, Math.Min(360000, m?.N("s") ?? 0)); t.Win?.Toast(I18n.F("유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: {0}", I18n.T(Modes[next].name))); await Task.Delay(300);
+            if (n >= Light) { _tries.Remove(v); _now = -1; Tab.Rev++; Note(I18n.T("모든 방법이 막힘")); Offer(t, v, (int)(m?.N("s") ?? 0)); return; }
+            _tries[v] = n + 1; int next = Mode >= Light ? 0 : Mode + 1; _now = next; Tab.Rev++; Note("→ " + I18n.T(Modes[next].name)); int s = (int)Math.Max(0, Math.Min(360000, m?.N("s") ?? 0)); t.Win?.Toast(I18n.F("유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: {0}", I18n.T(Modes[next].name))); int attempt = _now; await Task.Delay(300); if (t.Closed || !On || _now != attempt || !Is(Urls.Host(t.Url)) || (Last(t)?.S("v") ?? v) != v) return;
             t.Go(At(t, s));
         }
         static void Offer(Tab t, string v, int s, bool refused = false)

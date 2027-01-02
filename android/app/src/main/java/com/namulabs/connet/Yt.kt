@@ -21,10 +21,10 @@ object Yt {
 
     // 방법 묶음. 0 = 고른 세기 그대로, 막히면 차례로 (PC 판과 같은 차례)
     private class Way(val ko: String, val en: String, val use: String, val lists: Boolean)
-    private val WAYS = listOf(Way("고른 세기", "Chosen strength", "", true), Way("자료와 요청 함께", "Data and requests", "data req hide skip fast", true), Way("요청만 바꾸기", "Requests only", "req hide skip fast", true), Way("필터 목록 빼고 자료만", "Data only, without filter lists", "data hide skip fast", false), Way("광고 차단기 v2", "Ad blocker v2", "hide skip fast veil", false))
+    private val WAYS = listOf(Way("고른 세기", "Chosen strength", "", true), Way("자료와 요청 함께", "Data and requests", "data req hide skip fast", true), Way("요청만 바꾸기", "Requests only", "req hide skip fast", true), Way("필터 목록 빼고 자료만", "Data only, without filter lists", "data hide skip fast", false), Way("광고 차단기 v2.5", "Ad blocker v2.5", "hide skip fast veil", false))
     /** v2: 유튜브의 자료 · 요청 · 목록을 전혀 건드리지 않고 나온 광고를 겉에서 덮고 넘김 (PC 판과 같음) */ private const val LIGHT = 4
     /** 거절당한 뒤 이번에 켠 동안만 쓰는 방법 */ private var now = -1
-    /** 고르는 것: 1 광고 차단기 · 2 광고 차단기 v2 */ var way: Int get() = if (mode == LIGHT) 2 else 1; set(v) { now = -1; tries.clear(); val m = if (v == 2) LIGHT else 0; if (Opts.int("yt.mode") != m) Opts.set("yt.mode", m) else changed() }
+    /** 고르는 것: 1 광고 차단기 · 2 광고 차단기 v2.5 */ var way: Int get() = if (Opts.int("yt.mode") == LIGHT) 2 else 1; set(v) { now = -1; tries.clear(); val m = if (v == 2) LIGHT else 0; if (Opts.int("yt.mode") != m) Opts.set("yt.mode", m) else changed() }
     val count get() = WAYS.size; val mode get() = if (now >= 0) now else Opts.int("yt.mode").coerceIn(0, WAYS.size - 1); val modeName get() = WAYS[mode].let { T(it.ko, it.en) }
     private val use get() = if (mode > 0) WAYS[mode].use else when (Opts.str("yt.level")) { "weak" -> "hide skip"; "strong" -> "data req hide skip fast"; else -> "data hide skip fast" }
     val on: Boolean get() = Opts.on("yt.on") && Sites.eff("youtube.com", "shield", "shield.on") == "on"
@@ -59,7 +59,7 @@ object Yt {
     @Suppress("RequiresFeature")
     fun attach(v: PageView) { if (!Shield.start) return; v.yt?.let { runCatching { it.remove() } }; v.yt = null; val c = code() ?: return; v.yt = runCatching { WebViewCompat.addDocumentStartJavaScript(v, c, ORIGINS) }.onFailure { Log.w("yt $it") }.getOrNull() }
     /** 설정이 바뀜: 열린 페이지 틀 모두에 새 코드를 걸어 둠 (다시 읽을 때부터 적용) */
-    fun changed() { load(); Browser.tabs.forEach { it.web?.let(::attach) } }
+    fun changed(resetRetry: Boolean = false) { if (resetRetry) { now = -1; tries.clear() }; load(); Browser.tabs.forEach { it.web?.let(::attach) } }
 
     // ── 페이지가 알려 오는 것 (페이지도 흉내 낼 수 있는 말이므로 모양을 확인하고, 할 수 있는 일은 다시 읽기뿐) ──
     class Seen(val v: String, var sec: Int, var chan: String, var name: String, var n: JSONObject, var ad: Boolean, val back: JavaScriptReplyProxy, var ran: Boolean = false)
@@ -85,7 +85,7 @@ object Yt {
         if (!Opts.on("yt.force") || mode >= LIGHT || tries.containsKey(s.v)) { tries.remove(s.v); note(T("다시 열어도 거절함", "Refused again")); offer(t, s.v, s.sec, true); return }
         if (tries.size > 200) tries.clear(); tries[s.v] = 1; now = LIGHT; changed(); note("→ $modeName"); Ui.toast(T("유튜브가 재생을 거절해 다른 방법으로 다시 엽니다: ", "YouTube refused to play, trying another way: ") + modeName); again(t, s.v, s.sec)
     }
-    private fun again(t: Tab, v: String, s: Int) { val u = at(t.url, v, s); App.main.postDelayed({ if (t in Browser.tabs) { t.playOnce = System.currentTimeMillis() + 15000; t.load(u) } }, 300) }
+    private fun again(t: Tab, v: String, s: Int) { val from = t.url; val attempt = now; val u = at(from, v, s); App.main.postDelayed({ if (on && now == attempt && t.url == from && t in Browser.tabs) { t.playOnce = System.currentTimeMillis() + 15000; t.load(u) } }, 300) }
     fun last(t: Tab?): Seen? = t?.yt?.takeIf { it.v in t.url }
 
     /** 단추로 누른 강제 우회: 지금 몇 초인지 물어본 뒤에 */
@@ -93,8 +93,8 @@ object Yt {
     /** 강제 우회: 다음 방법으로 바꾸고 보던 초부터 다시 읽음. 다 해 봤으면 간단 재생기를 권함 */
     fun next(t: Tab) {
         val m = last(t); val v = m?.v ?: idOf(t.url) ?: run { Ui.toast(T("동영상을 튼 뒤에 눌러 주세요", "Open a video first")); return }; val n = tries[v] ?: 0; if (tries.size > 200) tries.clear()
-        if (n >= WAYS.size - 1) { tries.remove(v); now = -1; Opts.set("yt.mode", 0); note(T("모든 방법이 막힘", "Every method failed")); offer(t, v, m?.sec ?: 0); return }
-        val to = (mode + 1) % WAYS.size; tries[v] = n + 1; now = -1; Opts.set("yt.mode", to); note("→ $modeName"); Ui.toast(T("유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: ", "Trying another way: ") + modeName); again(t, v, m?.sec ?: 0)
+        if (n >= WAYS.size - 1) { tries.remove(v); now = -1; changed(); note(T("모든 방법이 막힘", "Every method failed")); offer(t, v, m?.sec ?: 0); return }
+        val to = (mode + 1) % WAYS.size; tries[v] = n + 1; now = to; changed(); note("→ $modeName"); Ui.toast(T("유튜브가 광고 차단을 막아 다른 방법으로 다시 엽니다: ", "Trying another way: ") + modeName); again(t, v, m?.sec ?: 0)
     }
     fun idOf(u: String) = (Regex("[?&]v=([\\w-]{11})(?:[&#]|$)").find(u) ?: Regex("/(?:shorts|embed|live)/([\\w-]{11})(?:[/?#]|$)").find(u))?.groupValues?.get(1)
     /** 같은 주소를 보던 초부터. 간단 재생기에서는 원래 페이지로 */
