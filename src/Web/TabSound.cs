@@ -35,7 +35,7 @@ namespace ConNet
         public static IEnumerable<Tab> All => App.Tabs.Concat(App.Windows.SelectMany(w => new[] { w.Side.WebTab, w.PeekV.T })).Where(t => t != null && !t.Inside && !t.Closed).Distinct();
         public static List<Tab> List => All.Where(t => t.C != null && (t.Audible || t.HeardAt != default || t.Halted > 0) || t.Vol != 100 || t.Bal != 0 || t.Rate != 1 || t.Muted).OrderByDescending(t => t.Audible).ThenByDescending(t => t.HeardAt).ToList();
         /// <summary>어느 탭의 소리가 나기 시작하거나 그침</summary>
-        public static void Changed(Tab t) { if (t.Inside || t.Silent) return; if (t.Audible) { t.HeardAt = DateTime.UtcNow; if (t.SndOn) _ = t.SndSend(); } Duck(); Tell(); }
+        public static void Changed(Tab t) { if (t.Inside || t.Silent) return; if (t.Audible) { MixerLabel.Refresh(); t.HeardAt = DateTime.UtcNow; if (t.SndOn) _ = t.SndSend(); } Duck(); Tell(); }
         /// <summary>둘 이상이 함께 소리를 내면 하나만 그대로: 사용자가 고른 탭, 없으면 가장 나중에 시작한 탭</summary>
         public static void Duck()
         {

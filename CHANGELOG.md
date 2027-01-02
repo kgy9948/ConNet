@@ -1,4 +1,11 @@
 # 바뀐 점
+## 0.13.2
+- Windows에서 소리를 재생할 때 볼륨 믹서에 ConNet 이름과 아이콘을 표시하도록 요청합니다.
+
+---
+
+- Label active WebView2 audio sessions with the ConNet name and icon in the Windows volume mixer.
+
 ## 0.13.1
 - PC의 탭 또는 분할선을 오른쪽 클릭해 좌우 2분할, 상하 2분할, 3분할, 4분할을 고릅니다. Ctrl+Shift+F2부터 F5까지 순서대로 대응합니다. 화면에서 빠진 탭은 닫지 않습니다.
 - 휴대폰은 두 탭을 연 뒤 메뉴에서 좌우, 상하, 자동 배치를 고릅니다. 반반 보기로 돌아갈 때 손잡이도 가운데로 옮깁니다.
